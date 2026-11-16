@@ -1,0 +1,45 @@
+import mongoose, { Schema } from "mongoose";
+
+const socialAccountSchema = new Schema(
+  {
+    user_id: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    provider: {
+      type: String,
+      enum: ["google", "apple"],
+      required: true,
+    },
+    provider_user_id: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      lowercase: true,
+      trim: true,
+    },
+    deleted_at: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+  },
+);
+
+socialAccountSchema.index(
+  { provider: 1, provider_user_id: 1 },
+  { unique: true },
+);
+
+export const SocialAccount = mongoose.model(
+  "SocialAccount",
+  socialAccountSchema,
+);
