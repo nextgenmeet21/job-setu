@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "pnpm --filter @job-setu/api lint",
+    "typecheck": "pnpm --filter @job-setu/api typecheck",
+    "build": "pnpm --filter @job-setu/api build",
+    "dev": "pnpm --filter @job-setu/api dev"
   },
   "keywords": [],
   "author": "",
