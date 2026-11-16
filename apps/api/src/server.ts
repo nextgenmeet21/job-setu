@@ -3,13 +3,15 @@ import helmet from "helmet";
 import cors from "cors";
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
-import { connectDatabase } from "./config/database.js";
-import { connectRedis, redis } from "./config/redis.js";
 import "./models/index.js";
 
 dotenv.config({
   path: fileURLToPath(new URL("../.env", import.meta.url)),
 });
+
+const { connectDatabase } = await import("./config/database.js");
+const { connectRedis, redis } = await import("./config/redis.js");
+await import("./models/index.js");
 
 const app = express();
 

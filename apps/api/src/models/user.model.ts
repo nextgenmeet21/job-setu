@@ -33,6 +33,7 @@ const userSchema = new Schema(
     status: {
       type: String,
       required: true,
+      enum: ["active", "blocked"],
       default: "active",
     },
     last_login_at: {

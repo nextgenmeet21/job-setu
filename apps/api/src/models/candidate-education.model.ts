@@ -9,6 +9,7 @@ const candidateEducationSchema = new Schema(
     },
     level: {
       type: String,
+      enum: ["10th", "12th", "Diploma", "Graduation", "Post-graduation", "PhD"],
       required: true,
     },
     degree_id: {
@@ -41,6 +42,7 @@ const candidateEducationSchema = new Schema(
     },
     status: {
       type: String,
+      enum: ["completed", "final_year"],
       required: true,
     },
     deleted_at: {
