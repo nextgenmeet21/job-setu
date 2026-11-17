@@ -23,6 +23,7 @@ const qualificationLevelSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "qualification_levels",
   },
 );
 

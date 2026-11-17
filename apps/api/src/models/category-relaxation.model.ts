@@ -11,6 +11,11 @@ const categoryRelaxationSchema = new Schema(
       type: Number,
       required: true,
       default: 0,
+      min: [0, "Relaxation years cannot be negative."],
+      validate: {
+        validator: Number.isInteger,
+        message: "Relaxation years must be a non-negative integer.",
+      },
     },
     deleted_at: {
       type: Date,
@@ -20,6 +25,7 @@ const categoryRelaxationSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "category_relaxations",
   },
 );
 

@@ -41,6 +41,7 @@ const activityLogSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "activity_log",
   },
 );
 

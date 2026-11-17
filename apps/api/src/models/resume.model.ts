@@ -1,3 +1,4 @@
+
 import mongoose, { Schema } from "mongoose";
 
 const resumeSchema = new Schema(
@@ -32,9 +33,16 @@ const resumeSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "resumes",
   },
 );
 
-resumeSchema.index({ user_id: 1 });
+resumeSchema.index(
+  { user_id: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { deleted_at: null },
+  },
+);
 
 export const Resume = mongoose.model("Resume", resumeSchema);

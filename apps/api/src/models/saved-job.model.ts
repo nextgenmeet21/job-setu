@@ -20,6 +20,7 @@ const savedJobSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "saved_jobs",
   },
 );
 

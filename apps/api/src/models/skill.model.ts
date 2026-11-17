@@ -25,6 +25,7 @@ const skillSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "skills",
   },
 );
 

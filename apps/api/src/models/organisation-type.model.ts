@@ -25,6 +25,7 @@ const organisationTypeSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "organisation_types",
   },
 );
 

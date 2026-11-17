@@ -20,6 +20,7 @@ const jobStateSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "job_state",
   },
 );
 

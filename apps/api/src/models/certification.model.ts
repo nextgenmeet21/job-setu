@@ -24,6 +24,7 @@ const certificationSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "certifications",
   },
 );
 

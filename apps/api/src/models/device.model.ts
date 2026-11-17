@@ -32,6 +32,7 @@ const deviceSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "devices",
   },
 );
 

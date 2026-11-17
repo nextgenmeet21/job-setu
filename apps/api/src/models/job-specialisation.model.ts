@@ -20,6 +20,7 @@ const jobSpecialisationSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "job_specialisation",
   },
 );
 

@@ -41,3 +41,5 @@ export * from "./social-account.model.js";
 export * from "./specialisation.model.js";
 export * from "./state.model.js";
 export * from "./user.model.js";
+export * from "./session.model.js";
+export * from "./rate-limit.model.js";

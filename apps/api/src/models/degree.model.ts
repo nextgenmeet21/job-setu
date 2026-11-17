@@ -10,7 +10,6 @@ const degreeSchema = new Schema(
     slug: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
       trim: true,
     },
@@ -31,9 +30,11 @@ const degreeSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "degrees",
   },
 );
 
+degreeSchema.index({ slug: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
 degreeSchema.index({ name: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
 
 export const Degree = mongoose.model("Degree", degreeSchema);

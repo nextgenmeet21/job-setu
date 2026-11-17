@@ -10,7 +10,6 @@ const stateSchema = new Schema(
     slug: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
       trim: true,
     },
@@ -19,6 +18,13 @@ const stateSchema = new Schema(
       default: null,
       uppercase: true,
       trim: true,
+      validate: {
+        validator: function (value: string | null): boolean {
+          if (value == null) return true;
+          return /^[A-Z]{2,5}$/.test(value);
+        },
+        message: "State code must be 2 to 5 uppercase alphabetical characters.",
+      },
     },
     is_active: {
       type: Boolean,
@@ -32,9 +38,11 @@ const stateSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "states",
   },
 );
 
+stateSchema.index({ slug: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
 stateSchema.index({ name: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
 
 export const State = mongoose.model("State", stateSchema);

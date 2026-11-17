@@ -28,6 +28,7 @@ const jobPostSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "job_posts",
   },
 );
 

@@ -10,7 +10,6 @@ const jobModelSchema = new Schema(
     slug: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
       trim: true,
     },
@@ -145,11 +144,18 @@ const jobModelSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "jobs",
   },
 );
 
+jobModelSchema.index({ slug: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
 jobModelSchema.index({ status: 1, last_date: 1 });
 jobModelSchema.index({ organisation_id: 1 });
 jobModelSchema.index({ published_at: -1 });
+jobModelSchema.index({ status: 1, is_featured: -1, published_at: -1 });
+jobModelSchema.index(
+  { title: "text", department: "text" },
+  { weights: { title: 10, department: 3 }, name: "job_text_search" },
+);
 
 export const Job = mongoose.model("Job", jobModelSchema);

@@ -24,6 +24,7 @@ const csvImportSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "csv_imports",
   },
 );
 

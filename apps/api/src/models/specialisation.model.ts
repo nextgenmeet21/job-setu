@@ -24,6 +24,7 @@ const specialisationSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "specialisations",
   },
 );
 

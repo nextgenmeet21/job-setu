@@ -1,3 +1,4 @@
+
 import mongoose, { Schema } from "mongoose";
 
 const candidateEducationSchema = new Schema(
@@ -9,7 +10,14 @@ const candidateEducationSchema = new Schema(
     },
     level: {
       type: String,
-      enum: ["10th", "12th", "Diploma", "Graduation", "Post-graduation", "PhD"],
+      enum: [
+        "10th",
+        "12th",
+        "Diploma",
+        "Graduation",
+        "Post-graduation",
+        "PhD",
+      ],
       required: true,
     },
     degree_id: {
@@ -33,12 +41,18 @@ const candidateEducationSchema = new Schema(
     },
     score: {
       type: Number,
-      required: true,
+      default: null,
+      required: function (this: { status?: string }): boolean {
+        return this.status === "completed";
+      },
     },
     score_type: {
       type: String,
       enum: ["percent", "cgpa"],
-      required: true,
+      default: null,
+      required: function (this: { status?: string }): boolean {
+        return this.status === "completed";
+      },
     },
     status: {
       type: String,
@@ -53,6 +67,7 @@ const candidateEducationSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "candidate_educations",
   },
 );
 

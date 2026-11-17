@@ -1,10 +1,10 @@
 {
   "name": "job-setu",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "Job Setu - Government IT Jobs Discovery Platform Monorepo",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "pnpm --filter @job-setu/api test",
     "lint": "pnpm --filter @job-setu/api lint",
     "typecheck": "pnpm --filter @job-setu/api typecheck",
     "build": "pnpm --filter @job-setu/api build",

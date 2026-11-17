@@ -33,6 +33,7 @@ const candidatePreferenceSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "candidate_preferences",
   },
 );
 

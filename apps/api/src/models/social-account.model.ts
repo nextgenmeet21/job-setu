@@ -31,12 +31,13 @@ const socialAccountSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "social_accounts",
   },
 );
 
 socialAccountSchema.index(
   { provider: 1, provider_user_id: 1 },
-  { unique: true },
+  { unique: true, partialFilterExpression: { deleted_at: null } },
 );
 
 export const SocialAccount = mongoose.model(

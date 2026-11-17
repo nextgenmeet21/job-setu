@@ -25,6 +25,7 @@ const jobRoleMasterSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "job_roles",
   },
 );
 

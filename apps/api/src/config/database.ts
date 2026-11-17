@@ -1,20 +1,35 @@
 import mongoose from "mongoose";
 
-export async function connectDatabase(): Promise<void> {
+let connectionPromise: Promise<typeof mongoose> | null = null;
+
+export async function connectDatabase(): Promise<typeof mongoose> {
   const mongoUri = process.env.MONGODB_URI;
 
   if (!mongoUri) {
     throw new Error("MONGODB_URI is missing in environment variables");
   }
 
-  try {
-    await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 10000,
-    });
+  // Serverless connection reuse:
+  // 1 = connected, 2 = connecting
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
+  }
 
-    console.log("MongoDB Atlas connected successfully");
+  if (mongoose.connection.readyState === 2 && connectionPromise) {
+    return connectionPromise;
+  }
+
+  connectionPromise = mongoose.connect(mongoUri, {
+    serverSelectionTimeoutMS: 10000,
+    autoIndex: false,
+    maxPoolSize: 10,
+  });
+
+  try {
+    await connectionPromise;
+    return mongoose;
   } catch (error) {
-    console.error("MongoDB connection failed");
+    connectionPromise = null;
     throw error;
   }
 }

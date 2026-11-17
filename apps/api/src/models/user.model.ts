@@ -52,10 +52,11 @@ const userSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "users",
   },
 );
 
 
-userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
 
 export const User = mongoose.model("User", userSchema);

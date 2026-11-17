@@ -38,8 +38,21 @@ const candidateExperienceSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "candidate_experiences",
   },
 );
+
+candidateExperienceSchema.pre("validate", function () {
+  if (this.is_current === true && this.to != null) {
+    this.invalidate("to", "End date ('to') must be null when job is marked current.");
+  }
+  if (this.is_current === false && this.to == null) {
+    this.invalidate("to", "End date ('to') is required when job is not current.");
+  }
+  if (this.from && this.to && this.to < this.from) {
+    this.invalidate("to", "End date ('to') must be greater than or equal to start date ('from').");
+  }
+});
 
 candidateExperienceSchema.index({ user_id: 1 });
 

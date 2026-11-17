@@ -1,57 +1,153 @@
 import express from "express";
+import type { Express } from "express";
+import { validateEnv } from "./config/env.js";
+import { sendError } from "./utils/api-response.js";
+import { errorHandler } from "./middleware/error.middleware.js";
+import { generalApiLimiter, validateRateLimitSecret } from "./middleware/rate-limit.middleware.js";
 import helmet from "helmet";
 import cors from "cors";
 import { pinoHttp } from "pino-http";
+import swaggerUi from "swagger-ui-express";
+import { openApiDocument } from "./config/openapi.js";
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
+import mongoose from "mongoose";
+
 dotenv.config({
   path: fileURLToPath(new URL("../.env", import.meta.url)),
 });
 
 const { logger } = await import("./utils/logger.js");
 const { connectDatabase } = await import("./config/database.js");
-const { connectRedis, redis } = await import("./config/redis.js");
 await import("./models/index.js");
 
-const app = express();
+export const app: Express = express();
 
+// Single-hop reverse proxy trust configuration:
+// Vercel Edge sits as a single reverse proxy in front of serverless function executions.
+// 'trust proxy: 1' instructs Express to trust only the immediate upstream reverse proxy (Vercel Edge),
+// extracting the true client IP while safely ignoring any client-injected spoofed X-Forwarded-For hops.
+app.set("trust proxy", 1);
+const { apiV1Router } = await import("./routes/index.js");
+
+// 1. Security headers
 app.use(helmet());
+
+// 2. Structured request logging
 app.use(pinoHttp({ logger }));
+
+// 3. CORS configuration supporting multiple origins
+const rawOrigins = process.env.WEB_ORIGIN || "http://localhost:3000";
+const allowedOrigins = rawOrigins.split(",").map((o) => o.trim());
+
 app.use(
   cors({
-    origin: process.env.WEB_ORIGIN || "http://localhost:3000",
+    origin: (origin, callback) => {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        process.env.NODE_ENV !== "production"
+      ) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      }
+    },
+    credentials: true,
   }),
 );
-app.use(express.json());
 
-app.get("/health/redis", async (_req, res) => {
-  try {
-    const status = await redis.ping();
-    res.status(200).json({ success: true, redis: status });
-  } catch {
-    res.status(503).json({ success: false, message: "Redis unavailable" });
-  }
-});
+// 4. Request body parsing
+app.use(express.json({ limit: "1mb" }));
 
-app.get("/health", (_req, res) => {
+// 5. OpenAPI / Swagger Documentation
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+
+// 6. Infrastructure Health Checks (Unthrottled)
+// 6a. Liveness check: verifies the application process is running and responsive
+app.get(["/health", "/health/live"], (_req, res) => {
   res.status(200).json({
-    success: true,
-    message: "Job Setu API is running",
+    status: "ok",
+    message: "Job Setu API process is alive",
+    timestamp: new Date().toISOString(),
   });
 });
+
+// 6b. Readiness check: verifies database connection is ready for traffic
+app.get("/health/ready", (_req, res) => {
+  const isDbReady = mongoose.connection.readyState === 1;
+  const dbStatus = isDbReady
+    ? "connected"
+    : mongoose.connection.readyState === 2
+      ? "connecting"
+      : "disconnected";
+
+  if (!isDbReady) {
+    res.status(503).json({
+      status: "degraded",
+      message: "Database connection not ready",
+      timestamp: new Date().toISOString(),
+      database: dbStatus,
+    });
+    return;
+  }
+
+  res.status(200).json({
+    status: "ok",
+    message: "Job Setu API is ready to accept traffic",
+    timestamp: new Date().toISOString(),
+    database: dbStatus,
+  });
+});
+
+// 7. Versioned API routes protected by General Rate Limiter (60 req/min per PRD)
+app.use("/api/v1", generalApiLimiter, apiV1Router);
+
+// 8. 404 Route Not Found Catch-All
+app.use((_req, res) => {
+  sendError(res, "Route not found", [], 404);
+});
+
+// 9. Centralized Error Handler
+app.use(errorHandler);
 
 const PORT = Number(process.env.PORT || 5000);
 
-async function startServer(): Promise<void> {
+export async function startServer(): Promise<void> {
+  validateEnv();
+  validateRateLimitSecret();
   await connectDatabase();
-  await connectRedis();
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     logger.info(`Job Setu API running on port ${PORT}`);
+  });
+
+  const gracefulShutdown = async (signal: string) => {
+    logger.info(`Received ${signal}. Starting graceful shutdown...`);
+    server.close(async () => {
+      logger.info("HTTP server closed.");
+      if (mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+        logger.info("Database connection closed.");
+      }
+      process.exit(0);
+    });
+
+    setTimeout(() => {
+      logger.error("Forced shutdown after timeout.");
+      process.exit(1);
+    }, 10000).unref();
+  };
+
+  process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+  process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+}
+
+if (!process.env.VERCEL && process.env.NODE_ENV !== "test") {
+  startServer().catch((error: unknown) => {
+    logger.fatal({ err: error }, "Failed to start Job Setu API");
+    process.exit(1);
   });
 }
 
-startServer().catch((error: unknown) => {
-  logger.fatal({ err: error }, "Failed to start Job Setu API");
-  process.exit(1);
-});
+export default app;

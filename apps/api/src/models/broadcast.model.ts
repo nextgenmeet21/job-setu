@@ -47,6 +47,7 @@ const broadcastSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "broadcasts",
   },
 );
 

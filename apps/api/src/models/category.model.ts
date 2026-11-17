@@ -25,6 +25,7 @@ const categorySchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "categories",
   },
 );
 

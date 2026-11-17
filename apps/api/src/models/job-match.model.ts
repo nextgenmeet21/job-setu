@@ -29,6 +29,7 @@ const jobMatchSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "job_matches",
   },
 );
 

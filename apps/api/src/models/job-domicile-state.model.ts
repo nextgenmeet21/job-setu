@@ -20,6 +20,7 @@ const jobDomicileStateSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "job_domicile_state",
   },
 );
 

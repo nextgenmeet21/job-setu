@@ -20,6 +20,7 @@ const candidateCertificationSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "candidate_certifications",
   },
 );
 

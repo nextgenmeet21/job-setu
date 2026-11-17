@@ -6,7 +6,6 @@ const notificationSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
     type: {
       type: String,
@@ -38,6 +37,7 @@ const notificationSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "notifications",
   },
 );
 

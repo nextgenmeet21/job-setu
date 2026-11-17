@@ -28,6 +28,7 @@ const notificationSettingSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "notification_settings",
   },
 );
 

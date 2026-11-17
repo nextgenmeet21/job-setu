@@ -20,6 +20,7 @@ const jobRoleSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "job_role",
   },
 );
 

@@ -28,6 +28,7 @@ const settingSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "settings",
   },
 );
 

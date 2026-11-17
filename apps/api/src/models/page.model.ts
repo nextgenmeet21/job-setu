@@ -42,6 +42,7 @@ const pageSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "pages",
   },
 );
 

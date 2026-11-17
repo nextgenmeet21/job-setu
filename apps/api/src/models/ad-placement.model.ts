@@ -34,10 +34,11 @@ const adPlacementSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "ad_placements",
   },
 );
 
-adPlacementSchema.index({ placement: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
+adPlacementSchema.index({ platform: 1, placement: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
 
 export const AdPlacement = mongoose.model(
   "AdPlacement",

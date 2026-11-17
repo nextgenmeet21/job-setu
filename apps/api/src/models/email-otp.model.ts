@@ -11,6 +11,7 @@ const emailOtpSchema = new Schema(
     code_hash: {
       type: String,
       required: true,
+      select: false,
     },
     expires_at: {
       type: Date,
@@ -34,6 +35,7 @@ const emailOtpSchema = new Schema(
   {
     timestamps: true,
     versionKey: false,
+    collection: "email_otps",
   },
 );
 
