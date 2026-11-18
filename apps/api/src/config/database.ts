@@ -1,12 +1,20 @@
 import mongoose from "mongoose";
 
 let connectionPromise: Promise<typeof mongoose> | null = null;
+let disconnectListenerRegistered = false;
 
 export async function connectDatabase(): Promise<typeof mongoose> {
   const mongoUri = process.env.MONGODB_URI;
 
   if (!mongoUri) {
     throw new Error("MONGODB_URI is missing in environment variables");
+  }
+
+  if (!disconnectListenerRegistered) {
+    disconnectListenerRegistered = true;
+    mongoose.connection.on("disconnected", () => {
+      connectionPromise = null;
+    });
   }
 
   // Serverless connection reuse:
@@ -19,17 +27,19 @@ export async function connectDatabase(): Promise<typeof mongoose> {
     return connectionPromise;
   }
 
-  connectionPromise = mongoose.connect(mongoUri, {
+  const pending = mongoose.connect(mongoUri, {
     serverSelectionTimeoutMS: 10000,
     autoIndex: false,
     maxPoolSize: 10,
   });
+  connectionPromise = pending;
 
   try {
-    await connectionPromise;
+    await pending;
     return mongoose;
-  } catch (error) {
-    connectionPromise = null;
-    throw error;
+  } finally {
+    if (connectionPromise === pending) {
+      connectionPromise = null;
+    }
   }
 }
