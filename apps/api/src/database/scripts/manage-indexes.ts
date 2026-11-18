@@ -53,6 +53,7 @@ export interface IndexManagementSummary {
   totalMatchingIndexes: number;
   totalMissingIndexes: number;
   totalConflictingIndexes: number;
+  totalUnmanagedIndexes: number;
   failedModelsCount: number;
   success: boolean;
   modelReports: ModelIndexReport[];
@@ -312,7 +313,11 @@ export function verifyModelIndexes(
   let status: "verified" | "discrepancy" | "failed" = "verified";
   if (creationError) {
     status = "failed";
-  } else if (missingIndexes.length > 0 || conflictingIndexes.length > 0) {
+  } else if (
+    missingIndexes.length > 0 ||
+    conflictingIndexes.length > 0 ||
+    unmanagedIndexes.length > 0
+  ) {
     status = "discrepancy";
   }
 
@@ -431,10 +436,28 @@ export async function manageIndexes(
           `  - Conflicting Index: ${JSON.stringify(c.key)} (Diffs: ${JSON.stringify(c.differences)})`,
         );
       }
+      for (const u of report.unmanagedIndexes) {
+        console.warn(
+          `  - Unmanaged Index: ${JSON.stringify(u.key)} (Name: ${u.name ?? "unnamed"})`,
+        );
+      }
     } else {
       console.error(
         `[FAIL] ${modelName} (${collectionName}) index creation/verification failed: ${report.creationError}`,
       );
+      for (const m of report.missingIndexes) {
+        console.warn(`  - Missing Index: ${JSON.stringify(m.key)}`);
+      }
+      for (const c of report.conflictingIndexes) {
+        console.warn(
+          `  - Conflicting Index: ${JSON.stringify(c.key)} (Diffs: ${JSON.stringify(c.differences)})`,
+        );
+      }
+      for (const u of report.unmanagedIndexes) {
+        console.warn(
+          `  - Unmanaged Index: ${JSON.stringify(u.key)} (Name: ${u.name ?? "unnamed"})`,
+        );
+      }
     }
   }
 
@@ -445,12 +468,14 @@ export async function manageIndexes(
   const totalMatchingIndexes = modelReports.reduce((acc, r) => acc + r.matchingCount, 0);
   const totalMissingIndexes = modelReports.reduce((acc, r) => acc + r.missingCount, 0);
   const totalConflictingIndexes = modelReports.reduce((acc, r) => acc + r.conflictingCount, 0);
+  const totalUnmanagedIndexes = modelReports.reduce((acc, r) => acc + r.unmanagedCount, 0);
   const failedModelsCount = modelReports.filter((r) => r.status === "failed").length;
 
   const success =
     failedModelsCount === 0 &&
     totalMissingIndexes === 0 &&
-    totalConflictingIndexes === 0;
+    totalConflictingIndexes === 0 &&
+    totalUnmanagedIndexes === 0;
 
   console.log("\n================================================================================");
   console.log("Job Setu Database Index Management Summary");
@@ -461,6 +486,7 @@ export async function manageIndexes(
   console.log(`Total Matching Indexes:           ${totalMatchingIndexes}`);
   console.log(`Total Missing Indexes:            ${totalMissingIndexes}`);
   console.log(`Total Conflicting Indexes:        ${totalConflictingIndexes}`);
+  console.log(`Total Unmanaged Indexes:          ${totalUnmanagedIndexes}`);
   console.log(`Total Failed Models:              ${failedModelsCount}`);
   console.log(`Overall Status:                   ${success ? "SUCCESS" : "FAILURE / DISCREPANCY DETECTED"}`);
   console.log("================================================================================\n");
@@ -472,6 +498,7 @@ export async function manageIndexes(
     totalMatchingIndexes,
     totalMissingIndexes,
     totalConflictingIndexes,
+    totalUnmanagedIndexes,
     failedModelsCount,
     success,
     modelReports,
