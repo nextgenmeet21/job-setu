@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import type { ZodType } from "zod";
-import { sendError } from "../utils/api-response.js";
+import { sendValidationError } from "../utils/api-response.js";
 
 type ValidationSchemas = {
   body?: ZodType;
@@ -21,13 +21,14 @@ export function validate(schemas: ValidationSchemas): RequestHandler {
         );
 
         if (!result.success) {
-          sendError(
+          sendValidationError(
             res,
-            "Validation failed",
             result.error.issues.map((issue) => ({
               field: issue.path.join("."),
+              code: issue.code,
               message: issue.message,
             })),
+            "Validation failed.",
             400,
           );
           return;

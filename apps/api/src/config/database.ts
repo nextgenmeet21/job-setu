@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { logger } from "../utils/logger.js";
 
 let connectionPromise: Promise<typeof mongoose> | null = null;
 let disconnectListenerRegistered = false;
@@ -13,7 +14,14 @@ export async function connectDatabase(): Promise<typeof mongoose> {
   if (!disconnectListenerRegistered) {
     disconnectListenerRegistered = true;
     mongoose.connection.on("disconnected", () => {
+      logger.warn({ context: "DATABASE" }, "MongoDB connection disconnected");
       connectionPromise = null;
+    });
+    mongoose.connection.on("error", (err) => {
+      logger.error(
+        { context: "DATABASE", err: err instanceof Error ? err.message : String(err) },
+        "MongoDB connection error",
+      );
     });
   }
 
@@ -36,7 +44,14 @@ export async function connectDatabase(): Promise<typeof mongoose> {
 
   try {
     await pending;
+    logger.info({ context: "DATABASE" }, "Connected to MongoDB Atlas database");
     return mongoose;
+  } catch (error) {
+    logger.error(
+      { context: "DATABASE", err: error instanceof Error ? error.message : String(error) },
+      "Failed to connect to MongoDB",
+    );
+    throw error;
   } finally {
     if (connectionPromise === pending) {
       connectionPromise = null;

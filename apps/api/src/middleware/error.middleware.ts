@@ -17,11 +17,12 @@ export const errorHandler: ErrorRequestHandler = (
 
   logger.error(
     {
+      context: "SERVER",
       err,
       method: req.method,
       path: req.path,
     },
-    "API request failed",
+    "Unhandled application error",
   );
 
   if (

@@ -1,8 +1,10 @@
 import express from "express";
 import type { Express } from "express";
+import crypto from "node:crypto";
 import { validateEnv } from "./config/env.js";
 import { sendError } from "./utils/api-response.js";
 import { errorHandler } from "./middleware/error.middleware.js";
+import { resolveCandidateSession } from "./middleware/auth.middleware.js";
 import { generalApiLimiter, validateRateLimitSecret } from "./middleware/rate-limit.middleware.js";
 import helmet from "helmet";
 import cors from "cors";
@@ -33,8 +35,63 @@ const { apiV1Router } = await import("./routes/index.js");
 // 1. Security headers
 app.use(helmet());
 
-// 2. Structured request logging
-app.use(pinoHttp({ logger }));
+// 2. Structured request logging with request correlation and health-check filtering
+app.use(
+  pinoHttp({
+    logger,
+    genReqId: (req, res) => {
+      const incomingId = req.headers["x-request-id"];
+      const id =
+        typeof incomingId === "string" && incomingId.trim().length > 0
+          ? incomingId.trim()
+          : crypto.randomUUID().slice(0, 8);
+      res.setHeader("X-Request-Id", id);
+      return id;
+    },
+    autoLogging: {
+      ignore: (req) => {
+        const url = req.url || "";
+        return (
+          url === "/health" ||
+          url === "/health/live" ||
+          url === "/health/ready" ||
+          url.startsWith("/health/")
+        );
+      },
+    },
+    customProps: (req) => ({
+      context: "API",
+      reqId: req.id,
+    }),
+    customLogLevel: (_req, res, err) => {
+      if (res.statusCode >= 500 || err) return "error";
+      if (res.statusCode >= 400) return "warn";
+      return "info";
+    },
+    customSuccessMessage: (req, res, responseTime) => {
+      return `${req.method} ${req.url} ${res.statusCode} in ${responseTime}ms`;
+    },
+    customErrorMessage: (req, res, err) => {
+      return `${req.method} ${req.url} ${res.statusCode} - ${err.message}`;
+    },
+    customAttributeKeys: {
+      req: "req",
+      res: "res",
+      err: "err",
+      responseTime: "durationMs",
+    },
+    serializers: {
+      req: (req) => ({
+        id: req.id,
+        method: req.method,
+        url: req.url,
+      }),
+      res: (res) => ({
+        statusCode: res.statusCode,
+      }),
+    },
+  }),
+);
 
 // 3. CORS configuration supporting multiple origins
 const rawOrigins = process.env.WEB_ORIGIN || "http://localhost:3000";
@@ -100,8 +157,8 @@ app.get("/health/ready", (_req, res) => {
   });
 });
 
-// 7. Versioned API routes protected by General Rate Limiter (60 req/min per PRD)
-app.use("/api/v1", generalApiLimiter, apiV1Router);
+// 7. Versioned API routes protected by Candidate Session Resolver & General Rate Limiter (60 req/min per PRD)
+app.use("/api/v1", resolveCandidateSession, generalApiLimiter, apiV1Router);
 
 // 8. 404 Route Not Found Catch-All
 app.use((_req, res) => {
@@ -119,22 +176,22 @@ export async function startServer(): Promise<void> {
   await connectDatabase();
 
   const server = app.listen(PORT, () => {
-    logger.info(`Job Setu API running on port ${PORT}`);
+    logger.info({ context: "SERVER", port: PORT }, `Job Setu API running on port ${PORT}`);
   });
 
   const gracefulShutdown = async (signal: string) => {
-    logger.info(`Received ${signal}. Starting graceful shutdown...`);
+    logger.info({ context: "SERVER", signal }, `Received ${signal}. Starting graceful shutdown...`);
     server.close(async () => {
-      logger.info("HTTP server closed.");
+      logger.info({ context: "SERVER" }, "HTTP server closed.");
       if (mongoose.connection.readyState !== 0) {
         await mongoose.disconnect();
-        logger.info("Database connection closed.");
+        logger.info({ context: "DATABASE" }, "Database connection closed.");
       }
       process.exit(0);
     });
 
     setTimeout(() => {
-      logger.error("Forced shutdown after timeout.");
+      logger.error({ context: "SERVER" }, "Forced shutdown after timeout.");
       process.exit(1);
     }, 10000).unref();
   };
@@ -145,7 +202,7 @@ export async function startServer(): Promise<void> {
 
 if (!process.env.VERCEL && process.env.NODE_ENV !== "test") {
   startServer().catch((error: unknown) => {
-    logger.fatal({ err: error }, "Failed to start Job Setu API");
+    logger.fatal({ context: "SERVER", err: error }, "Failed to start Job Setu API");
     process.exit(1);
   });
 }

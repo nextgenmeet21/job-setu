@@ -58,5 +58,9 @@ const userSchema = new Schema(
 
 
 userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { deleted_at: null } });
+userSchema.index(
+  { deletion_scheduled_at: 1 },
+  { partialFilterExpression: { deletion_scheduled_at: { $type: "date" } } },
+);
 
 export const User = mongoose.model("User", userSchema);

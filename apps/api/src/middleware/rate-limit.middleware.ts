@@ -4,6 +4,7 @@ import { sendError } from "../utils/api-response.js";
 import { logger } from "../utils/logger.js";
 import mongoose from "mongoose";
 import crypto from "node:crypto";
+import net from "node:net";
 
 /**
  * Validates that a dedicated, secure RATE_LIMIT_SECRET is configured.
@@ -32,35 +33,65 @@ export function hashRateLimitIdentifier(value: string): string {
 }
 
 /**
- * Securely extracts the true client IP address:
- * 1. Checks Vercel's trusted 'x-vercel-forwarded-for' header (injected by Vercel Edge; cannot be forged by clients).
+ * Normalizes an IP string:
+ * - Trims whitespace
+ * - Strips IPv4-mapped IPv6 prefix (e.g. "::ffff:192.0.2.1" -> "192.0.2.1")
+ * - Validates format using node:net isIP
+ * - Defaults to "127.0.0.1" if unparseable
+ */
+export function normalizeIp(ip: string): string {
+  const trimmed = ip.trim();
+  const stripped = trimmed.replace(/^::ffff:/i, "");
+  if (net.isIP(stripped) !== 0) {
+    return stripped;
+  }
+  if (net.isIP(trimmed) !== 0) {
+    return trimmed;
+  }
+  return "127.0.0.1";
+}
+
+/**
+ * Securely extracts and validates the client IP address:
+ * 1. Checks Vercel's 'x-vercel-forwarded-for' ONLY when positively running on Vercel (process.env.VERCEL is set).
+ *    Never blindly trusts this header in standalone, Docker, or VPS environments where it could be spoofed.
  * 2. Uses Express 'req.ip' (evaluated securely via single-hop 'trust proxy: 1').
- * 3. Falls back to direct TCP socket remote address.
- * Never blindly trusts raw untrusted 'x-forwarded-for' header chains.
+ * 3. Falls back to direct TCP socket connection remote address.
+ * 4. Normalizes IPv4-mapped IPv6 addresses (::ffff:x.x.x.x -> x.x.x.x).
  */
 export function extractClientIp(req: Request): string {
   // 1. Vercel edge injects 'x-vercel-forwarded-for' containing the true client IP.
-  const vercelHeader = req.headers["x-vercel-forwarded-for"];
-  if (typeof vercelHeader === "string") {
-    const clientIp = vercelHeader.split(",")[0]?.trim();
-    if (clientIp && clientIp.length > 0) {
-      return clientIp;
+  // Positively trust this header ONLY when deployed on Vercel environment.
+  if (process.env.VERCEL) {
+    const vercelHeader = req.headers["x-vercel-forwarded-for"];
+    if (typeof vercelHeader === "string") {
+      const candidateIp = vercelHeader.split(",")[0]?.trim();
+      if (candidateIp && candidateIp.length > 0) {
+        return normalizeIp(candidateIp);
+      }
     }
   }
 
   // 2. Evaluated by Express proxy-addr when 'trust proxy: 1' is configured
   if (typeof req.ip === "string" && req.ip.length > 0) {
-    return req.ip;
+    return normalizeIp(req.ip);
   }
 
   // 3. Fallback to direct TCP socket connection in standalone mode
-  return req.socket?.remoteAddress || "127.0.0.1";
+  const socketIp = req.socket?.remoteAddress;
+  if (typeof socketIp === "string" && socketIp.length > 0) {
+    return normalizeIp(socketIp);
+  }
+
+  return "127.0.0.1";
 }
 
 /**
  * Safely extracts email from request body without throwing or logging credentials.
+ * Returns null if email is missing, empty, or malformed, allowing key generators
+ * to fall back to IP-only keys instead of a shared global bucket.
  */
-export function extractEmailFromBody(req: Request): string {
+export function extractEmailFromBody(req: Request): string | null {
   if (
     typeof req.body === "object" &&
     req.body !== null &&
@@ -68,18 +99,18 @@ export function extractEmailFromBody(req: Request): string {
     typeof req.body.email === "string"
   ) {
     const trimmed = req.body.email.trim().toLowerCase();
-    if (trimmed.length > 0) {
+    if (trimmed.length > 0 && trimmed.includes("@")) {
       return trimmed;
     }
   }
-  return "anonymous";
+  return null;
 }
 
 export interface RateLimitOptions {
   windowMs: number;
   max: number;
   keyGenerator: (req: Request) => string;
-  message?: string;
+  message?: string | ((req: Request) => string);
 }
 
 const MAX_UPSERT_RETRIES = 3;
@@ -100,7 +131,7 @@ export function createMongoRateLimiter(options: RateLimitOptions) {
     // 1. Fail-Closed Check: If MongoDB is not connected, reject request with 503
     if (mongoose.connection.readyState !== 1) {
       logger.error(
-        { readyState: mongoose.connection.readyState },
+        { context: "SECURITY", readyState: mongoose.connection.readyState },
         "Rate limiter rejecting request: database is not connected (fail-closed)",
       );
       sendError(
@@ -192,6 +223,7 @@ export function createMongoRateLimiter(options: RateLimitOptions) {
           {
             upsert: true,
             new: true,
+            updatePipeline: true,
           },
         );
 
@@ -212,7 +244,13 @@ export function createMongoRateLimiter(options: RateLimitOptions) {
             Math.ceil((record.reset_at.getTime() - now.getTime()) / 1000),
           );
           res.setHeader("Retry-After", retryAfterSeconds);
-          sendError(res, message, [], 429);
+          logger.warn(
+            { context: "SECURITY", retryAfterSeconds },
+            "Rate limit exceeded: request rejected (429)",
+          );
+          const resolvedMessage =
+            typeof message === "function" ? message(req) : message;
+          sendError(res, resolvedMessage, [], 429);
           return;
         }
 
@@ -237,6 +275,7 @@ export function createMongoRateLimiter(options: RateLimitOptions) {
         // Fail-Closed: Log sanitized failure metadata (never secrets or PII) and reject request
         logger.error(
           {
+            context: "SECURITY",
             err: error instanceof Error ? error.message : "Unknown error",
             attempt,
           },
@@ -267,7 +306,14 @@ export const generalApiLimiter = createMongoRateLimiter({
     const clientIp = extractClientIp(req);
     return `api:ip:${hashRateLimitIdentifier(clientIp)}`;
   },
-  message: "Too many requests. General API rate limit is 60 requests per minute.",
+  message: (req) => {
+    const user = (req as { user?: { id?: string; _id?: string } }).user;
+    const userId = user?.id || user?._id;
+    if (userId) {
+      return "Too many requests. Authenticated rate limit is 60 requests per minute.";
+    }
+    return "Too many requests. General API rate limit is 60 requests per minute.";
+  },
 });
 
 // 2. Authenticated User Limiter: 60 requests per minute (for mounting after auth middleware)
@@ -288,14 +334,18 @@ export const authenticatedUserLimiter = createMongoRateLimiter({
 });
 
 // 3. OTP Request limiter (minute): 3 requests per minute per email + IP
+// Uses IP-only bucket fallback if email is missing or malformed to avoid shared anonymous bucket pollution
 export const otpRequestMinuteLimiter = createMongoRateLimiter({
   windowMs: 60 * 1000,
   max: 3,
   keyGenerator: (req) => {
-    const email = extractEmailFromBody(req);
     const clientIp = extractClientIp(req);
-    const emailHmac = hashRateLimitIdentifier(email);
     const ipHmac = hashRateLimitIdentifier(clientIp);
+    const email = extractEmailFromBody(req);
+    if (!email) {
+      return `otp:req:min:ip:${ipHmac}`;
+    }
+    const emailHmac = hashRateLimitIdentifier(email);
     return `otp:req:min:${emailHmac}:${ipHmac}`;
   },
   message:
@@ -303,27 +353,393 @@ export const otpRequestMinuteLimiter = createMongoRateLimiter({
 });
 
 // 4. OTP Request limiter (hourly): 10 requests per hour per email + IP
+// Uses IP-only bucket fallback if email is missing or malformed
 export const otpRequestHourLimiter = createMongoRateLimiter({
   windowMs: 60 * 60 * 1000,
   max: 10,
   keyGenerator: (req) => {
-    const email = extractEmailFromBody(req);
     const clientIp = extractClientIp(req);
-    const emailHmac = hashRateLimitIdentifier(email);
     const ipHmac = hashRateLimitIdentifier(clientIp);
+    const email = extractEmailFromBody(req);
+    if (!email) {
+      return `otp:req:hr:ip:${ipHmac}`;
+    }
+    const emailHmac = hashRateLimitIdentifier(email);
     return `otp:req:hr:${emailHmac}:${ipHmac}`;
   },
   message: "Too many OTP requests. Maximum 10 OTP requests per hour allowed.",
 });
 
-// 5. OTP Dispatch limiter (hourly): Maximum 5 sends per email per hour
+// 5. OTP Verification limiter: 10 verification requests per minute per email + IP
+// Prevents brute-force guessing and resource exhaustion on verification
+export const otpVerifyLimiter = createMongoRateLimiter({
+  windowMs: 60 * 1000,
+  max: 10,
+  keyGenerator: (req) => {
+    const clientIp = extractClientIp(req);
+    const ipHmac = hashRateLimitIdentifier(clientIp);
+    const email = extractEmailFromBody(req);
+    if (!email) {
+      return `otp:verify:ip:${ipHmac}`;
+    }
+    const emailHmac = hashRateLimitIdentifier(email);
+    return `otp:verify:${emailHmac}:${ipHmac}`;
+  },
+  message: "Too many verification attempts. Please try again shortly.",
+});
+
+// 6. OTP Dispatch limiter (hourly): Maximum 5 sends per email per hour
+// Maintained for backward compatibility or direct middleware testing
 export const otpSendHourlyLimiter = createMongoRateLimiter({
   windowMs: 60 * 60 * 1000,
   max: 5,
   keyGenerator: (req) => {
+    const clientIp = extractClientIp(req);
     const email = extractEmailFromBody(req);
+    if (!email) {
+      const ipHmac = hashRateLimitIdentifier(clientIp);
+      return `otp:send:hr:ip:${ipHmac}`;
+    }
     const emailHmac = hashRateLimitIdentifier(email);
     return `otp:send:hr:${emailHmac}`;
   },
   message: "Maximum 5 OTP dispatches per email per hour exceeded.",
 });
+
+export interface SendQuotaReservation {
+  reserved: boolean;
+  reservationId?: string;
+  release: () => Promise<void>;
+  finalize: () => Promise<void>;
+}
+
+export interface ReserveQuotaOptions {
+  maxSends?: number;
+  windowMs?: number;
+  now?: Date;
+}
+
+/**
+ * Authoritative atomic quota reservation mechanism for OTP email dispatches.
+ *
+ * Guarantees:
+ * 1. Every reservation has a cryptographically unique reservation ID (UUID).
+ * 2. A request may release ONLY its own reservation (scoped by reservation ID).
+ * 3. A failed SMTP request never decrements another concurrent request's quota.
+ * 4. A finalized successful dispatch cannot be released (state transitions: reserved -> finalized).
+ * 5. Duplicate release calls are strictly idempotent (in-memory and database level).
+ * 6. Concurrent reservations never exceed 5 per rolling one-hour quota window.
+ * 7. Process crashes and ambiguous SMTP outcomes fail conservatively (remain counted).
+ * 8. Reset-window races use Compare-And-Swap (CAS) on reset_at, preventing overwrites of newer windows.
+ */
+export async function reserveHourlySendQuota(
+  email: string,
+  options?: ReserveQuotaOptions,
+): Promise<SendQuotaReservation> {
+  const maxSends = options?.maxSends ?? 5;
+  const windowMs = options?.windowMs ?? 60 * 60 * 1000;
+  const now = options?.now ?? new Date();
+
+  // 1. Fail-closed check: MongoDB connection must be ready
+  if (mongoose.connection.readyState !== 1) {
+    logger.error(
+      { context: "SECURITY", readyState: mongoose.connection.readyState },
+      "Rate limiter rejecting quota reservation: database is not connected (fail-closed)",
+    );
+    throw new Error(
+      "Rate limiting service is temporarily unavailable. Please try again shortly.",
+    );
+  }
+
+  const emailHmac = hashRateLimitIdentifier(email);
+  const key = `otp:send:hr:${emailHmac}`;
+  const reservationId = crypto.randomUUID();
+
+  let isReleased = false;
+  let isFinalized = false;
+
+  for (let attempt = 0; attempt < MAX_UPSERT_RETRIES; attempt++) {
+    try {
+      const expiresAt = new Date(now.getTime() + windowMs);
+
+      const existing = await RateLimit.findOne({ key }).exec();
+
+      if (!existing) {
+        try {
+          await RateLimit.create({
+            key,
+            points: 1,
+            reset_at: expiresAt,
+            expires_at: expiresAt,
+            reservations: [
+              {
+                id: reservationId,
+                status: "reserved",
+                created_at: now,
+              },
+            ],
+          });
+
+          const currentResetAt = expiresAt;
+
+          return {
+            reserved: true,
+            reservationId,
+            release: async () => {
+              if (isReleased || isFinalized) return;
+              isReleased = true;
+              try {
+                await RateLimit.findOneAndUpdate(
+                  {
+                    key,
+                    reset_at: currentResetAt,
+                    points: { $gt: 0 },
+                    reservations: {
+                      $elemMatch: { id: reservationId, status: "reserved" },
+                    },
+                  },
+                  {
+                    $inc: { points: -1 },
+                    $set: { "reservations.$.status": "released" },
+                  },
+                ).exec();
+              } catch (err) {
+                logger.error(
+                  { err: err instanceof Error ? err.message : "Unknown error", reservationId },
+                  "Failed to release send quota reservation",
+                );
+              }
+            },
+            finalize: async () => {
+              if (isFinalized || isReleased) return;
+              isFinalized = true;
+              try {
+                await RateLimit.findOneAndUpdate(
+                  {
+                    key,
+                    reset_at: currentResetAt,
+                    reservations: {
+                      $elemMatch: { id: reservationId, status: "reserved" },
+                    },
+                  },
+                  {
+                    $set: { "reservations.$.status": "finalized" },
+                  },
+                ).exec();
+              } catch (err) {
+                logger.error(
+                  { err: err instanceof Error ? err.message : "Unknown error", reservationId },
+                  "Failed to finalize send quota reservation",
+                );
+              }
+            },
+          };
+        } catch (createErr: unknown) {
+          const isDup =
+            typeof createErr === "object" &&
+            createErr !== null &&
+            "code" in createErr &&
+            (createErr as { code: number }).code === 11000;
+
+          if (isDup) {
+            // Concurrent race on insert: retry
+            continue;
+          }
+          throw createErr;
+        }
+      }
+
+      // Check if previous 1-hour window has expired
+      if (existing.reset_at.getTime() <= now.getTime()) {
+        const resetRecord = await RateLimit.findOneAndUpdate(
+          {
+            key,
+            reset_at: existing.reset_at, // Safe CAS: ensures we don't overwrite a newer window
+          },
+          {
+            $set: {
+              points: 1,
+              reset_at: expiresAt,
+              expires_at: expiresAt,
+              reservations: [
+                {
+                  id: reservationId,
+                  status: "reserved",
+                  created_at: now,
+                },
+              ],
+            },
+          },
+          { new: true },
+        ).exec();
+
+        if (!resetRecord) {
+          // Concurrent update changed reset_at: retry
+          continue;
+        }
+
+        const currentResetAt = expiresAt;
+
+        return {
+          reserved: true,
+          reservationId,
+          release: async () => {
+            if (isReleased || isFinalized) return;
+            isReleased = true;
+            try {
+              await RateLimit.findOneAndUpdate(
+                {
+                  key,
+                  reset_at: currentResetAt,
+                  points: { $gt: 0 },
+                  reservations: {
+                    $elemMatch: { id: reservationId, status: "reserved" },
+                  },
+                },
+                {
+                  $inc: { points: -1 },
+                  $set: { "reservations.$.status": "released" },
+                },
+              ).exec();
+            } catch (err) {
+              logger.error(
+                { err: err instanceof Error ? err.message : "Unknown error", reservationId },
+                "Failed to release send quota reservation",
+              );
+            }
+          },
+          finalize: async () => {
+            if (isFinalized || isReleased) return;
+            isFinalized = true;
+            try {
+              await RateLimit.findOneAndUpdate(
+                {
+                  key,
+                  reset_at: currentResetAt,
+                  reservations: {
+                    $elemMatch: { id: reservationId, status: "reserved" },
+                  },
+                },
+                {
+                  $set: { "reservations.$.status": "finalized" },
+                },
+              ).exec();
+            } catch (err) {
+              logger.error(
+                { err: err instanceof Error ? err.message : "Unknown error", reservationId },
+                "Failed to finalize send quota reservation",
+              );
+            }
+          },
+        };
+      }
+
+      // Active window: check capacity
+      if (existing.points >= maxSends) {
+        return {
+          reserved: false,
+          release: async () => {},
+          finalize: async () => {},
+        };
+      }
+
+      // Atomically reserve a slot only if points < maxSends and reset_at matches
+      const updated = await RateLimit.findOneAndUpdate(
+        {
+          key,
+          reset_at: existing.reset_at,
+          points: { $lt: maxSends },
+        },
+        {
+          $inc: { points: 1 },
+          $push: {
+            reservations: {
+              id: reservationId,
+              status: "reserved",
+              created_at: now,
+            },
+          },
+        },
+        { new: true },
+      ).exec();
+
+      if (!updated) {
+        // Another concurrent request updated points or reset_at: retry
+        continue;
+      }
+
+      const currentResetAt = existing.reset_at;
+
+      return {
+        reserved: true,
+        reservationId,
+        release: async () => {
+          if (isReleased || isFinalized) return;
+          isReleased = true;
+          try {
+            await RateLimit.findOneAndUpdate(
+              {
+                key,
+                reset_at: currentResetAt,
+                points: { $gt: 0 },
+                reservations: {
+                  $elemMatch: { id: reservationId, status: "reserved" },
+                },
+              },
+              {
+                $inc: { points: -1 },
+                $set: { "reservations.$.status": "released" },
+              },
+            ).exec();
+          } catch (err) {
+            logger.error(
+              { err: err instanceof Error ? err.message : "Unknown error", reservationId },
+              "Failed to release send quota reservation",
+            );
+          }
+        },
+        finalize: async () => {
+          if (isFinalized || isReleased) return;
+          isFinalized = true;
+          try {
+            await RateLimit.findOneAndUpdate(
+              {
+                key,
+                reset_at: currentResetAt,
+                reservations: {
+                  $elemMatch: { id: reservationId, status: "reserved" },
+                },
+              },
+              {
+                $set: { "reservations.$.status": "finalized" },
+              },
+            ).exec();
+          } catch (err) {
+            logger.error(
+              { err: err instanceof Error ? err.message : "Unknown error", reservationId },
+              "Failed to finalize send quota reservation",
+            );
+          }
+        },
+      };
+    } catch (error: unknown) {
+      if (attempt < MAX_UPSERT_RETRIES - 1) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, 10 * (attempt + 1)),
+        );
+        continue;
+      }
+      logger.error(
+        { err: error instanceof Error ? error.message : "Quota reservation error", attempt },
+        "Send quota storage error (fail-closed)",
+      );
+      throw error;
+    }
+  }
+
+  return {
+    reserved: false,
+    release: async () => {},
+    finalize: async () => {},
+  };
+}

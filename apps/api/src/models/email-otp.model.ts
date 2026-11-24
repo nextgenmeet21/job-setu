@@ -27,6 +27,11 @@ const emailOtpSchema = new Schema(
       required: true,
       default: 0,
     },
+    last_sent_at: {
+      type: Date,
+      required: true,
+      default: Date.now,
+    },
     ip: {
       type: String,
       required: true,

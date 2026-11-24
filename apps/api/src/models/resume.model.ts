@@ -10,7 +10,7 @@ const resumeSchema = new Schema(
     },
     path: {
       type: String,
-      required: true,
+      default: null,
     },
     original_name: {
       type: String,

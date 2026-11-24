@@ -1,0 +1,236 @@
+import { Router } from "express";
+import type { Request, Response, NextFunction, Router as ExpressRouter } from "express";
+import { authService, AuthService } from "../services/auth/index.js";
+import {
+  blobCleanupWorkerService,
+  BlobCleanupWorkerService,
+} from "../services/storage/index.js";
+import { sendError, sendSuccess } from "../utils/api-response.js";
+import { constantTimeCompare } from "../utils/auth-crypto.js";
+import { logger } from "../utils/logger.js";
+import { Types } from "mongoose";
+
+export interface InternalRouterDependencies {
+  authService?: AuthService;
+  blobCleanupWorkerService?: BlobCleanupWorkerService;
+  cronSecret?: string;
+}
+
+/**
+ * Validates the caller against CRON_SECRET using timing-safe comparison.
+ */
+function verifyCronAuth(
+  req: Request,
+  configuredSecret?: string,
+): { authorized: boolean; configError?: boolean } {
+  const secret = configuredSecret ?? process.env.CRON_SECRET;
+  if (!secret || secret.trim().length === 0) {
+    if (process.env.NODE_ENV === "production") {
+      return { authorized: false, configError: true };
+    }
+  }
+
+  const authHeader = req.headers.authorization;
+  const xCronSecret = req.headers["x-cron-secret"];
+
+  let incomingSecret = "";
+  if (typeof xCronSecret === "string" && xCronSecret.trim().length > 0) {
+    incomingSecret = xCronSecret.trim();
+  } else if (typeof authHeader === "string" && authHeader.trim().length > 0) {
+    const parts = authHeader.trim().split(/\s+/);
+    if (parts.length === 2 && parts[0].toLowerCase() === "bearer") {
+      incomingSecret = parts[1];
+    }
+  }
+
+  const validSecret = secret ?? "dev_cron_secret_test_job_setu";
+  const isAuthorized = constantTimeCompare(incomingSecret, validSecret);
+  return { authorized: isAuthorized };
+}
+
+/**
+ * Creates the internal administrative and scheduled task router.
+ * Protects endpoints via timing-safe secret validation.
+ */
+export function createInternalRouter(
+  dependencies: InternalRouterDependencies = {},
+): ExpressRouter {
+  const router: ExpressRouter = Router();
+  const auth = dependencies.authService ?? authService;
+  const cleanupWorker =
+    dependencies.blobCleanupWorkerService ?? blobCleanupWorkerService;
+
+  // Handler for scheduled account purge (supports GET for Vercel Cron and POST for API clients)
+  const purgeHandler = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authResult = verifyCronAuth(req, dependencies.cronSecret);
+      if (authResult.configError) {
+        logger.error(
+          { context: "CRON" },
+          "CRON_SECRET is not configured in production environment",
+        );
+        sendError(res, "Internal server configuration error.", [], 500);
+        return;
+      }
+      if (!authResult.authorized) {
+        logger.warn(
+          { context: "CRON", path: req.path },
+          "Unauthorized internal cron invocation rejected",
+        );
+        sendError(
+          res,
+          "Unauthorized: invalid or missing cron authentication credentials.",
+          [],
+          401,
+        );
+        return;
+      }
+
+      const batchSize = Number(req.query.batchSize) || 50;
+      const result = await auth.purgeExpiredAccounts(batchSize);
+
+      sendSuccess(
+        res,
+        {
+          data: {
+            purged_count: result.purged_count,
+            failed_count: result.failed_count,
+          },
+          message: result.message,
+        },
+        200,
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  router.get("/internal/cron/purge-expired-accounts", purgeHandler);
+  router.post("/internal/cron/purge-expired-accounts", purgeHandler);
+
+  // Handler for scheduled blob cleanup worker (supports GET for Vercel Cron and POST for API clients)
+  const blobCleanupHandler = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authResult = verifyCronAuth(req, dependencies.cronSecret);
+      if (authResult.configError) {
+        logger.error(
+          { context: "CRON" },
+          "CRON_SECRET is not configured in production environment",
+        );
+        sendError(res, "Internal server configuration error.", [], 500);
+        return;
+      }
+      if (!authResult.authorized) {
+        logger.warn(
+          { context: "CRON", path: req.path },
+          "Unauthorized internal cron invocation rejected",
+        );
+        sendError(
+          res,
+          "Unauthorized: invalid or missing cron authentication credentials.",
+          [],
+          401,
+        );
+        return;
+      }
+
+      const maxTasks = Number(req.query.maxTasks) || 10;
+      const timeBudgetMs = Number(req.query.timeBudgetMs) || 40_000;
+      const result = await cleanupWorker.processBlobCleanupBatch({
+        maxTasks,
+        timeBudgetMs,
+      });
+
+      sendSuccess(
+        res,
+        {
+          data: result,
+          message: `Blob cleanup processed: ${result.processed_count} tasks (${result.succeeded_count} succeeded, ${result.failed_count} failed, ${result.cancelled_count} cancelled).`,
+        },
+        200,
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  router.get("/internal/cron/process-blob-cleanup", blobCleanupHandler);
+  router.post("/internal/cron/process-blob-cleanup", blobCleanupHandler);
+
+  // Machine-to-machine manual recovery endpoint
+  router.post(
+    "/internal/cron/retry-blob-cleanup",
+    async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+      try {
+        const authResult = verifyCronAuth(req, dependencies.cronSecret);
+        if (authResult.configError) {
+          logger.error(
+            { context: "CRON" },
+            "CRON_SECRET is not configured in production environment",
+          );
+          sendError(res, "Internal server configuration error.", [], 500);
+          return;
+        }
+        if (!authResult.authorized) {
+          logger.warn(
+            { context: "CRON", path: req.path },
+            "Unauthorized internal retry invocation rejected",
+          );
+          sendError(
+            res,
+            "Unauthorized: invalid or missing cron authentication credentials.",
+            [],
+            401,
+          );
+          return;
+        }
+
+        const taskId = req.body?.taskId;
+        if (!taskId || typeof taskId !== "string" || !Types.ObjectId.isValid(taskId)) {
+          sendError(res, "Invalid or missing taskId parameter.", [], 400);
+          return;
+        }
+
+        const retryResult = await cleanupWorker.manualRetry(taskId);
+        if (!retryResult.success) {
+          sendError(
+            res,
+            retryResult.error || "Task not found or not in failed status.",
+            [],
+            409,
+          );
+          return;
+        }
+
+        sendSuccess(
+          res,
+          {
+            data: {
+              task_id: retryResult.task?._id.toString(),
+              status: retryResult.task?.status,
+              recovery_cycle: retryResult.task?.recovery_cycle,
+              next_retry_at: retryResult.task?.next_retry_at,
+            },
+            message: "Blob cleanup task successfully reset for immediate retry.",
+          },
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  return router;
+}
+
+export const internalRouter: ExpressRouter = createInternalRouter();
+

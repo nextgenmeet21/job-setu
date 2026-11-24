@@ -23,6 +23,10 @@ const socialAccountSchema = new Schema(
       lowercase: true,
       trim: true,
     },
+    is_private_email: {
+      type: Boolean,
+      required: false,
+    },
     deleted_at: {
       type: Date,
       default: null,
@@ -35,6 +39,7 @@ const socialAccountSchema = new Schema(
   },
 );
 
+socialAccountSchema.index({ user_id: 1 });
 socialAccountSchema.index(
   { provider: 1, provider_user_id: 1 },
   { unique: true, partialFilterExpression: { deleted_at: null } },
