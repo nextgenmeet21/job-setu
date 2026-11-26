@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --civic-navy: #0f172a;
+  --royal-blue: #2563eb;
+  --off-white: #f8fafc;
+  --border: #e2e8f0;
+  --emerald: #059669;
+  --saffron: #f97316;
+  --text-secondary: #64748b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-civic-navy: var(--civic-navy);
+  --color-royal-blue: var(--royal-blue);
+  --color-off-white: var(--off-white);
+  --color-border: var(--border);
+  --color-emerald: var(--emerald);
+  --color-saffron: var(--saffron);
+  --color-text-secondary: var(--text-secondary);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+::selection {
+  background-color: #2563eb;
+  color: #ffffff;
+}
