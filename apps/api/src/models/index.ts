@@ -1,6 +1,7 @@
 export * from "./activity-log.model.js";
 export * from "./ad-placement.model.js";
 export * from "./admin.model.js";
+export * from "./admin-session.model.js";
 export * from "./broadcast.model.js";
 export * from "./candidate-certification.model.js";
 export * from "./candidate-education.model.js";

@@ -38,6 +38,20 @@ export function validate(schemas: ValidationSchemas): RequestHandler {
 
         if (source === "body") {
           req.body = result.data;
+        } else if (source === "query") {
+          Object.defineProperty(req, "query", {
+            value: result.data,
+            writable: true,
+            configurable: true,
+            enumerable: true,
+          });
+        } else if (source === "params") {
+          Object.defineProperty(req, "params", {
+            value: result.data,
+            writable: true,
+            configurable: true,
+            enumerable: true,
+          });
         }
       }
 

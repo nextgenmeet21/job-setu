@@ -29,7 +29,7 @@ export interface AuthRouterDependencies {
  * Creates the candidate authentication router with configured middlewares and controller.
  * Supports dependency injection for offline unit and integration testing.
  *
- * Middleware Order for POST /auth/email/send-otp:
+ * Middleware Order for POST /auth/email/request-otp:
  * 1. minuteLimiter (3 req/min per email+IP)
  * 2. hourLimiter (10 req/hr per email+IP)
  * 3. validate({ body: requestOtpSchema })
@@ -69,14 +69,6 @@ export function createAuthRouter(
     authMiddleware,
     ...(userLimiter ? [userLimiter] : []),
   ];
-
-  router.post(
-    "/auth/email/send-otp",
-    minuteLimiter,
-    hourLimiter,
-    validate({ body: requestOtpSchema }),
-    controller.requestOtp,
-  );
 
   router.post(
     "/auth/email/request-otp",

@@ -406,6 +406,24 @@ export const otpSendHourlyLimiter = createMongoRateLimiter({
   message: "Maximum 5 OTP dispatches per email per hour exceeded.",
 });
 
+// 7. Super Admin Login Throttling per PRD Section 8.9:
+// Maximum 5 failed or repeated login requests per 15 minutes per email + IP
+export const adminLoginLimiter = createMongoRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => {
+    const clientIp = extractClientIp(req);
+    const ipHmac = hashRateLimitIdentifier(clientIp);
+    const email = extractEmailFromBody(req);
+    if (!email) {
+      return `admin:login:ip:${ipHmac}`;
+    }
+    const emailHmac = hashRateLimitIdentifier(email);
+    return `admin:login:${emailHmac}:${ipHmac}`;
+  },
+  message: "Too many admin login attempts. Please try again after 15 minutes.",
+});
+
 export interface SendQuotaReservation {
   reserved: boolean;
   reservationId?: string;

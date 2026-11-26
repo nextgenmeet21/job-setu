@@ -118,7 +118,19 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 
 // 5. OpenAPI / Swagger Documentation
-app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+app.use(
+  "/api/docs",
+  swaggerUi.serve,
+  swaggerUi.setup(openApiDocument, {
+    swaggerOptions: {
+      persistAuthorization: true,
+      displayRequestDuration: true,
+      docExpansion: "list",
+      filter: true,
+    },
+    customSiteTitle: "Job Setu API Documentation",
+  }),
+);
 
 // 6. Infrastructure Health Checks (Unthrottled)
 // 6a. Liveness check: verifies the application process is running and responsive

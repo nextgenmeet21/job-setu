@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Router as ExpressRouter } from "express";
 import { authRouter } from "./auth.routes.js";
+import { adminAuthRouter } from "./admin-auth.routes.js";
 import { internalRouter } from "./internal.routes.js";
 import { sendSuccess } from "../utils/api-response.js";
 
@@ -22,11 +23,16 @@ apiV1Router.get("/", (_req, res) => {
 });
 
 // Candidate Authentication & Identity Routes
-// Mounts POST /auth/email/send-otp, POST /auth/email/verify-otp, and GET /me under /api/v1
+// Mounts POST /auth/email/request-otp, POST /auth/email/verify-otp, and GET /me under /api/v1
 apiV1Router.use(authRouter);
+
+// Super Admin Authentication & Administration Routes
+// Mounts POST /admin/auth/login, POST /admin/auth/logout, GET /admin/profile, etc. under /api/v1
+apiV1Router.use(adminAuthRouter);
 
 // Internal Administrative & Scheduled Tasks
 apiV1Router.use(internalRouter);
 
 export * from "./auth.routes.js";
+export * from "./admin-auth.routes.js";
 export * from "./internal.routes.js";

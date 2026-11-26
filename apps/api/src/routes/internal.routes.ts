@@ -8,7 +8,15 @@ import {
 import { sendError, sendSuccess } from "../utils/api-response.js";
 import { constantTimeCompare } from "../utils/auth-crypto.js";
 import { logger } from "../utils/logger.js";
-import { Types } from "mongoose";
+import { validate } from "../middleware/validate.middleware.js";
+import {
+  purgeAccountsQuerySchema,
+  blobCleanupQuerySchema,
+  blobCleanupRetrySchema,
+  type PurgeAccountsQueryInput,
+  type BlobCleanupQueryInput,
+  type BlobCleanupRetryInput,
+} from "../validators/index.js";
 
 export interface InternalRouterDependencies {
   authService?: AuthService;
@@ -60,6 +68,32 @@ export function createInternalRouter(
   const cleanupWorker =
     dependencies.blobCleanupWorkerService ?? blobCleanupWorkerService;
 
+  const cronAuth = (req: Request, res: Response, next: NextFunction): void => {
+    const authResult = verifyCronAuth(req, dependencies.cronSecret);
+    if (authResult.configError) {
+      logger.error(
+        { context: "CRON" },
+        "CRON_SECRET is not configured in production environment",
+      );
+      sendError(res, "Internal server configuration error.", [], 500);
+      return;
+    }
+    if (!authResult.authorized) {
+      logger.warn(
+        { context: "CRON", path: req.path },
+        "Unauthorized internal cron invocation rejected",
+      );
+      sendError(
+        res,
+        "Unauthorized: invalid or missing cron authentication credentials.",
+        [],
+        401,
+      );
+      return;
+    }
+    next();
+  };
+
   // Handler for scheduled account purge (supports GET for Vercel Cron and POST for API clients)
   const purgeHandler = async (
     req: Request,
@@ -67,30 +101,7 @@ export function createInternalRouter(
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const authResult = verifyCronAuth(req, dependencies.cronSecret);
-      if (authResult.configError) {
-        logger.error(
-          { context: "CRON" },
-          "CRON_SECRET is not configured in production environment",
-        );
-        sendError(res, "Internal server configuration error.", [], 500);
-        return;
-      }
-      if (!authResult.authorized) {
-        logger.warn(
-          { context: "CRON", path: req.path },
-          "Unauthorized internal cron invocation rejected",
-        );
-        sendError(
-          res,
-          "Unauthorized: invalid or missing cron authentication credentials.",
-          [],
-          401,
-        );
-        return;
-      }
-
-      const batchSize = Number(req.query.batchSize) || 50;
+      const { batchSize } = req.query as unknown as PurgeAccountsQueryInput;
       const result = await auth.purgeExpiredAccounts(batchSize);
 
       sendSuccess(
@@ -109,8 +120,18 @@ export function createInternalRouter(
     }
   };
 
-  router.get("/internal/cron/purge-expired-accounts", purgeHandler);
-  router.post("/internal/cron/purge-expired-accounts", purgeHandler);
+  router.get(
+    "/internal/cron/purge-expired-accounts",
+    cronAuth,
+    validate({ query: purgeAccountsQuerySchema }),
+    purgeHandler,
+  );
+  router.post(
+    "/internal/cron/purge-expired-accounts",
+    cronAuth,
+    validate({ query: purgeAccountsQuerySchema }),
+    purgeHandler,
+  );
 
   // Handler for scheduled blob cleanup worker (supports GET for Vercel Cron and POST for API clients)
   const blobCleanupHandler = async (
@@ -119,31 +140,7 @@ export function createInternalRouter(
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const authResult = verifyCronAuth(req, dependencies.cronSecret);
-      if (authResult.configError) {
-        logger.error(
-          { context: "CRON" },
-          "CRON_SECRET is not configured in production environment",
-        );
-        sendError(res, "Internal server configuration error.", [], 500);
-        return;
-      }
-      if (!authResult.authorized) {
-        logger.warn(
-          { context: "CRON", path: req.path },
-          "Unauthorized internal cron invocation rejected",
-        );
-        sendError(
-          res,
-          "Unauthorized: invalid or missing cron authentication credentials.",
-          [],
-          401,
-        );
-        return;
-      }
-
-      const maxTasks = Number(req.query.maxTasks) || 10;
-      const timeBudgetMs = Number(req.query.timeBudgetMs) || 40_000;
+      const { maxTasks, timeBudgetMs } = req.query as unknown as BlobCleanupQueryInput;
       const result = await cleanupWorker.processBlobCleanupBatch({
         maxTasks,
         timeBudgetMs,
@@ -162,43 +159,27 @@ export function createInternalRouter(
     }
   };
 
-  router.get("/internal/cron/process-blob-cleanup", blobCleanupHandler);
-  router.post("/internal/cron/process-blob-cleanup", blobCleanupHandler);
+  router.get(
+    "/internal/cron/process-blob-cleanup",
+    cronAuth,
+    validate({ query: blobCleanupQuerySchema }),
+    blobCleanupHandler,
+  );
+  router.post(
+    "/internal/cron/process-blob-cleanup",
+    cronAuth,
+    validate({ query: blobCleanupQuerySchema }),
+    blobCleanupHandler,
+  );
 
   // Machine-to-machine manual recovery endpoint
   router.post(
     "/internal/cron/retry-blob-cleanup",
+    cronAuth,
+    validate({ body: blobCleanupRetrySchema }),
     async (req: Request, res: Response, next: NextFunction): Promise<void> => {
       try {
-        const authResult = verifyCronAuth(req, dependencies.cronSecret);
-        if (authResult.configError) {
-          logger.error(
-            { context: "CRON" },
-            "CRON_SECRET is not configured in production environment",
-          );
-          sendError(res, "Internal server configuration error.", [], 500);
-          return;
-        }
-        if (!authResult.authorized) {
-          logger.warn(
-            { context: "CRON", path: req.path },
-            "Unauthorized internal retry invocation rejected",
-          );
-          sendError(
-            res,
-            "Unauthorized: invalid or missing cron authentication credentials.",
-            [],
-            401,
-          );
-          return;
-        }
-
-        const taskId = req.body?.taskId;
-        if (!taskId || typeof taskId !== "string" || !Types.ObjectId.isValid(taskId)) {
-          sendError(res, "Invalid or missing taskId parameter.", [], 400);
-          return;
-        }
-
+        const { taskId } = req.body as BlobCleanupRetryInput;
         const retryResult = await cleanupWorker.manualRetry(taskId);
         if (!retryResult.success) {
           sendError(

@@ -43,7 +43,7 @@ export class AuthController {
   ) {}
 
   /**
-   * POST /api/v1/auth/email/send-otp
+   * POST /api/v1/auth/email/request-otp
    * Requests a 6-digit numeric OTP for candidate sign-in or registration.
    */
   public requestOtp = async (

@@ -72,7 +72,7 @@ function normalizeDevicePayload(raw: unknown): unknown {
 }
 
 /**
- * Schema for POST /api/v1/auth/email/send-otp
+ * Schema for POST /api/v1/auth/email/request-otp
  */
 export const requestOtpSchema = z.object({
   email: emailSchema,
