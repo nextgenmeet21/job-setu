@@ -19,5 +19,6 @@
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
-  }
+  },
+  "packageManager": "pnpm@10.28.0"
 }
