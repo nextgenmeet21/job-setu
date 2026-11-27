@@ -1,3 +1,4 @@
+
 {
   "name": "job-setu",
   "version": "1.0.0",
@@ -7,7 +8,7 @@
     "test": "pnpm --filter @job-setu/api test",
     "lint": "pnpm --filter @job-setu/api --filter web lint",
     "typecheck": "pnpm --filter @job-setu/api --filter web typecheck",
-    "build": "pnpm --filter @job-setu/api --filter web build",
+    "build": "pnpm --filter @job-setu/api build:ci && pnpm --filter web build",
     "dev": "concurrently -k -n \"API,WEB\" -c \"blue,magenta\" \"pnpm --filter @job-setu/api dev\" \"pnpm --filter web dev\""
   },
   "keywords": [],

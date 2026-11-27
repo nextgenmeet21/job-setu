@@ -1,12 +1,16 @@
+
 import express from "express";
 import type { Express, RequestHandler } from "express";
 import crypto from "node:crypto";
+import { createRequire } from "node:module";
 import { validateEnv } from "./config/env.js";
 import { sendError } from "./utils/api-response.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import { resolveCandidateSession } from "./middleware/auth.middleware.js";
-import { generalApiLimiter, validateRateLimitSecret } from "./middleware/rate-limit.middleware.js";
-import helmet from "helmet";
+import {
+  generalApiLimiter,
+  validateRateLimitSecret,
+} from "./middleware/rate-limit.middleware.js";
 import cors from "cors";
 import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
@@ -14,6 +18,11 @@ import { openApiDocument } from "./config/openapi.js";
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
+
+// Load Helmet through CommonJS to avoid Vercel TypeScript
+// conditional-export resolution issues with Helmet 8.
+const require = createRequire(import.meta.url);
+const helmet = require("helmet") as () => RequestHandler;
 
 dotenv.config({
   path: fileURLToPath(new URL("../.env", import.meta.url)),
@@ -31,11 +40,10 @@ await import("./models/index.js");
 
 export const app: Express = express();
 
-// Single-hop reverse proxy trust configuration:
+// Single-hop reverse proxy trust configuration.
 // Vercel Edge sits as a single reverse proxy in front of serverless function executions.
-// 'trust proxy: 1' instructs Express to trust only the immediate upstream reverse proxy (Vercel Edge),
-// extracting the true client IP while safely ignoring any client-injected spoofed X-Forwarded-For hops.
 app.set("trust proxy", 1);
+
 const { apiV1Router } = await import("./routes/index.js");
 
 // 1. Security headers
@@ -51,6 +59,7 @@ app.use(
         typeof incomingId === "string" && incomingId.trim().length > 0
           ? incomingId.trim()
           : crypto.randomUUID().slice(0, 8);
+
       res.setHeader("X-Request-Id", id);
       return id;
     },
@@ -74,12 +83,10 @@ app.use(
       if (res.statusCode >= 400) return "warn";
       return "info";
     },
-    customSuccessMessage: (req, res, responseTime) => {
-      return `${req.method} ${req.url} ${res.statusCode} in ${responseTime}ms`;
-    },
-    customErrorMessage: (req, res, err) => {
-      return `${req.method} ${req.url} ${res.statusCode} - ${err.message}`;
-    },
+    customSuccessMessage: (req, res, responseTime) =>
+      `${req.method} ${req.url} ${res.statusCode} in ${responseTime}ms`,
+    customErrorMessage: (req, res, err) =>
+      `${req.method} ${req.url} ${res.statusCode} - ${err.message}`,
     customAttributeKeys: {
       req: "req",
       res: "res",
@@ -101,7 +108,7 @@ app.use(
 
 // 3. CORS configuration supporting multiple origins
 const rawOrigins = process.env.WEB_ORIGIN || "http://localhost:3000";
-const allowedOrigins = rawOrigins.split(",").map((o) => o.trim());
+const allowedOrigins = rawOrigins.split(",").map((origin) => origin.trim());
 
 app.use(
   cors({
@@ -138,8 +145,7 @@ app.use(
   }),
 );
 
-// 6. Infrastructure Health Checks (Unthrottled)
-// 6a. Liveness check: verifies the application process is running and responsive
+// 6. Infrastructure Health Checks
 app.get(["/health", "/health/live"], (_req, res) => {
   res.status(200).json({
     status: "ok",
@@ -148,13 +154,13 @@ app.get(["/health", "/health/live"], (_req, res) => {
   });
 });
 
-// 6b. Readiness check: verifies database connection is ready for traffic
+// 6b. Readiness check
 app.get("/health/ready", async (_req, res) => {
   if (mongoose.connection.readyState !== 1) {
     try {
       await connectDatabase();
     } catch {
-      // Connect failure logged inside connectDatabase
+      // Connection failure is logged inside connectDatabase.
     }
   }
 
@@ -184,14 +190,14 @@ app.get("/health/ready", async (_req, res) => {
 });
 
 /**
- * Middleware ensuring an active MongoDB connection prior to executing
- * database-dependent operations in serverless or containerized environments.
- *
- * Warm connections (readyState === 1) pass through with zero overhead.
- * Cold starts or reconnects trigger connectDatabase(), reusing in-flight connection promises.
- * Failures return a 503 Service Unavailable without crashing the serverless worker.
+ * Middleware ensuring an active MongoDB connection before
+ * database-dependent operations.
  */
-export const ensureDatabaseConnected: RequestHandler = async (_req, res, next) => {
+export const ensureDatabaseConnected: RequestHandler = async (
+  _req,
+  res,
+  next,
+) => {
   if (mongoose.connection.readyState === 1) {
     return next();
   }
@@ -207,6 +213,7 @@ export const ensureDatabaseConnected: RequestHandler = async (_req, res, next) =
       },
       "Failed to establish database connection for incoming request",
     );
+
     sendError(
       res,
       "Database service is temporarily unavailable. Please try again shortly.",
@@ -216,7 +223,7 @@ export const ensureDatabaseConnected: RequestHandler = async (_req, res, next) =
   }
 };
 
-// 7. Versioned API routes protected by Database Connection, Candidate Session Resolver & General Rate Limiter (60 req/min per PRD)
+// 7. Versioned API routes
 app.use(
   "/api/v1",
   ensureDatabaseConnected,
@@ -225,7 +232,7 @@ app.use(
   apiV1Router,
 );
 
-// 8. 404 Route Not Found Catch-All
+// 8. 404 Route Not Found
 app.use((_req, res) => {
   sendError(res, "Route not found", [], 404);
 });
@@ -241,22 +248,34 @@ export async function startServer(): Promise<void> {
   await connectDatabase();
 
   const server = app.listen(PORT, () => {
-    logger.info({ context: "SERVER", port: PORT }, `Job Setu API running on port ${PORT}`);
+    logger.info(
+      { context: "SERVER", port: PORT },
+      `Job Setu API running on port ${PORT}`,
+    );
   });
 
   const gracefulShutdown = async (signal: string) => {
-    logger.info({ context: "SERVER", signal }, `Received ${signal}. Starting graceful shutdown...`);
+    logger.info(
+      { context: "SERVER", signal },
+      `Received ${signal}. Starting graceful shutdown...`,
+    );
+
     server.close(async () => {
       logger.info({ context: "SERVER" }, "HTTP server closed.");
+
       if (mongoose.connection.readyState !== 0) {
         await mongoose.disconnect();
         logger.info({ context: "DATABASE" }, "Database connection closed.");
       }
+
       process.exit(0);
     });
 
     setTimeout(() => {
-      logger.error({ context: "SERVER" }, "Forced shutdown after timeout.");
+      logger.error(
+        { context: "SERVER" },
+        "Forced shutdown after timeout.",
+      );
       process.exit(1);
     }, 10000).unref();
   };
@@ -267,7 +286,10 @@ export async function startServer(): Promise<void> {
 
 if (!process.env.VERCEL && process.env.NODE_ENV !== "test") {
   startServer().catch((error: unknown) => {
-    logger.fatal({ context: "SERVER", err: error }, "Failed to start Job Setu API");
+    logger.fatal(
+      { context: "SERVER", err: error },
+      "Failed to start Job Setu API",
+    );
     process.exit(1);
   });
 }
