@@ -31,8 +31,13 @@ export async function connectDatabase(): Promise<typeof mongoose> {
     return mongoose;
   }
 
-  if (mongoose.connection.readyState === 2 && connectionPromise) {
+  if (connectionPromise) {
     return connectionPromise;
+  }
+
+  if (mongoose.connection.readyState === 2) {
+    await mongoose.connection.asPromise();
+    return mongoose;
   }
 
   const pending = mongoose.connect(mongoUri, {

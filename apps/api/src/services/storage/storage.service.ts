@@ -31,7 +31,6 @@ export class VercelBlobStorageService implements StorageService {
 
     try {
       // Dynamic import to avoid build-time errors if @vercel/blob is not installed
-      // @ts-expect-error dynamic resolution of optional Vercel Blob package
       const blobModule = await import("@vercel/blob").catch(() => null);
       if (!blobModule || typeof blobModule.del !== "function") {
         logger.warn(

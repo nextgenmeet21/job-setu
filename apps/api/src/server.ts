@@ -1,5 +1,5 @@
 import express from "express";
-import type { Express } from "express";
+import type { Express, RequestHandler } from "express";
 import crypto from "node:crypto";
 import { validateEnv } from "./config/env.js";
 import { sendError } from "./utils/api-response.js";
@@ -18,6 +18,12 @@ import mongoose from "mongoose";
 dotenv.config({
   path: fileURLToPath(new URL("../.env", import.meta.url)),
 });
+
+// Validate critical environment configurations at module startup outside test environments
+if (process.env.NODE_ENV !== "test") {
+  validateEnv();
+  validateRateLimitSecret();
+}
 
 const { logger } = await import("./utils/logger.js");
 const { connectDatabase } = await import("./config/database.js");
@@ -143,7 +149,15 @@ app.get(["/health", "/health/live"], (_req, res) => {
 });
 
 // 6b. Readiness check: verifies database connection is ready for traffic
-app.get("/health/ready", (_req, res) => {
+app.get("/health/ready", async (_req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    try {
+      await connectDatabase();
+    } catch {
+      // Connect failure logged inside connectDatabase
+    }
+  }
+
   const isDbReady = mongoose.connection.readyState === 1;
   const dbStatus = isDbReady
     ? "connected"
@@ -169,8 +183,47 @@ app.get("/health/ready", (_req, res) => {
   });
 });
 
-// 7. Versioned API routes protected by Candidate Session Resolver & General Rate Limiter (60 req/min per PRD)
-app.use("/api/v1", resolveCandidateSession, generalApiLimiter, apiV1Router);
+/**
+ * Middleware ensuring an active MongoDB connection prior to executing
+ * database-dependent operations in serverless or containerized environments.
+ *
+ * Warm connections (readyState === 1) pass through with zero overhead.
+ * Cold starts or reconnects trigger connectDatabase(), reusing in-flight connection promises.
+ * Failures return a 503 Service Unavailable without crashing the serverless worker.
+ */
+export const ensureDatabaseConnected: RequestHandler = async (_req, res, next) => {
+  if (mongoose.connection.readyState === 1) {
+    return next();
+  }
+
+  try {
+    await connectDatabase();
+    next();
+  } catch (error) {
+    logger.error(
+      {
+        context: "DATABASE",
+        err: error instanceof Error ? error.message : String(error),
+      },
+      "Failed to establish database connection for incoming request",
+    );
+    sendError(
+      res,
+      "Database service is temporarily unavailable. Please try again shortly.",
+      [],
+      503,
+    );
+  }
+};
+
+// 7. Versioned API routes protected by Database Connection, Candidate Session Resolver & General Rate Limiter (60 req/min per PRD)
+app.use(
+  "/api/v1",
+  ensureDatabaseConnected,
+  resolveCandidateSession,
+  generalApiLimiter,
+  apiV1Router,
+);
 
 // 8. 404 Route Not Found Catch-All
 app.use((_req, res) => {

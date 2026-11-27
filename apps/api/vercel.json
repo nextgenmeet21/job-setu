@@ -1,12 +1,4 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "version": 2,
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index.js"
-    }
-  ],
   "crons": [
     {
       "path": "/api/v1/internal/cron/purge-expired-accounts",
@@ -14,7 +6,7 @@
     },
     {
       "path": "/api/v1/internal/cron/process-blob-cleanup",
-      "schedule": "*/15 * * * *"
+      "schedule": "0 4 * * *"
     }
   ]
 }

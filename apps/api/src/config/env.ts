@@ -22,13 +22,16 @@ const envSchema = z.object({
     .min(1, "MONGODB_URI is required for database connection"),
   RATE_LIMIT_SECRET: z
     .string({
-      error: "RATE_LIMIT_SECRET must be at least 16 characters long",
+      error: "RATE_LIMIT_SECRET is required (minimum 32 characters)",
     })
-    .min(16, "RATE_LIMIT_SECRET must be at least 16 characters long"),
+    .min(32, "RATE_LIMIT_SECRET must be at least 32 characters long"),
   WEB_ORIGIN: z.string().default("http://localhost:3000"),
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace"])
     .default("info"),
+  LOG_FORMAT: z
+    .enum(["pretty", "json"])
+    .default("pretty"),
 
   // Authentication & JWT
   JWT_SECRET: z
@@ -60,6 +63,15 @@ const envSchema = z.object({
     .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined))
     .refine((val) => val === undefined || val.length >= 32, {
       message: "OTP_HMAC_SECRET must be at least 32 characters long",
+    }),
+
+  // Internal Cron & Background Workers
+  CRON_SECRET: z
+    .string()
+    .optional()
+    .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined))
+    .refine((val) => val === undefined || val.length >= 32, {
+      message: "CRON_SECRET must be at least 32 characters long",
     }),
 
   // Email Delivery (SMTP)
@@ -111,6 +123,36 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined)),
+
+  // File Storage (Optional - Private Vercel Blob)
+  BLOB_READ_WRITE_TOKEN: z
+    .string()
+    .optional()
+    .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined)),
+
+  // Storage Cleanup & Administrative Alert Email (Optional, defaults to SMTP_FROM)
+  ADMIN_ALERT_EMAIL: z
+    .string()
+    .optional()
+    .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined)),
+
+  // Database Maintenance Safeguards (Approved non-production host allowlists)
+  DB_INDEX_ALLOWED_NON_PROD_HOSTS: z
+    .string()
+    .optional()
+    .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined)),
+  DB_SEED_ALLOWED_NON_PROD_HOSTS: z
+    .string()
+    .optional()
+    .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined)),
+
+  // Platform Runtime Indicators (Injected by Vercel platform)
+  VERCEL: z
+    .union([z.string(), z.boolean()])
+    .optional(),
+  VERCEL_EXECUTION_ID: z
+    .string()
+    .optional(),
 });
 
 export interface AppleClientConfig {
@@ -181,35 +223,25 @@ export function validateEnv(customEnv?: Record<string, unknown>): EnvConfig {
 
   const data = result.data;
 
-  // Cryptographic isolation check: candidate, admin, and OTP secrets must never be identical
-  if (
-    data.JWT_SECRET &&
-    data.ADMIN_JWT_SECRET &&
-    data.JWT_SECRET === data.ADMIN_JWT_SECRET
-  ) {
-    throw new Error(
-      "[CRITICAL] JWT_SECRET and ADMIN_JWT_SECRET must be distinct to ensure cryptographic isolation",
-    );
-  }
+  // Cryptographic isolation check: candidate, admin, OTP, rate-limit, and cron secrets must never be identical
+  const secretEntries: [string, string | undefined][] = [
+    ["JWT_SECRET", data.JWT_SECRET],
+    ["ADMIN_JWT_SECRET", data.ADMIN_JWT_SECRET],
+    ["OTP_HMAC_SECRET", data.OTP_HMAC_SECRET],
+    ["RATE_LIMIT_SECRET", data.RATE_LIMIT_SECRET],
+    ["CRON_SECRET", data.CRON_SECRET],
+  ];
 
-  if (
-    data.OTP_HMAC_SECRET &&
-    data.JWT_SECRET &&
-    data.OTP_HMAC_SECRET === data.JWT_SECRET
-  ) {
-    throw new Error(
-      "[CRITICAL] OTP_HMAC_SECRET and JWT_SECRET must be distinct to ensure cryptographic isolation",
-    );
-  }
-
-  if (
-    data.OTP_HMAC_SECRET &&
-    data.ADMIN_JWT_SECRET &&
-    data.OTP_HMAC_SECRET === data.ADMIN_JWT_SECRET
-  ) {
-    throw new Error(
-      "[CRITICAL] OTP_HMAC_SECRET and ADMIN_JWT_SECRET must be distinct to ensure cryptographic isolation",
-    );
+  for (let i = 0; i < secretEntries.length; i++) {
+    for (let j = i + 1; j < secretEntries.length; j++) {
+      const [nameA, valA] = secretEntries[i];
+      const [nameB, valB] = secretEntries[j];
+      if (valA && valB && valA === valB) {
+        throw new Error(
+          `[CRITICAL] ${nameA} and ${nameB} must be distinct to ensure cryptographic isolation`,
+        );
+      }
+    }
   }
 
   // Enforce production security and service requirements
@@ -237,6 +269,12 @@ export function validateEnv(customEnv?: Record<string, unknown>): EnvConfig {
     if (!data.OTP_HMAC_SECRET || data.OTP_HMAC_SECRET.length < 32) {
       prodErrors.push(
         "OTP_HMAC_SECRET is required and must be at least 32 characters in production",
+      );
+    }
+
+    if (!data.CRON_SECRET || data.CRON_SECRET.length < 32) {
+      prodErrors.push(
+        "CRON_SECRET is required and must be at least 32 characters in production",
       );
     }
 
