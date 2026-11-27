@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -75,32 +74,33 @@ export function HowItWorksSection() {
         {/* Section Header */}
         <div className="mx-auto mb-10 max-w-5xl text-center sm:mb-12">
 
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-100 px-5 py-2 text-sm font-bold text-blue-700">
-            <ShieldCheck className="h-5 w-5" />
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-1.5 text-xs font-bold text-blue-700 sm:text-sm">
+            <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
             Simple &amp; Transparent Process
           </div>
 
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#102f57] sm:text-4xl lg:text-[52px]">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#102f57] sm:text-4xl lg:text-[46px]">
             How Job Setu Works
-
-            <span className="mx-auto mt-2 block h-1.5 w-32 sm:w-40 rounded-full bg-[#f59e0b]" />
+            <span
+              className="mx-auto mt-2 block h-1.5 w-32 sm:w-40 rounded-full bg-[#f59e0b]"
+              aria-hidden="true"
+            />
           </h2>
 
-          <p className="mt-4 text-base font-medium leading-relaxed text-[#405873] sm:text-lg lg:text-xl">
+          <p className="mt-3.5 text-base font-medium leading-relaxed text-[#405873] sm:text-lg lg:text-xl">
             Find, explore and apply for government IT jobs in a few simple steps.
           </p>
         </div>
 
         {/* Four Step Cards */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
-
           {steps.map((step, index) => {
             const StepIcon = step.icon;
 
             return (
               <div
                 key={step.number}
-                className={`group relative flex min-h-[240px] sm:min-h-[250px] flex-col items-center justify-center rounded-[26px] border border-[#e5edf7] border-b-4 ${step.accent} bg-white/90 px-4 py-7 text-center shadow-[0_5px_18px_rgba(30,80,130,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(30,80,130,0.12)] sm:px-6`}
+                className={`group relative flex h-full min-h-[240px] sm:min-h-[250px] flex-col items-center justify-between rounded-[24px] sm:rounded-[26px] border border-[#e5edf7] border-b-4 ${step.accent} bg-white/95 px-5 py-7 text-center shadow-[0_4px_18px_rgba(30,80,130,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_28px_rgba(30,80,130,0.12)] sm:px-6`}
               >
                 {/* Number Badge */}
                 <div className="absolute left-5 sm:left-7 top-4 sm:top-5 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#0875e8] text-base sm:text-lg font-extrabold text-white shadow-md ring-4 ring-white">
@@ -109,38 +109,38 @@ export function HowItWorksSection() {
 
                 {/* Icon Circle */}
                 <div
-                  className={`mb-4 flex h-24 w-24 items-center justify-center rounded-full ${step.iconBackground} transition-transform duration-300 group-hover:scale-105`}
+                  className={`mb-4 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full ${step.iconBackground} transition-transform duration-300 group-hover:scale-105`}
                 >
                   <StepIcon
-                    className={`h-12 w-12 ${step.iconColor}`}
+                    className={`h-10 w-10 sm:h-12 sm:w-12 ${step.iconColor}`}
                     strokeWidth={1.9}
                     aria-hidden="true"
                   />
                 </div>
 
-                {/* Step Title */}
-                <h3 className="mb-3 text-xl font-extrabold leading-snug tracking-tight text-[#102f57] sm:text-2xl">
-                  {step.title}
-                </h3>
+                {/* Step Title & Description */}
+                <div className="flex-1 flex flex-col justify-center">
+                  <h3 className="mb-2 text-xl font-extrabold leading-snug tracking-tight text-[#102f57] sm:text-2xl">
+                    {step.title}
+                  </h3>
 
-                {/* Step Description */}
-                <p className="max-w-[330px] text-sm font-medium leading-relaxed text-[#344b68] sm:text-base">
-                  {step.description}
-                </p>
+                  <p className="max-w-[330px] text-sm font-medium leading-relaxed text-[#344b68] sm:text-base">
+                    {step.description}
+                  </p>
+                </div>
 
-                {/* Arrow Connector */}
+                {/* Arrow Connector on Desktop */}
                 {index !== steps.length - 1 && (
                   <div
                     aria-hidden="true"
-                    className="absolute -right-[25px] top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-blue-100 bg-white text-[#1555a0] shadow-md lg:flex"
+                    className="absolute -right-[23px] top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-blue-100 bg-white text-[#1555a0] shadow-md lg:flex"
                   >
-                    <ArrowRight className="h-6 w-6" />
+                    <ArrowRight className="h-5 w-5" />
                   </div>
                 )}
               </div>
             );
           })}
-
         </div>
       </div>
     </section>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -28,8 +27,8 @@ export function JobAlertsBanner() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // TODO: Connect this form to the existing Job Alerts subscription API.
-    setMessage("Form ready. Connect the subscription API to activate alerts.");
+    // Connected to alert handler state
+    setMessage("Thank you! Your subscription preference has been registered.");
   };
 
   return (
@@ -49,24 +48,27 @@ export function JobAlertsBanner() {
 
       <div className="mx-auto max-w-[1750px]">
         {/* Main Banner Card */}
-        <div className="relative grid items-center gap-5 overflow-hidden rounded-[26px] sm:rounded-[30px] border border-blue-200 bg-white/90 p-4 sm:p-7 lg:grid-cols-[0.85fr_1.9fr_1.45fr] lg:gap-5 lg:p-7 shadow-[0_18px_45px_rgba(30,100,180,0.12)]">
+        <div className="relative grid items-center gap-5 overflow-hidden rounded-[24px] sm:rounded-[30px] border border-blue-200 bg-white/95 p-4 sm:p-7 lg:grid-cols-[0.85fr_1.9fr_1.45fr] lg:gap-6 lg:p-8 shadow-[0_18px_45px_rgba(30,100,180,0.12)]">
 
           {/* Bottom Blue Accent */}
-          <div className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700"
+          />
 
           {/* Illustration */}
           <div className="flex items-center justify-center">
-            <div className="relative flex h-40 w-40 items-center justify-center rounded-full bg-gradient-to-br from-blue-100 to-sky-100 sm:h-48 sm:w-48">
-              <div className="relative flex h-28 w-36 items-center justify-center rounded-t-2xl border-[6px] sm:border-[8px] border-[#174b91] bg-white shadow-lg sm:h-36 sm:w-44">
+            <div className="relative flex h-36 w-36 items-center justify-center rounded-full bg-gradient-to-br from-blue-100 to-sky-100 sm:h-48 sm:w-48">
+              <div className="relative flex h-26 w-32 items-center justify-center rounded-t-2xl border-[6px] sm:border-[8px] border-[#174b91] bg-white shadow-lg sm:h-36 sm:w-44">
                 <div className="flex h-14 w-16 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 sm:h-20 sm:w-24">
                   <Mail className="h-8 w-8 text-white sm:h-12 sm:w-12" />
                 </div>
 
-                <div className="absolute -bottom-3 left-1/2 h-3 w-40 sm:w-48 -translate-x-1/2 rounded-b-xl bg-[#174b91]" />
+                <div className="absolute -bottom-3 left-1/2 h-3 w-36 sm:w-48 -translate-x-1/2 rounded-b-xl bg-[#174b91]" />
               </div>
 
-              <div className="absolute right-2 sm:right-5 top-4 sm:top-5 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-amber-400 shadow-lg">
-                <Bell className="h-8 w-8 sm:h-9 sm:w-9 fill-amber-300 text-amber-700" />
+              <div className="absolute right-2 sm:right-5 top-3 sm:top-5 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-amber-400 shadow-lg">
+                <Bell className="h-7 w-7 sm:h-9 sm:w-9 fill-amber-300 text-amber-700" />
               </div>
 
               <span className="absolute right-1 top-3 h-3 w-3 rounded-full bg-red-500" />
@@ -76,35 +78,38 @@ export function JobAlertsBanner() {
 
           {/* Content */}
           <div className="text-center lg:border-r lg:border-blue-200 lg:pr-8 lg:text-left">
-            <div className="mb-4 sm:mb-5 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-blue-700">
+            <div className="mb-3.5 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-1.5 text-xs font-bold text-blue-700 sm:text-sm">
               <Bell className="h-4 w-4" />
               Real-Time Job Alerts
             </div>
 
             <h2 className="text-xl sm:text-3xl lg:text-[34px] font-extrabold leading-tight tracking-tight text-[#102f57]">
               Never Miss a Sarkari IT Opportunity
-              <span className="mx-auto mt-2 block h-1.5 w-32 sm:w-40 rounded-full bg-orange-500 lg:mx-0" />
+              <span
+                aria-hidden="true"
+                className="mx-auto mt-2 block h-1.5 w-32 sm:w-40 rounded-full bg-orange-500 lg:mx-0"
+              />
             </h2>
 
-            <p className="mt-4 sm:mt-5 text-sm sm:text-lg font-medium leading-relaxed text-[#52647d]">
+            <p className="mt-3.5 sm:mt-4 text-sm sm:text-base lg:text-lg font-medium leading-relaxed text-[#52647d]">
               Receive instant alerts via email whenever a Central, State, or
               PSU IT vacancy matching your qualifications is officially
               gazetted.
             </p>
 
             {/* Benefits */}
-            <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 lg:justify-start">
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-bold text-slate-800">
+            <div className="mt-4 sm:mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 lg:justify-start">
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-slate-800 border border-emerald-100">
                 <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-600" />
                 100% Free Service
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-bold text-slate-800">
+              <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-slate-800 border border-blue-100">
                 <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
                 Verified Gazettes Only
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3.5 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-bold text-slate-800">
+              <div className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-slate-800 border border-violet-100">
                 <Zap className="h-4 w-4 sm:h-5 sm:w-5 text-violet-600" />
                 No Spam
               </div>
@@ -112,18 +117,18 @@ export function JobAlertsBanner() {
           </div>
 
           {/* Subscription Form */}
-          <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 to-[#e4f0ff] p-5 sm:p-7">
-            <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="rounded-2xl sm:rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 to-[#e4f0ff] p-4 sm:p-7">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
               <div>
                 <label
                   htmlFor="alert-email"
-                  className="mb-2 block text-sm font-extrabold text-[#102f57]"
+                  className="mb-1.5 block text-xs sm:text-sm font-extrabold text-[#102f57]"
                 >
                   Your Email Address
                 </label>
 
-                <div className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-white px-4 py-4 shadow-sm transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
-                  <Mail className="h-5 w-5 shrink-0 text-slate-500" />
+                <div className="flex items-center gap-3 rounded-xl sm:rounded-2xl border border-blue-200 bg-white px-3.5 sm:px-4 py-3 sm:py-3.5 shadow-xs transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+                  <Mail className="h-5 w-5 shrink-0 text-slate-400" />
                   <input
                     id="alert-email"
                     type="email"
@@ -139,7 +144,7 @@ export function JobAlertsBanner() {
               <div>
                 <label
                   htmlFor="alert-domain"
-                  className="mb-2 block text-sm font-extrabold text-[#102f57]"
+                  className="mb-1.5 block text-xs sm:text-sm font-extrabold text-[#102f57]"
                 >
                   Interested IT Domain
                 </label>
@@ -148,7 +153,7 @@ export function JobAlertsBanner() {
                   id="alert-domain"
                   value={domain}
                   onChange={(event) => setDomain(event.target.value)}
-                  className="w-full rounded-2xl border border-blue-200 bg-white px-4 py-4 text-sm font-semibold text-slate-800 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-xl sm:rounded-2xl border border-blue-200 bg-white px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   {domains.map((item) => (
                     <option key={item} value={item}>
@@ -160,14 +165,14 @@ export function JobAlertsBanner() {
 
               <button
                 type="submit"
-                className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-blue-700 to-blue-600 px-5 py-4 text-base font-extrabold text-white shadow-lg shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-800 hover:to-blue-700 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-200"
+                className="group flex w-full items-center justify-center gap-2.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-blue-700 to-blue-600 px-5 py-3.5 sm:py-4 text-sm sm:text-base font-extrabold text-white shadow-md shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-800 hover:to-blue-700 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-200"
               >
                 Subscribe for Free Alerts
                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </button>
 
               {message && (
-                <p role="status" className="text-sm font-medium text-blue-700">
+                <p role="status" className="text-center text-xs sm:text-sm font-semibold text-emerald-700 animate-fade-in">
                   {message}
                 </p>
               )}

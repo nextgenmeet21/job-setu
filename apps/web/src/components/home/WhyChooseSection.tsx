@@ -1,4 +1,3 @@
-
 import {
   ShieldCheck,
   Sliders,
@@ -15,37 +14,37 @@ const iconStyles: Record<
   { icon: React.ReactNode; color: string; background: string; accent: string }
 > = {
   ShieldCheck: {
-    icon: <ShieldCheck className="h-9 w-9 text-blue-600" />,
+    icon: <ShieldCheck className="h-8 w-8 text-blue-600" />,
     color: "bg-blue-100/80",
     background: "bg-blue-100",
     accent: "border-b-blue-500",
   },
   Sliders: {
-    icon: <Sliders className="h-9 w-9 text-green-600" />,
+    icon: <Sliders className="h-8 w-8 text-green-600" />,
     color: "bg-green-100/80",
     background: "bg-green-100",
     accent: "border-b-green-500",
   },
   Clock: {
-    icon: <Clock className="h-9 w-9 text-orange-500" />,
+    icon: <Clock className="h-8 w-8 text-orange-500" />,
     color: "bg-orange-100/80",
     background: "bg-orange-100",
     accent: "border-b-orange-500",
   },
   BellRing: {
-    icon: <BellRing className="h-9 w-9 text-purple-600" />,
+    icon: <BellRing className="h-8 w-8 text-purple-600" />,
     color: "bg-purple-100/80",
     background: "bg-purple-100",
     accent: "border-b-purple-600",
   },
   UserCheck: {
-    icon: <UserCheck className="h-9 w-9 text-blue-600" />,
+    icon: <UserCheck className="h-8 w-8 text-blue-600" />,
     color: "bg-blue-100/80",
     background: "bg-blue-100",
     accent: "border-b-blue-500",
   },
   HeartHandshake: {
-    icon: <HeartHandshake className="h-9 w-9 text-pink-600" />,
+    icon: <HeartHandshake className="h-8 w-8 text-pink-600" />,
     color: "bg-pink-100/80",
     background: "bg-pink-100",
     accent: "border-b-pink-500",
@@ -54,7 +53,10 @@ const iconStyles: Record<
 
 export function WhyChooseSection() {
   return (
-    <section className="relative isolate overflow-hidden bg-white py-12 sm:py-14 lg:py-16">
+    <section
+      id="why-choose"
+      className="relative isolate overflow-hidden bg-white py-14 sm:py-16 lg:py-20"
+    >
       {/* Soft Blue Background */}
       <div
         aria-hidden="true"
@@ -63,32 +65,35 @@ export function WhyChooseSection() {
 
       <div className="mx-auto max-w-[1550px] px-4 sm:px-10 lg:px-12">
         {/* Section Header */}
-        <div className="mx-auto mb-9 max-w-4xl text-center sm:mb-10">
+        <div className="mx-auto mb-10 max-w-4xl text-center sm:mb-12">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-1.5 text-xs font-bold text-blue-700 sm:text-sm">
             <ShieldCheck className="h-4 w-4" />
             Why Job Setu
           </div>
 
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#102f57] sm:text-4xl lg:text-[48px]">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#102f57] sm:text-4xl lg:text-[46px]">
             Why Choose Job Setu
-            <span className="relative mx-auto mt-1 block h-1.5 w-28 sm:w-32 rounded-full bg-[#f59e0b]" />
+            <span
+              className="relative mx-auto mt-1 block h-1.5 w-28 sm:w-32 rounded-full bg-[#f59e0b]"
+              aria-hidden="true"
+            />
           </h2>
 
-          <p className="mt-4 text-base font-medium leading-relaxed text-[#405873] sm:text-lg">
+          <p className="mt-3.5 text-base font-medium leading-relaxed text-[#405873] sm:text-lg">
             A smarter, simpler and more reliable way to discover government IT
             career opportunities.
           </p>
         </div>
 
         {/* Six Feature Cards: 3 Top + 3 Bottom */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-9">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {WHY_CHOOSE_ITEMS.map((item, index) => {
             const style = iconStyles[item.icon] ?? iconStyles.ShieldCheck;
 
             return (
               <div
                 key={item.title}
-                className={`group relative flex min-h-[220px] sm:min-h-[225px] flex-col items-center rounded-2xl border border-[#e2ecf8] border-b-4 ${style.accent} bg-white/90 px-4 py-6 sm:px-5 sm:py-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg`}
+                className={`group relative flex h-full min-h-[220px] sm:min-h-[225px] flex-col items-center justify-between rounded-2xl border border-[#e2ecf8] border-b-4 ${style.accent} bg-white/95 px-5 py-6 text-center shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg`}
               >
                 {/* Number Badge */}
                 <div
@@ -109,20 +114,21 @@ export function WhyChooseSection() {
 
                 {/* Icon Circle */}
                 <div
-                  className={`mb-4 flex h-20 w-20 items-center justify-center rounded-full ${style.color} transition-transform duration-300 group-hover:scale-105`}
+                  className={`mb-4 flex h-18 w-18 sm:h-20 sm:w-20 items-center justify-center rounded-full ${style.color} transition-transform duration-300 group-hover:scale-105`}
                 >
                   {style.icon}
                 </div>
 
-                {/* Feature Title */}
-                <h3 className="mb-2 text-lg font-extrabold leading-snug tracking-tight text-[#102f57] sm:text-xl">
-                  {item.title}
-                </h3>
+                {/* Feature Title & Description */}
+                <div className="flex-1 flex flex-col justify-center">
+                  <h3 className="mb-2 text-lg font-extrabold leading-snug tracking-tight text-[#102f57] sm:text-xl">
+                    {item.title}
+                  </h3>
 
-                {/* Description */}
-                <p className="max-w-[360px] text-sm font-medium leading-relaxed text-[#344b68] sm:text-[15px]">
-                  {item.description}
-                </p>
+                  <p className="max-w-[360px] text-sm font-medium leading-relaxed text-[#344b68] sm:text-[15px]">
+                    {item.description}
+                  </p>
+                </div>
               </div>
             );
           })}
