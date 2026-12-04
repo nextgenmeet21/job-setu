@@ -28,6 +28,9 @@ import {
 import { DuplicateSocialAccountError } from "../repositories/errors.js";
 import { EmailDeliveryError } from "../services/email/email.types.js";
 import { extractClientIp } from "../middleware/rate-limit.middleware.js";
+import {
+  CANDIDATE_SESSION_COOKIE_NAME,
+} from "../middleware/auth.middleware.js";
 import { sendError, sendSuccess } from "../utils/api-response.js";
 import { logger } from "../utils/logger.js";
 
@@ -40,7 +43,7 @@ export class AuthController {
     private readonly auth: AuthService = authService,
     private readonly userRepo: UserRepository = userRepository,
     private readonly profileRepo: CandidateProfileRepository = candidateProfileRepository,
-  ) {}
+  ) { }
 
   /**
    * POST /api/v1/auth/email/request-otp
@@ -153,10 +156,22 @@ export class AuthController {
         platform,
       });
 
+      res.cookie(CANDIDATE_SESSION_COOKIE_NAME, result.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
+
       sendSuccess(
         res,
         {
-          data: result,
+          data: {
+            user: result.user,
+            is_new_user: result.is_new_user,
+            onboarding_completed: result.onboarding_completed,
+          },
           message: "Authentication successful",
         },
         200,
@@ -170,12 +185,12 @@ export class AuthController {
         const errors =
           error.attemptsRemaining !== undefined
             ? [
-                {
-                  field: "otp",
-                  code: "INVALID_OTP",
-                  message: `Invalid verification code. Attempts remaining: ${error.attemptsRemaining}.`,
-                },
-              ]
+              {
+                field: "otp",
+                code: "INVALID_OTP",
+                message: `Invalid verification code. Attempts remaining: ${error.attemptsRemaining}.`,
+              },
+            ]
             : [];
         sendError(res, error.message, errors, 400);
         return;
@@ -230,10 +245,22 @@ export class AuthController {
         platform,
       });
 
+      res.cookie(CANDIDATE_SESSION_COOKIE_NAME, result.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
+
       sendSuccess(
         res,
         {
-          data: result,
+          data: {
+            user: result.user,
+            is_new_user: result.is_new_user,
+            onboarding_completed: result.onboarding_completed,
+          },
           message: result.is_new_user
             ? "Registration successful"
             : "Authentication successful",
@@ -346,10 +373,22 @@ export class AuthController {
         full_name,
       });
 
+      res.cookie(CANDIDATE_SESSION_COOKIE_NAME, result.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
+
       sendSuccess(
         res,
         {
-          data: result,
+          data: {
+            user: result.user,
+            is_new_user: result.is_new_user,
+            onboarding_completed: result.onboarding_completed,
+          },
           message: result.is_new_user
             ? "Registration successful"
             : "Authentication successful",
@@ -497,11 +536,11 @@ export class AuthController {
             },
             profile: profile
               ? {
-                  id: profile._id.toString(),
-                  gender: profile.gender ?? null,
-                  mobile: profile.mobile ?? null,
-                  completion_percent: profile.completion_percent ?? 0,
-                }
+                id: profile._id.toString(),
+                gender: profile.gender ?? null,
+                mobile: profile.mobile ?? null,
+                completion_percent: profile.completion_percent ?? 0,
+              }
               : null,
           },
           message: "Candidate profile retrieved successfully",
@@ -541,6 +580,13 @@ export class AuthController {
       }
 
       const result = await this.auth.deleteAccount(authUser._id, session?._id);
+
+      res.clearCookie(CANDIDATE_SESSION_COOKIE_NAME, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
 
       sendSuccess(
         res,
@@ -589,6 +635,12 @@ export class AuthController {
       }
 
       const result = await this.auth.logout(session._id);
+      res.clearCookie(CANDIDATE_SESSION_COOKIE_NAME, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
 
       sendSuccess(
         res,
@@ -630,6 +682,12 @@ export class AuthController {
       }
 
       const result = await this.auth.logoutAll(authUser._id);
+      res.clearCookie(CANDIDATE_SESSION_COOKIE_NAME, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
 
       sendSuccess(
         res,

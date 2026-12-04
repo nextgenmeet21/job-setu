@@ -99,7 +99,7 @@ export interface OtpStatusResult {
 }
 
 export class EmailOtpRepository {
-  constructor(private readonly model: typeof EmailOtp = EmailOtp) {}
+  constructor(private readonly model: typeof EmailOtp = EmailOtp) { }
 
   /**
    * Creates or replaces an OTP record by normalized email.
@@ -187,13 +187,18 @@ export class EmailOtpRepository {
     options?: { session?: ClientSession },
   ): Promise<EmailOtpDocument | null> {
     const normalizedEmail = email.trim().toLowerCase();
+
     const doc = await this.model
       .findOneAndUpdate(
-        { email: normalizedEmail },
+        {
+          email: normalizedEmail,
+          attempts: { $lt: 5 },
+        },
         { $inc: { attempts: 1 } },
         { new: true, session: options?.session },
       )
       .exec();
+
 
     return doc as unknown as EmailOtpDocument | null;
   }

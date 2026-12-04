@@ -343,11 +343,14 @@ export class AuthService {
 
     // 3. Constant-time cryptographic verification
     const isValid = verifyOtp(cleanOtp, otpDoc.code_hash, undefined, normalizedEmail);
+
     if (!isValid) {
       const updated = await this.emailOtpRepo.incrementAttempts(normalizedEmail);
       const currentAttempts = updated?.attempts ?? (otpDoc.attempts + 1);
 
       if (currentAttempts >= 5) {
+        await this.emailOtpRepo.invalidateByEmail(normalizedEmail);
+
         throw new MaxOtpAttemptsExceededError(
           "Maximum verification attempts exceeded. Code has been invalidated.",
         );
@@ -356,6 +359,7 @@ export class AuthService {
       const remaining = Math.max(0, 5 - currentAttempts);
       throw new InvalidOtpError("Invalid verification code.", remaining);
     }
+
 
     // 4. Blocked candidate check: permanently consume OTP outside transaction to prevent replay
     const existingUser = await this.userRepo.findByEmail(normalizedEmail);
@@ -1162,7 +1166,7 @@ export class AuthService {
         return { user: candidateDoc };
       });
 
-        createdCandidate = result.user;
+      createdCandidate = result.user;
     } catch (regError) {
       // Concurrency race: handle duplicate user or duplicate social account (11000)
       if (

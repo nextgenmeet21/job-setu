@@ -7,11 +7,13 @@ import { validateEnv } from "./config/env.js";
 import { sendError } from "./utils/api-response.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import { resolveCandidateSession } from "./middleware/auth.middleware.js";
+import { createCandidateCookieOriginGuard } from "./middleware/candidate-cookie-origin.middleware.js";
 import {
   generalApiLimiter,
   validateRateLimitSecret,
 } from "./middleware/rate-limit.middleware.js";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./config/openapi.js";
@@ -48,6 +50,7 @@ const { apiV1Router } = await import("./routes/index.js");
 
 // 1. Security headers
 app.use(helmet());
+app.use(cookieParser());
 
 // 2. Structured request logging with request correlation and health-check filtering
 app.use(
@@ -59,7 +62,6 @@ app.use(
         typeof incomingId === "string" && incomingId.trim().length > 0
           ? incomingId.trim()
           : crypto.randomUUID().slice(0, 8);
-
       res.setHeader("X-Request-Id", id);
       return id;
     },
@@ -108,8 +110,12 @@ app.use(
 
 // 3. CORS configuration supporting multiple origins
 const rawOrigins = process.env.WEB_ORIGIN || "http://localhost:3000";
-const allowedOrigins = rawOrigins.split(",").map((origin) => origin.trim());
+const allowedOrigins = rawOrigins
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
+// 3a. CORS configuration
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -227,6 +233,7 @@ export const ensureDatabaseConnected: RequestHandler = async (
 app.use(
   "/api/v1",
   ensureDatabaseConnected,
+  createCandidateCookieOriginGuard(allowedOrigins),
   resolveCandidateSession,
   generalApiLimiter,
   apiV1Router,
