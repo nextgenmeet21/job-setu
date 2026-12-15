@@ -18,7 +18,7 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="border-y border-slate-200/80 bg-[#F5F7FA] py-16 sm:py-20"
+      className="border-y border-slate-200/80 bg-[#F5F7FA] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         {/* Section Header */}

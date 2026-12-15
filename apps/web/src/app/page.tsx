@@ -1,25 +1,44 @@
+import { Suspense } from "react";
+
 import { Navbar } from "@/components/common/Navbar";
 import { HeroSection } from "@/components/home/HeroSection";
+import { LatestJobsSection } from "@/components/ui/JobCard";
 import { CategoryBrowseSection } from "@/components/home/CategoryBrowseSection";
 import { OrganizationBrowseSection } from "@/components/home/OrganizationBrowseSection";
-import { LatestJobsSection } from "@/components/ui/JobCard";
 import { HowItWorksSection } from "@/components/home/HowItWorksSection";
 import { WhyChooseSection } from "@/components/home/WhyChooseSection";
+import { StatsSection } from "@/components/layout/StatsSection";
+import { JobAlertsBanner } from "@/components/home/JobAlertsBanner";
 import { CtaSection } from "@/components/home/CtaSection";
 import { Footer } from "@/components/common/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#102B55] overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-white text-[#102B55] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
 
       <main id="main-content" className="flex-1 flex flex-col">
         <HeroSection />
+        <LatestJobsSection />
         <CategoryBrowseSection />
         <OrganizationBrowseSection />
-        <LatestJobsSection />
         <HowItWorksSection />
         <WhyChooseSection />
+
+        <Suspense
+          fallback={
+            <div
+              className="border-y border-slate-200/80 bg-[#EFF7FF]/70 py-10 text-center text-sm text-slate-500"
+              aria-live="polite"
+            >
+              Loading platform statistics...
+            </div>
+          }
+        >
+          <StatsSection />
+        </Suspense>
+
+        <JobAlertsBanner />
         <CtaSection />
       </main>
 

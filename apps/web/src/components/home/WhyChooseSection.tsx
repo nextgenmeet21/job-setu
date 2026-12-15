@@ -23,7 +23,7 @@ export function WhyChooseSection() {
   return (
     <section
       id="why-choose"
-      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF7FF]/70 py-16 sm:py-20"
+      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF7FF]/70 py-12 sm:py-16"
     >
       <div
         aria-hidden="true"

@@ -33,7 +33,7 @@ export function CategoryBrowseSection({
   categoryCounts,
 }: CategoryBrowseSectionProps = {}) {
   return (
-    <section id="categories" className="bg-white py-16 sm:py-22">
+    <section id="categories" className="bg-white py-12 sm:py-16">
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         {/* NGT-Style 2-Column Editorial Split Header */}
         <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">

@@ -8,8 +8,8 @@ const FOOTER_GROUPS = [
     links: [
       { label: "Why Choose Job Setu", href: "#why-choose" },
       { label: "How Job Setu Works", href: "#how-it-works" },
-      { label: "Latest IT Jobs", href: "#latest-jobs" },
-      { label: "Create Free Account", href: "#create-account" },
+      { label: "Platform Statistics", href: "#statistics" },
+      { label: "Email Job Alerts", href: "#job-alerts" },
     ],
   },
   {
@@ -59,9 +59,9 @@ export function Footer() {
         className="relative h-1 w-full bg-gradient-to-r from-[#FF8A00] via-white to-[#12B76A]"
       />
 
-      <div className="relative mx-auto max-w-[1640px] px-4 pt-14 pb-10 sm:px-8 lg:px-12">
+      <div className="relative mx-auto max-w-[1640px] px-4 pt-12 pb-8 sm:px-8 lg:px-12">
         {/* Top Brand + Tagline Bar */}
-        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-blue-200/70 pb-10">
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-blue-200/70 pb-8 sm:flex-row sm:items-end sm:gap-6">
           <Link href="/" aria-label="Job Setu Home" className="inline-block">
             <Image
               src="/job-setu-logo.png"
@@ -80,7 +80,7 @@ export function Footer() {
         </div>
 
         {/* Multi-Column Links + Official Sources Card */}
-        <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1fr_1.35fr]">
+        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-[1fr_1fr_1fr_1fr_1.35fr]">
           {FOOTER_GROUPS.map((group) => (
             <div key={group.title}>
               <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-[#102B55]">

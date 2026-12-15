@@ -39,20 +39,20 @@ interface JobCardProps {
 
 export function JobCard({ job }: JobCardProps) {
   return (
-    <article className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_6px_24px_-16px_rgba(16,43,85,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0866F5]/60 hover:shadow-md sm:p-6">
+    <article className="group flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0866F5]/60 hover:shadow-[0_20px_42px_-24px_rgba(8,102,245,0.28)] sm:p-6">
       <div>
-        {/* Organization Header */}
+        {/* Top Organization & Verification Row */}
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFF7FF] text-[#0866F5]">
               <Building2 className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h4 className="truncate text-xs font-bold text-[#102B55]">
+              <h4 className="truncate text-sm font-bold text-[#102B55]">
                 {job.organization}
               </h4>
               {job.department && (
-                <p className="truncate text-[11px] font-medium text-slate-500">
+                <p className="truncate text-xs font-medium text-slate-500">
                   {job.department}
                 </p>
               )}
@@ -64,7 +64,7 @@ export function JobCard({ job }: JobCardProps) {
               {job.orgType}
             </span>
             {job.isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#12B76A]/10 px-2 py-0.5 text-[11px] font-bold text-[#12B76A]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#12B76A]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#12B76A]">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 Verified
               </span>
@@ -72,31 +72,40 @@ export function JobCard({ job }: JobCardProps) {
           </div>
         </div>
 
-        {/* Job Title */}
-        <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold text-[#102B55] transition-colors group-hover:text-[#0866F5]">
+        {/* Highlighted Job Title */}
+        <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#102B55] transition-colors group-hover:text-[#0866F5] sm:text-xl">
           {job.title}
         </h3>
 
-        {/* Structured Details */}
-        <div className="mt-4 grid grid-cols-1 gap-2.5 border-y border-slate-100 py-3.5 text-xs text-slate-600 sm:grid-cols-2">
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-[#0866F5]" aria-hidden="true" />
-            <span className="truncate">{job.location}</span>
-          </div>
+        {/* Highlighted Location & Deadline Strip */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FA] px-3 py-1 text-xs font-semibold text-[#102B55]">
+            <MapPin className="h-3.5 w-3.5 text-[#0866F5]" aria-hidden="true" />
+            <span>{job.location}</span>
+          </span>
 
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+              job.isClosingSoon
+                ? "bg-amber-50 text-[#FF8A00]"
+                : "bg-[#EFF7FF] text-[#102B55]"
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Last Date: {job.lastDate}</span>
+          </span>
+        </div>
+
+        {/* Qualification, Experience & Employment Type */}
+        <div className="mt-4 grid grid-cols-1 gap-2.5 border-y border-slate-100 py-3.5 text-xs text-slate-600 sm:grid-cols-2">
           <div className="flex items-center gap-2">
             <GraduationCap
               className="h-4 w-4 shrink-0 text-[#0866F5]"
               aria-hidden="true"
             />
-            <span className="truncate" title={job.qualification}>
+            <span className="truncate font-medium text-[#102B55]" title={job.qualification}>
               {job.qualification}
             </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Briefcase className="h-4 w-4 shrink-0 text-[#0866F5]" aria-hidden="true" />
-            <span className="truncate">{job.experience}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -104,6 +113,11 @@ export function JobCard({ job }: JobCardProps) {
             <span className="truncate font-semibold text-[#102B55]">
               {job.employmentType}
             </span>
+          </div>
+
+          <div className="flex items-center gap-2 sm:col-span-2">
+            <Briefcase className="h-4 w-4 shrink-0 text-[#0866F5]" aria-hidden="true" />
+            <span className="truncate">{job.experience}</span>
           </div>
         </div>
 
@@ -119,52 +133,33 @@ export function JobCard({ job }: JobCardProps) {
         </div>
       </div>
 
-      {/* Footer Actions */}
-      <div className="mt-5 flex flex-col justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-1.5 text-xs">
-          <Clock
-            className={`h-3.5 w-3.5 ${
-              job.isClosingSoon ? "text-[#FF8A00]" : "text-slate-400"
-            }`}
-            aria-hidden="true"
-          />
-          <span className="text-slate-500">Last date:</span>
-          <span
-            className={`font-semibold ${
-              job.isClosingSoon ? "text-[#FF8A00]" : "text-[#102B55]"
-            }`}
-          >
-            {job.lastDate}
-          </span>
-        </div>
+      {/* Action Buttons */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-4">
+        <a
+          href={job.officialNotificationUrl}
+          target={
+            job.officialNotificationUrl.startsWith("http")
+              ? "_blank"
+              : undefined
+          }
+          rel={
+            job.officialNotificationUrl.startsWith("http")
+              ? "noopener noreferrer"
+              : undefined
+          }
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+        >
+          <span>Official Notification</span>
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
 
-        <div className="flex items-center gap-2">
-          <a
-            href={job.officialNotificationUrl}
-            target={
-              job.officialNotificationUrl.startsWith("http")
-                ? "_blank"
-                : undefined
-            }
-            rel={
-              job.officialNotificationUrl.startsWith("http")
-                ? "noopener noreferrer"
-                : undefined
-            }
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
-          >
-            <span>Official Notification</span>
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </a>
-
-          <a
-            href={job.detailUrl}
-            className="inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-[#0866F5] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
-          >
-            <span>View Details</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
+        <a
+          href={job.detailUrl}
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0866F5] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
+        >
+          <span>View Details</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
       </div>
     </article>
   );
@@ -286,7 +281,10 @@ export function LatestJobsSection() {
   const resetFilters = () => updateFilters(() => INITIAL_FILTERS);
 
   return (
-    <section id="latest-jobs" className="bg-white py-16 sm:py-20">
+    <section
+      id="latest-jobs"
+      className="border-b border-slate-200/80 bg-white py-12 sm:py-16"
+    >
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -329,7 +327,7 @@ export function LatestJobsSection() {
               >
                 Search Jobs
               </label>
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 focus-within:border-[#0866F5] focus-within:ring-2 focus-within:ring-[#0866F5]/15">
+              <div className="flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 focus-within:border-[#0866F5] focus-within:ring-2 focus-within:ring-[#0866F5]/15">
                 <Search
                   className="h-4 w-4 shrink-0 text-slate-400"
                   aria-hidden="true"
@@ -364,7 +362,7 @@ export function LatestJobsSection() {
                     location: e.target.value,
                   }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
               >
                 {LOCATION_OPTIONS.map((loc) => (
                   <option key={loc} value={loc}>
@@ -391,7 +389,7 @@ export function LatestJobsSection() {
                     organization: e.target.value,
                   }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
               >
                 <option value="All">All Organizations</option>
                 {ORGANIZATION_GROUPS.map((org) => (
@@ -419,7 +417,7 @@ export function LatestJobsSection() {
                     category: e.target.value,
                   }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
               >
                 <option value="All">All Categories</option>
                 {JOB_CATEGORIES.map((cat) => (
@@ -447,7 +445,7 @@ export function LatestJobsSection() {
                     qualification: e.target.value,
                   }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
               >
                 {QUALIFICATION_OPTIONS.map((qual) => (
                   <option key={qual} value={qual}>
@@ -550,104 +548,61 @@ export function LatestJobsSection() {
               ))}
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-br from-[#EFF7FF] via-white to-[#F5F7FA] p-8 shadow-[0_20px_50px_-32px_rgba(16,43,85,0.2)] sm:p-10">
+            <div className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-br from-[#EFF7FF] via-white to-[#F5F7FA] px-5 py-8 text-center shadow-[0_16px_40px_-28px_rgba(16,43,85,0.2)] sm:px-8 sm:py-10">
               <div
                 aria-hidden="true"
-                className="grid-bg pointer-events-none absolute inset-0 opacity-60"
+                className="grid-bg pointer-events-none absolute inset-0 opacity-50"
               />
-              <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-                <div>
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1 text-xs font-bold text-[#0866F5] shadow-xs">
-                    <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Verified Registry Status</span>
-                  </div>
-
-                  <h3 className="mt-4 font-display text-2xl font-extrabold text-[#102B55]">
-                    {hasActiveFilters
-                      ? "No Matching Government IT Jobs Found"
-                      : "No Published Notifications Currently Available"}
-                  </h3>
-
-                  <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                    {hasActiveFilters
-                      ? "No active official IT notifications match your selected filters right now. Try clearing or broadening your filters, or enable job alerts for this criteria."
-                      : "Job Setu strictly displays verified recruitment notifications synced from our live database—never placeholder or synthetic vacancies. Complete your free profile or subscribe to email alerts to get notified immediately when official drives go live."}
-                  </p>
-
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={resetFilters}
-                        className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-5 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:text-[#0866F5] sm:text-sm"
-                      >
-                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                        <span>Clear Filters</span>
-                      </button>
-                    )}
-
-                    <Link
-                      href="/login"
-                      className="group/btn inline-flex h-11 items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-xs font-bold text-white shadow-xs transition-colors duration-300 hover:bg-[#0866F5] sm:text-sm"
-                    >
-                      <Bell className="h-4 w-4" aria-hidden="true" />
-                      <span>Create Profile &amp; Get Alerts</span>
-                      <span
-                        aria-hidden="true"
-                        className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </Link>
-
-                    <a
-                      href="#categories"
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-[#0866F5]/30 bg-white px-6 text-xs font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF] sm:text-sm"
-                    >
-                      <span>Browse Categories</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  </div>
+              <div className="relative mx-auto max-w-2xl">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0866F5] shadow-xs">
+                  <FileSearch className="h-6 w-6" aria-hidden="true" />
                 </div>
 
-                {/* Right Discovery Readiness Checklist Card */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-                  <p className="font-display text-sm font-extrabold text-[#102B55]">
-                    Prepare Ahead for Upcoming Notifications
-                  </p>
-                  <ul className="mt-4 space-y-3 text-xs text-slate-600 sm:text-sm">
-                    <li className="flex items-start gap-2.5">
-                      <ShieldCheck
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#12B76A]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        Save your degree, specialization, and age category once
-                        for instant eligibility checks.
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <Bell
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8A00]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        Receive verified email alerts when Central, PSU, or Bank
-                        IT notifications are published.
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <ExternalLink
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#0866F5]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        Every live card links directly to the official{" "}
-                        <span className="font-semibold">.gov.in</span> or{" "}
-                        <span className="font-semibold">.nic.in</span> gazette.
-                      </span>
-                    </li>
-                  </ul>
+                <h3 className="mt-4 font-display text-xl font-extrabold text-[#102B55] sm:text-2xl">
+                  {hasActiveFilters
+                    ? "No Matching Government IT Jobs Found"
+                    : "No Published Notifications Available Yet"}
+                </h3>
+
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  {hasActiveFilters
+                    ? "No active official IT notifications match your selected filters right now. Clear filters to view all published listings or subscribe to job alerts."
+                    : "Job Setu only shows verified official recruitment notifications from our live database. Create your free profile or subscribe to alerts to get notified as soon as new drives are published."}
+                </p>
+
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-5 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:text-[#0866F5] sm:text-sm"
+                    >
+                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                      <span>Clear Filters</span>
+                    </button>
+                  )}
+
+                  <a
+                    href="#job-alerts"
+                    className="group/btn inline-flex h-11 items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-xs font-bold text-white shadow-xs transition-colors duration-300 hover:bg-[#0866F5] sm:text-sm"
+                  >
+                    <Bell className="h-4 w-4" aria-hidden="true" />
+                    <span>Get Email Job Alerts</span>
+                    <span
+                      aria-hidden="true"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                    >
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </a>
+
+                  <Link
+                    href="/login"
+                    className="inline-flex h-11 items-center gap-2 rounded-full border border-[#0866F5]/30 bg-white px-5 text-xs font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF] sm:text-sm"
+                  >
+                    <span>Create Free Profile</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
             </div>

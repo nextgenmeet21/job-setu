@@ -18,11 +18,13 @@ import {
 } from "@/data/home-data";
 
 type DropdownKey = "organizations" | "categories" | "resources" | "about" | null;
+type ActiveNavKey = "home" | "organizations" | "categories" | "resources" | "about";
 
 const RESOURCE_LINKS = [
-  { label: "How Job Setu Works", href: "#how-it-works" },
   { label: "Latest IT Notifications", href: "#latest-jobs" },
-  { label: "Create Free Profile", href: "#create-account" },
+  { label: "How Job Setu Works", href: "#how-it-works" },
+  { label: "Platform Statistics", href: "#statistics" },
+  { label: "Email Job Alerts", href: "#job-alerts" },
 ];
 
 const ABOUT_LINKS = [
@@ -36,12 +38,39 @@ export function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [navSearchQuery, setNavSearchQuery] = useState("");
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
+  const [activeNav, setActiveNav] = useState<ActiveNavKey>("home");
   const [isScrolled, setIsScrolled] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 12);
+
+      const sections: { id: string; key: ActiveNavKey }[] = [
+        { id: "why-choose", key: "about" },
+        { id: "job-alerts", key: "resources" },
+        { id: "statistics", key: "resources" },
+        { id: "how-it-works", key: "resources" },
+        { id: "organizations", key: "organizations" },
+        { id: "categories", key: "categories" },
+        { id: "latest-jobs", key: "home" },
+      ];
+
+      if (window.scrollY < 220) {
+        setActiveNav("home");
+        return;
+      }
+
+      for (const sec of sections) {
+        const el = document.getElementById(sec.id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 160 && rect.bottom >= 120) {
+            setActiveNav(sec.key);
+            return;
+          }
+        }
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -120,13 +149,18 @@ export function Navbar() {
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-[#F5F7FA]/80 p-1 xl:flex"
+            className="hidden items-center gap-1.5 rounded-full border border-slate-200/80 bg-[#F5F7FA]/90 p-1.5 xl:flex"
             aria-label="Main navigation"
           >
             <Link
               href="/"
-              aria-current="page"
-              className="relative rounded-full bg-white px-4 py-2 text-sm font-bold text-[#0866F5] shadow-xs transition-colors"
+              onClick={() => setActiveNav("home")}
+              aria-current={activeNav === "home" ? "page" : undefined}
+              className={`rounded-full px-4 py-2 text-sm font-bold transition-all duration-200 ${
+                activeNav === "home"
+                  ? "bg-white text-[#0866F5] shadow-xs"
+                  : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+              }`}
             >
               Home
             </Link>
@@ -141,7 +175,11 @@ export function Navbar() {
                   )
                 }
                 aria-expanded={openDropdown === "organizations"}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-[#102B55] transition-colors hover:bg-white hover:text-[#0866F5]"
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                  activeNav === "organizations" || openDropdown === "organizations"
+                    ? "bg-white font-bold text-[#0866F5] shadow-xs"
+                    : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                }`}
               >
                 <span>Organizations</span>
                 <ChevronDown
@@ -159,6 +197,7 @@ export function Navbar() {
                       key={org.id}
                       type="button"
                       onClick={() => {
+                        setActiveNav("organizations");
                         closeAllMenus();
                         dispatchJobFilter({ organization: org.title });
                       }}
@@ -186,7 +225,11 @@ export function Navbar() {
                   )
                 }
                 aria-expanded={openDropdown === "categories"}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-[#102B55] transition-colors hover:bg-white hover:text-[#0866F5]"
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                  activeNav === "categories" || openDropdown === "categories"
+                    ? "bg-white font-bold text-[#0866F5] shadow-xs"
+                    : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                }`}
               >
                 <span>Job Categories</span>
                 <ChevronDown
@@ -204,6 +247,7 @@ export function Navbar() {
                       key={cat.id}
                       type="button"
                       onClick={() => {
+                        setActiveNav("categories");
                         closeAllMenus();
                         dispatchJobFilter({ category: cat.title });
                       }}
@@ -228,7 +272,11 @@ export function Navbar() {
                   )
                 }
                 aria-expanded={openDropdown === "resources"}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-[#102B55] transition-colors hover:bg-white hover:text-[#0866F5]"
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                  activeNav === "resources" || openDropdown === "resources"
+                    ? "bg-white font-bold text-[#0866F5] shadow-xs"
+                    : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                }`}
               >
                 <span>Resources</span>
                 <ChevronDown
@@ -245,7 +293,10 @@ export function Navbar() {
                     <a
                       key={item.label}
                       href={item.href}
-                      onClick={closeAllMenus}
+                      onClick={() => {
+                        setActiveNav("resources");
+                        closeAllMenus();
+                      }}
                       className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#102B55] transition-colors hover:bg-[#EFF7FF] hover:text-[#0866F5]"
                     >
                       {item.label}
@@ -263,7 +314,11 @@ export function Navbar() {
                   setOpenDropdown((prev) => (prev === "about" ? null : "about"))
                 }
                 aria-expanded={openDropdown === "about"}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-[#102B55] transition-colors hover:bg-white hover:text-[#0866F5]"
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                  activeNav === "about" || openDropdown === "about"
+                    ? "bg-white font-bold text-[#0866F5] shadow-xs"
+                    : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                }`}
               >
                 <span>About</span>
                 <ChevronDown
@@ -280,7 +335,10 @@ export function Navbar() {
                     <a
                       key={item.label}
                       href={item.href}
-                      onClick={closeAllMenus}
+                      onClick={() => {
+                        setActiveNav("about");
+                        closeAllMenus();
+                      }}
                       className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#102B55] transition-colors hover:bg-[#EFF7FF] hover:text-[#0866F5]"
                     >
                       {item.label}
@@ -292,7 +350,7 @@ export function Navbar() {
           </nav>
 
           {/* Desktop Right Actions */}
-          <div className="hidden shrink-0 items-center gap-2.5 xl:flex">
+          <div className="hidden shrink-0 items-center gap-3 xl:flex">
             <button
               type="button"
               onClick={() => setIsSearchOpen((prev) => !prev)}
@@ -329,7 +387,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsSearchOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-[#102B55] transition-colors hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-[#102B55] transition-colors hover:bg-[#EFF7FF] hover:text-[#0866F5]"
               aria-label="Toggle search"
               aria-expanded={isSearchOpen}
             >
@@ -339,7 +397,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-[#102B55] transition-colors hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-[#102B55] transition-colors hover:bg-[#EFF7FF] hover:text-[#0866F5]"
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMobileMenuOpen}
             >
@@ -402,6 +460,7 @@ export function Navbar() {
               { label: "Latest IT Jobs", href: "#latest-jobs" },
               { label: "How Job Setu Works", href: "#how-it-works" },
               { label: "Why Choose Job Setu", href: "#why-choose" },
+              { label: "Email Job Alerts", href: "#job-alerts" },
               { label: "Get Started", href: "#create-account" },
             ].map((link) => (
               <Link

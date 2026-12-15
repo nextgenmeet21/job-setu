@@ -14,10 +14,13 @@ import {
 import { JOB_CATEGORIES } from "@/data/home-data";
 import { subscribeToJobAlerts } from "@/services/stats.service";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function JobAlertsBanner() {
   const [email, setEmail] = useState("");
   const [category, setCategory] = useState(JOB_CATEGORIES[0].title);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "info" | "error";
     text: string;
@@ -25,10 +28,19 @@ export function JobAlertsBanner() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
+      setValidationError("Please enter a valid email address.");
+      setFeedback(null);
+      return;
+    }
+
+    setValidationError(null);
     setIsSubmitting(true);
     setFeedback(null);
 
-    const result = await subscribeToJobAlerts(email.trim(), category);
+    const result = await subscribeToJobAlerts(trimmedEmail, category);
 
     if (result.ok) {
       setFeedback({ type: "success", text: result.message });
@@ -43,7 +55,7 @@ export function JobAlertsBanner() {
   };
 
   return (
-    <section id="job-alerts" className="bg-white py-16 sm:py-20">
+    <section id="job-alerts" className="bg-white py-12 sm:py-16">
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         <div className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-br from-[#EFF7FF] via-white to-[#EFF7FF] p-6 shadow-[0_24px_60px_-32px_rgba(16,43,85,0.2)] sm:p-10 lg:p-14">
           <div
@@ -99,7 +111,7 @@ export function JobAlertsBanner() {
 
             {/* Subscription Form */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <div>
                   <label
                     htmlFor="alert-email"
@@ -107,18 +119,38 @@ export function JobAlertsBanner() {
                   >
                     Email Address
                   </label>
-                  <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 py-2.5 focus-within:border-[#0866F5] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0866F5]/15">
+                  <div
+                    className={`flex min-h-[44px] items-center gap-2.5 rounded-xl border bg-[#F5F7FA] px-3.5 py-2.5 focus-within:bg-white focus-within:ring-2 ${
+                      validationError
+                        ? "border-red-400 focus-within:border-red-500 focus-within:ring-red-100"
+                        : "border-slate-200 focus-within:border-[#0866F5] focus-within:ring-[#0866F5]/15"
+                    }`}
+                  >
                     <Mail className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                     <input
                       id="alert-email"
                       type="email"
                       required
+                      aria-invalid={Boolean(validationError)}
+                      aria-describedby={validationError ? "alert-email-error" : undefined}
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (validationError) setValidationError(null);
+                      }}
                       placeholder="e.g. candidate@example.com"
                       className="w-full min-w-0 bg-transparent text-sm font-medium text-[#102B55] outline-none placeholder:text-slate-400"
                     />
                   </div>
+                  {validationError && (
+                    <p
+                      id="alert-email-error"
+                      role="alert"
+                      className="mt-1.5 text-xs font-semibold text-red-600"
+                    >
+                      {validationError}
+                    </p>
+                  )}
                 </div>
 
                 <div>

@@ -24,7 +24,7 @@ export function OrganizationBrowseSection() {
   return (
     <section
       id="organizations"
-      className="border-y border-slate-200/80 bg-[#F5F7FA] py-16 sm:py-22"
+      className="border-y border-slate-200/80 bg-[#F5F7FA] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         {/* NGT Stack Section Header */}

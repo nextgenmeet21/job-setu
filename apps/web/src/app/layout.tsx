@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { MobileBottomNav } from "@/components/common/MobileBottomNav";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,6 +19,12 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "Job Setu | Government IT Jobs Discovery Platform",
@@ -54,6 +62,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-white text-[#102B55] font-sans">
         {children}
+        <Suspense fallback={null}>
+          <MobileBottomNav />
+        </Suspense>
       </body>
     </html>
   );

@@ -77,27 +77,29 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
     <section
       id="statistics"
       aria-labelledby="statistics-heading"
-      className="border-y border-slate-200/80 bg-[#EFF7FF]/70 py-16 sm:py-20"
+      className="border-y border-slate-200/80 bg-[#EFF7FF]/70 py-10 sm:py-14"
     >
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#0866F5]/20 bg-white px-4 py-1.5 text-xs font-bold tracking-wider text-[#0866F5] uppercase shadow-xs">
-            Platform Statistics
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#0866F5]/20 bg-white px-3.5 py-1 text-xs font-bold tracking-wider text-[#0866F5] uppercase shadow-xs">
+              Platform Statistics
+            </div>
+
+            <h2
+              id="statistics-heading"
+              className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#102B55] sm:text-3xl"
+            >
+              Job Setu at a Glance
+            </h2>
           </div>
 
-          <h2
-            id="statistics-heading"
-            className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#102B55] sm:text-4xl"
-          >
-            Job Setu at a Glance
-          </h2>
-
-          <p className="mt-2.5 text-base font-medium text-slate-600">
+          <p className="max-w-md text-sm font-medium text-slate-600 sm:text-base">
             Live metrics sourced directly from our platform database.
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+        <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
           {cards.map((card) => {
             const Icon = card.icon;
 

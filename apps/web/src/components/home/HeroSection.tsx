@@ -56,7 +56,7 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-clip bg-[linear-gradient(180deg,#EFF7FF_0%,#FFFFFF_68%)] pt-12 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
+    <section className="relative overflow-clip bg-[linear-gradient(180deg,#EFF7FF_0%,#FFFFFF_68%)] pt-10 pb-10 sm:pt-14 sm:pb-14 lg:pt-16 lg:pb-16">
       {/* NGT-Inspired Architectural Grid + Ambient Blurs */}
       <div
         aria-hidden="true"

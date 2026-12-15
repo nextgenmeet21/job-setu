@@ -13,7 +13,7 @@ export function CtaSection() {
   return (
     <section
       id="create-account"
-      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F6FAFF] to-[#EFF7FF] py-16 sm:py-20"
+      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F6FAFF] to-[#EFF7FF] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         <div className="relative overflow-hidden rounded-3xl border border-blue-200/90 bg-white p-7 shadow-[0_28px_65px_-30px_rgba(16,43,85,0.2)] sm:p-10 lg:p-14">

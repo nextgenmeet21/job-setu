@@ -80,7 +80,7 @@ function GoogleIcon() {
 
 export default function LoginPage() {
     return (
-        <main className="relative flex h-dvh flex-col overflow-hidden bg-gradient-to-br from-[#f9f8ff] via-[#f5f8ff] to-[#e8f3ff] text-slate-900">
+        <main className="relative flex min-h-dvh flex-col overflow-x-hidden bg-gradient-to-br from-[#f9f8ff] via-[#f5f8ff] to-[#e8f3ff] pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-slate-900 lg:h-dvh lg:overflow-hidden lg:pb-0">
 
             {/* Background Decorations */}
             <div className="pointer-events-none absolute -right-32 -top-40 h-[430px] w-[430px] rounded-full border-[35px] border-blue-100/50 bg-blue-100/20" />
