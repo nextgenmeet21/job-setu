@@ -1,179 +1,115 @@
 "use client";
 
 import {
-  ArrowRight,
+  ArrowUpRight,
   Landmark,
   Building2,
+  Factory,
+  Banknote,
   GraduationCap,
-  Building,
+  Scale,
 } from "lucide-react";
+import { ORGANIZATION_GROUPS, dispatchJobFilter } from "@/data/home-data";
 
-import { ORGANIZATION_GROUPS } from "@/data/home-data";
-
-const organizationStyles = [
-  {
-    icon: Landmark,
-    color: "text-blue-600",
-    iconBg: "bg-blue-100/80",
-    badge: "bg-blue-100 text-blue-900",
-    border: "border-b-blue-500",
-  },
-  {
-    icon: Building2,
-    color: "text-green-600",
-    iconBg: "bg-green-100/80",
-    badge: "bg-green-100 text-green-900",
-    border: "border-b-green-500",
-  },
-  {
-    icon: null,
-    color: "text-orange-600",
-    iconBg: "bg-orange-100/80",
-    badge: "bg-orange-100 text-orange-900",
-    border: "border-b-orange-500",
-  },
-  {
-    icon: Landmark,
-    color: "text-purple-600",
-    iconBg: "bg-purple-100/80",
-    badge: "bg-purple-100 text-purple-900",
-    border: "border-b-purple-600",
-  },
-  {
-    icon: GraduationCap,
-    color: "text-blue-600",
-    iconBg: "bg-blue-100/80",
-    badge: "bg-blue-100 text-blue-900",
-    border: "border-b-blue-500",
-  },
-  {
-    icon: Building,
-    color: "text-pink-600",
-    iconBg: "bg-pink-100/80",
-    badge: "bg-pink-100 text-pink-900",
-    border: "border-b-pink-500",
-  },
-];
+const orgIcons = {
+  Landmark,
+  Building2,
+  Factory,
+  Banknote,
+  GraduationCap,
+  Scale,
+} as const;
 
 export function OrganizationBrowseSection() {
   return (
     <section
       id="organizations"
-      className="relative isolate overflow-hidden bg-white py-14 sm:py-16 lg:py-20"
+      className="border-y border-slate-200/80 bg-[#F5F7FA] py-16 sm:py-22"
     >
-      {/* Background Gradient and Soft Blue Waves */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_#e4f2ff_0%,_#ffffff_58%)]"
-      />
+      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+        {/* NGT Stack Section Header */}
+        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0866F5] shadow-xs sm:text-sm">
+              <Building2 className="h-4 w-4" aria-hidden="true" />
+              <span>Public Sector Hiring Authorities</span>
+            </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-[#dceeff] to-transparent"
-      />
+            <h2 className="mt-4 font-display text-3xl leading-[1.12] font-extrabold tracking-[-0.03em] text-balance text-[#102B55] sm:text-4xl lg:text-[2.6rem]">
+              Browse Jobs by Organization
+            </h2>
 
-      {/* Main Container */}
-      <div className="mx-auto max-w-[1800px] px-4 sm:px-8 lg:px-16">
-
-        {/* Section Heading */}
-        <div className="mx-auto mb-10 max-w-6xl text-center sm:mb-12">
-
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-1.5 text-xs font-bold text-blue-700 sm:text-sm">
-            <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
-            Explore Government Organizations
+            <p className="mt-3 text-base font-medium leading-relaxed text-slate-600 text-pretty md:text-[1.0625rem]">
+              Discover government IT opportunities across Central and State
+              departments, PSUs, Public Sector Banks, and premier research
+              bodies.
+            </p>
           </div>
 
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#102f57] sm:text-4xl lg:text-[46px]">
-            Browse Jobs by Organization
-            <span
-              className="mx-auto mt-2 block h-1.5 w-36 sm:w-52 rounded-full bg-[#f59e0b]"
-              aria-hidden="true"
-            />
-          </h2>
-
-          <p className="mt-3.5 text-base font-medium leading-relaxed text-[#405873] sm:text-lg lg:text-xl">
-            Find government IT jobs from various organizations including
-            central and state governments, PSUs, public sector banks and more.
-          </p>
-        </div>
-
-        {/* Organization Cards - 3 Top + 3 Bottom */}
-        <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-
-          {ORGANIZATION_GROUPS.slice(0, 6).map((org, index) => {
-            const style = organizationStyles[index];
-            const OrgIcon = style.icon;
-
-            return (
-              <div
-                key={org.id}
-                className={`group flex h-full min-h-[170px] sm:min-h-[184px] items-center gap-3.5 sm:gap-5 rounded-[22px] sm:rounded-[26px] border border-[#e5edf7] border-b-4 ${style.border} bg-white/95 p-4 sm:p-6 shadow-[0_4px_18px_rgba(30,80,130,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_28px_rgba(30,80,130,0.12)]`}
-              >
-                {/* Left Icon Area */}
-                <div className="flex h-20 sm:h-24 w-[75px] xs:w-[90px] sm:w-[110px] shrink-0 items-center justify-center border-r border-[#d7e4f3] pr-3 sm:pr-4">
-
-                  {OrgIcon ? (
-                    <div className={`flex h-14 w-14 sm:h-18 sm:w-18 items-center justify-center rounded-2xl ${style.iconBg} transition-transform duration-300 group-hover:scale-105`}>
-                      <OrgIcon
-                        className={`h-8 w-8 sm:h-10 sm:w-10 ${style.color}`}
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  ) : (
-                    <div className="relative flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-                      <span className="text-2xl sm:text-3xl font-black italic tracking-tighter text-[#123d78]">
-                        PSU
-                      </span>
-                      <span className="absolute -top-1 right-0 h-1.5 w-8 -rotate-12 rounded-full border-t-[3px] border-orange-500" />
-                      <span className="absolute -bottom-1 left-0 h-1.5 w-8 -rotate-12 rounded-full border-b-[3px] border-orange-500" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Right Content Area */}
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-base font-extrabold leading-snug tracking-tight text-[#102f57] sm:text-lg lg:text-xl">
-                    {org.title}
-                  </h3>
-
-                  <p className="mt-1 text-xs sm:text-sm font-medium leading-relaxed text-[#405873]">
-                    {org.subtitle}
-                  </p>
-
-                  {/* Vacancy Badge */}
-                  <div
-                    className={`mt-2 sm:mt-2.5 inline-flex items-center rounded-full px-3 py-1 text-xs sm:text-sm font-extrabold ${style.badge}`}
-                  >
-                    {org.count}
-                  </div>
-                </div>
-
-                {/* Right Arrow Button */}
-                <a
-                  href="#organizations"
-                  aria-label={`Explore ${org.title} vacancies`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-blue-100 bg-white text-blue-600 shadow-md transition-all duration-300 hover:scale-110 hover:border-blue-600 hover:bg-blue-600 hover:text-white sm:h-11 sm:w-11"
-                >
-                  <ArrowRight className="h-5 w-5" />
-                </a>
-              </div>
-            );
-          })}
-
-        </div>
-
-        {/* Explore All Organizations Button */}
-        <div className="mt-10 flex justify-center sm:mt-12">
           <a
-            href="#organizations"
-            className="inline-flex items-center gap-3 rounded-full bg-[#1555a0] px-8 py-4 text-base font-bold text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#103f7b] hover:shadow-xl sm:px-10 sm:text-lg"
+            href="#latest-jobs"
+            className="group/btn inline-flex h-11 items-center gap-2.5 self-start rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold text-white transition-colors duration-300 hover:bg-[#0866F5] lg:self-auto"
           >
-            Explore All Organizations
-            <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6" />
+            <span>Explore All Sectors</span>
+            <span
+              aria-hidden="true"
+              className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
           </a>
         </div>
 
+        {/* Clean NGT-Style Tile Cards */}
+        <div className="mt-11 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {ORGANIZATION_GROUPS.map((org) => {
+            const OrgIcon = orgIcons[org.icon] ?? Building2;
+
+            return (
+              <button
+                key={org.id}
+                type="button"
+                onClick={() => dispatchJobFilter({ organization: org.title })}
+                className="group/card flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 text-left shadow-[0_8px_28px_-18px_rgba(16,43,85,0.18)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0866F5] hover:shadow-[0_24px_48px_-28px_rgba(16,43,85,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#EFF7FF] text-[#0866F5] shadow-[0_6px_16px_-10px_rgba(16,43,85,0.45)] transition-all duration-300 group-hover/card:scale-110 group-hover/card:bg-[#102B55] group-hover/card:text-white">
+                      <OrgIcon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+
+                    <span className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-[#F5F7FA] text-[#102B55] transition-all duration-300 group-hover/card:rotate-45 group-hover/card:border-[#0866F5] group-hover/card:bg-[#0866F5] group-hover/card:text-white">
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 font-display text-lg font-extrabold tracking-tight text-[#102B55] group-hover/card:text-[#0866F5]">
+                    {org.title}
+                  </h3>
+
+                  <p className="mt-1 text-xs font-bold text-[#0866F5]">
+                    {org.subtitle}
+                  </p>
+
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                    {org.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-slate-100 pt-4">
+                  {org.notableOrgs.map((name) => (
+                    <span
+                      key={name}
+                      className="rounded-lg bg-[#F5F7FA] px-2.5 py-1 text-[11px] font-semibold text-slate-600"
+                    >
+                      {name}
+                    </span>
+                  ))}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

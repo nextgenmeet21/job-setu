@@ -1,83 +1,383 @@
+"use client";
+
+import { useState, useEffect, type FormEvent } from "react";
+import Link from "next/link";
 import {
-  ShieldCheck,
+  ArrowUpRight,
+  Bell,
+  Building2,
   CalendarDays,
+  CheckCircle2,
+  Compass,
+  FileCheck2,
   IndianRupee,
+  Landmark,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
 } from "lucide-react";
+import {
+  JOB_CATEGORIES,
+  ORGANIZATION_GROUPS,
+  dispatchJobFilter,
+} from "@/data/home-data";
+
+const ROTATING_TRACKS = [
+  "Central & State",
+  "PSU & Banking",
+  "Cyber Security",
+  "Software & Cloud",
+  "Research & IT",
+];
+
+const PORTAL_NAV_ITEMS = [
+  { label: "IT Domains", icon: Compass, active: true },
+  { label: "Hiring Sectors", icon: Landmark, active: false },
+  { label: "Eligibility Engine", icon: SlidersHorizontal, active: false },
+  { label: "Official Gazettes", icon: FileCheck2, active: false },
+  { label: "Deadline Alerts", icon: Bell, active: false },
+];
 
 export function HeroSection() {
+  const [wordIndex, setWordIndex] = useState(0);
+  const [heroSearch, setHeroSearch] = useState("");
+  const [activeTab, setActiveTab] = useState<"domains" | "sectors">("domains");
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % ROTATING_TRACKS.length);
+    }, 2600);
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleHeroSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    dispatchJobFilter({ search: heroSearch });
+  };
+
   return (
-    <section className="relative isolate w-full overflow-hidden bg-[#eaf4ff]">
-      {/* Hero Background Image */}
-      <div
-        className="absolute inset-0 -z-20 bg-cover bg-center bg-no-repeat transition-transform duration-700 ease-out"
-        style={{
-          backgroundImage: "url('/job-setu-hero-bg.png')",
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Light overlay for text readability */}
+    <section className="relative overflow-clip bg-[linear-gradient(180deg,#EFF7FF_0%,#FFFFFF_68%)] pt-12 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
+      {/* NGT-Inspired Architectural Grid + Ambient Blurs */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-r from-white/90 via-white/75 to-transparent lg:from-white/75 lg:via-white/35 lg:to-transparent"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="animate-float-slow absolute -top-36 -left-36 h-[30rem] w-[30rem] rounded-full bg-[#0866F5]/12 blur-[110px]" />
+        <div
+          className="animate-float-slow absolute top-20 -right-36 h-[26rem] w-[26rem] rounded-full bg-[#FF8A00]/10 blur-[110px]"
+          style={{ animationDelay: "2s" }}
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="grid-bg pointer-events-none absolute inset-x-0 top-0 h-[38rem] opacity-85"
       />
 
-      <div className="mx-auto flex min-h-[460px] max-w-[1800px] items-center px-4 py-12 sm:min-h-[500px] sm:px-10 lg:min-h-[540px] lg:px-16 lg:py-16">
-        <div className="w-full max-w-[780px]">
+      <div className="relative mx-auto max-w-[1640px] px-4 text-center sm:px-8 lg:px-12">
+        {/* Eyebrow Pill */}
+        <div className="animate-rise mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-[#0866F5]/20 bg-white/95 px-4 py-1.5 text-xs font-bold text-[#0866F5] shadow-xs backdrop-blur-sm sm:text-sm">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#12B76A] opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#12B76A]" />
+          </span>
+          <span>Government IT Job Opportunities • Official Sources Only</span>
+        </div>
 
-          {/* Main Heading with Entrance Animation */}
-          <h1 className="text-[32px] sm:text-5xl lg:text-[64px] font-extrabold leading-[1.14] tracking-tight text-[#102f57] animate-fade-in-up">
-            Discover Government
-            <br />
-            IT Jobs{" "}
-            <span className="relative inline-block text-[#1555a8]">
+        {/* Centered Editorial Display Headline with Rotating Sector/Domain */}
+        <h1 className="mx-auto max-w-5xl font-display text-[clamp(2.1rem,5vw,4.25rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-balance text-[#102B55]">
+          <span className="animate-rise block">
+            Discover{" "}
+            <span
+              key={ROTATING_TRACKS[wordIndex]}
+              className="inline-block bg-gradient-to-r from-[#0866F5] via-[#2563EB] to-[#0866F5] bg-clip-text text-transparent animate-fade-in"
+            >
+              {ROTATING_TRACKS[wordIndex]}
+            </span>
+          </span>
+          <span className="animate-rise animation-delay-100 block">
+            Government IT Jobs{" "}
+            <span className="relative inline-block text-[#0866F5]">
               Across India
               <span
                 aria-hidden="true"
-                className="absolute -bottom-2 sm:-bottom-3 left-[35%] h-[5px] sm:h-[7px] w-[65%] -rotate-2 rounded-full bg-[#f59e0b]"
+                className="absolute -bottom-1.5 left-0 h-[5px] w-3/4 rounded-full bg-[#FF8A00] sm:-bottom-2 sm:h-[6px]"
               />
             </span>
-          </h1>
+          </span>
+        </h1>
 
-          {/* Description */}
-          <p className="mt-6 sm:mt-8 max-w-[720px] text-base font-medium leading-relaxed text-[#172d4d] sm:text-lg lg:text-[22px] animate-fade-in-up animation-delay-150">
-            Find and apply for the latest IT job opportunities in
-            Central and State Government, PSUs, Banks and other
-            Government organisations.
-          </p>
+        {/* Supporting Text */}
+        <p className="animate-rise animation-delay-200 mx-auto mt-6 max-w-2xl text-base font-medium leading-relaxed text-slate-600 text-pretty md:text-lg">
+          Find and apply for the latest IT job opportunities in Central and
+          State Government, PSUs, Banks and other Government organizations.
+        </p>
 
-          {/* Trust Indicators */}
-          <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-x-6 gap-y-3.5 sm:gap-y-4 animate-fade-in-up animation-delay-300">
-            <div className="flex items-center gap-2.5 sm:gap-3 transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-xs">
-                <ShieldCheck className="h-6 w-6 sm:h-7 sm:w-7 fill-[#16843b] text-white" aria-hidden="true" />
+        {/* Dual Signature NGT-Style Pill CTAs */}
+        <div className="animate-rise animation-delay-300 mt-8 flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="#latest-jobs"
+            className="group/btn inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-2 pl-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_18px_35px_-16px_rgba(16,43,85,0.5)] transition-colors duration-300 hover:bg-[#0866F5] sm:text-base"
+          >
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span>Explore Jobs</span>
+            <span
+              aria-hidden="true"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </a>
+
+          <Link
+            href="/login"
+            className="inline-flex h-13 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white px-7 text-sm font-bold text-[#0866F5] transition-all duration-300 hover:bg-[#EFF7FF] sm:text-base"
+          >
+            Create Free Account
+          </Link>
+        </div>
+
+        {/* Trust Indicators Row */}
+        <div className="animate-rise animation-delay-300 mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-bold text-[#102B55] sm:text-sm">
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[#12B76A]" aria-hidden="true" />
+            Verified Sources
+          </span>
+          <span
+            className="hidden h-3.5 w-px bg-slate-300 sm:inline-block"
+            aria-hidden="true"
+          />
+          <span className="inline-flex items-center gap-2">
+            <CalendarDays className="h-4 w-4 text-[#FF8A00]" aria-hidden="true" />
+            Daily Updates
+          </span>
+          <span
+            className="hidden h-3.5 w-px bg-slate-300 sm:inline-block"
+            aria-hidden="true"
+          />
+          <span className="inline-flex items-center gap-2">
+            <IndianRupee className="h-4 w-4 text-[#0866F5]" aria-hidden="true" />
+            Free Platform
+          </span>
+        </div>
+
+        {/* NGT-Inspired Layered Portal Showcase + Floating Angled Side Cards */}
+        <div className="relative mx-auto mt-12 max-w-[70rem] pb-6 md:mt-16 md:px-14 lg:px-20">
+          {/* Center Browser Showcase Frame */}
+          <div className="animate-rise animation-delay-300 overflow-hidden rounded-3xl border border-slate-200/90 bg-white text-left shadow-[0_45px_110px_-38px_rgba(16,43,85,0.4)]">
+            {/* Browser Top Chrome */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-[#F5F7FA] px-4 py-3">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#102B55]/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#102B55]/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#102B55]/20" />
               </div>
-              <span className="text-sm font-bold text-[#102f57] sm:text-base">
-                Verified Official Sources
+
+              <div className="mx-auto flex w-full max-w-xs items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-500">
+                <Search className="h-3 w-3 text-[#0866F5]" aria-hidden="true" />
+                <span>portal.jobsetu.in/discover</span>
+              </div>
+
+              <span className="hidden items-center gap-1.5 rounded-full bg-[#12B76A]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#12B76A] sm:inline-flex">
+                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                Official .gov.in Links
               </span>
             </div>
 
-            <div className="hidden h-9 w-px bg-[#cbd9e9] sm:block" aria-hidden="true" />
+            {/* Browser Interior: Sidebar + Interactive Discovery Deck */}
+            <div className="grid md:grid-cols-[13.5rem_1fr]">
+              {/* Mini Portal Sidebar */}
+              <aside className="hidden border-r border-slate-200/80 bg-[#F8FBFF] p-4 md:block">
+                <div className="flex items-center gap-2 font-display text-sm font-extrabold text-[#102B55]">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0866F5] text-white">
+                    <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>Job Setu Portal</span>
+                </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3 transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-xs">
-                <CalendarDays className="h-6 w-6 sm:h-7 sm:w-7 text-[#f28c00]" aria-hidden="true" />
+                <ul className="mt-5 space-y-1 text-xs">
+                  {PORTAL_NAV_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <li
+                        key={item.label}
+                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2 font-semibold ${
+                          item.active
+                            ? "bg-[#EFF7FF] text-[#0866F5]"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{item.label}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <div className="mt-6 rounded-xl border border-blue-100 bg-white p-3">
+                  <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                    Candidate Privacy
+                  </p>
+                  <p className="mt-1 font-display text-xs font-extrabold text-[#102B55]">
+                    DPDP Act Compliant
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#12B76A]">
+                    Zero middlemen
+                  </p>
+                </div>
+              </aside>
+
+              {/* Main Interactive Discovery Area */}
+              <div className="p-5 sm:p-6">
+                {/* Inline Search Bar inside Showcase */}
+                <form
+                  onSubmit={handleHeroSearch}
+                  className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-[#F5F7FA] p-2 sm:flex-row sm:items-center"
+                >
+                  <div className="flex flex-1 items-center gap-2.5 px-2.5 py-1">
+                    <Search
+                      className="h-4 w-4 shrink-0 text-[#0866F5]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      value={heroSearch}
+                      onChange={(e) => setHeroSearch(e.target.value)}
+                      placeholder="Search by IT role, qualification, department, or city..."
+                      aria-label="Search government IT jobs"
+                      className="w-full min-w-0 bg-transparent text-xs font-medium text-[#102B55] outline-none placeholder:text-slate-400 sm:text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0866F5] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
+                  >
+                    <span>Search Jobs</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </form>
+
+                {/* Switcher Tabs: IT Domains vs Government Sectors */}
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex rounded-xl border border-slate-200 bg-[#F5F7FA] p-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("domains")}
+                      className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                        activeTab === "domains"
+                          ? "bg-white text-[#0866F5] shadow-xs"
+                          : "text-slate-600 hover:text-[#102B55]"
+                      }`}
+                    >
+                      IT Domains ({JOB_CATEGORIES.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("sectors")}
+                      className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                        activeTab === "sectors"
+                          ? "bg-white text-[#0866F5] shadow-xs"
+                          : "text-slate-600 hover:text-[#102B55]"
+                      }`}
+                    >
+                      Govt Sectors ({ORGANIZATION_GROUPS.length})
+                    </button>
+                  </div>
+
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Click any item to filter live notifications
+                  </span>
+                </div>
+
+                {/* Quick Interactive Grid */}
+                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {activeTab === "domains"
+                    ? JOB_CATEGORIES.slice(0, 4).map((cat) => (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => dispatchJobFilter({ category: cat.title })}
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 text-left transition-all hover:border-[#0866F5] hover:bg-[#EFF7FF]/60"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-display text-sm font-extrabold text-[#102B55] group-hover:text-[#0866F5]">
+                              {cat.title}
+                            </p>
+                            <p className="truncate text-[11px] text-slate-500">
+                              {cat.popularRoles.slice(0, 2).join(" • ")}
+                            </p>
+                          </div>
+                          <ArrowUpRight
+                            className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0866F5]"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      ))
+                    : ORGANIZATION_GROUPS.slice(0, 4).map((org) => (
+                        <button
+                          key={org.id}
+                          type="button"
+                          onClick={() =>
+                            dispatchJobFilter({ organization: org.title })
+                          }
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 text-left transition-all hover:border-[#0866F5] hover:bg-[#EFF7FF]/60"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-display text-sm font-extrabold text-[#102B55] group-hover:text-[#0866F5]">
+                              {org.title}
+                            </p>
+                            <p className="truncate text-[11px] text-slate-500">
+                              {org.notableOrgs.slice(0, 3).join(", ")}
+                            </p>
+                          </div>
+                          <ArrowUpRight
+                            className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0866F5]"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      ))}
+                </div>
               </div>
-              <span className="text-sm font-bold text-[#102f57] sm:text-base">
-                Daily Job Updates
-              </span>
             </div>
+          </div>
 
-            <div className="hidden h-9 w-px bg-[#cbd9e9] sm:block" aria-hidden="true" />
-
-            <div className="flex items-center gap-2.5 sm:gap-3 transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-xs">
-                <IndianRupee className="h-6 w-6 sm:h-7 sm:w-7 text-[#f28c00]" aria-hidden="true" />
-              </div>
-              <span className="text-sm font-bold text-[#102f57] sm:text-base">
-                100% Free
+          {/* Left Floating Angled Card (NGT Showcase Depth) */}
+          <div
+            aria-hidden="true"
+            className="animate-float-slow absolute -bottom-3 left-0 hidden w-56 -rotate-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-[0_28px_60px_-24px_rgba(16,43,85,0.35)] lg:block"
+          >
+            <div className="flex items-center justify-between">
+              <span className="rounded-full bg-[#EFF7FF] px-2.5 py-0.5 text-[10px] font-bold text-[#0866F5]">
+                ELIGIBILITY ENGINE
               </span>
+              <SlidersHorizontal className="h-4 w-4 text-[#12B76A]" />
             </div>
+            <p className="mt-2.5 font-display text-sm font-extrabold text-[#102B55]">
+              Degree &amp; Age Matched
+            </p>
+            <p className="mt-1 text-xs leading-snug text-slate-500">
+              AICTE/UGC degrees, category relaxation &amp; experience checked
+              once.
+            </p>
+          </div>
+
+          {/* Right Floating Angled Card (NGT Showcase Depth) */}
+          <div
+            aria-hidden="true"
+            className="animate-float-slow absolute right-0 -bottom-5 hidden w-56 rotate-3 rounded-2xl border border-slate-200 bg-[#102B55] p-4 text-left text-white shadow-[0_28px_60px_-24px_rgba(16,43,85,0.48)] lg:block"
+            style={{ animationDelay: "1.4s" }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="rounded-full bg-[#0866F5]/25 px-2.5 py-0.5 text-[10px] font-bold text-blue-200">
+                OFFICIAL SOURCES
+              </span>
+              <Building2 className="h-4 w-4 text-[#FF8A00]" />
+            </div>
+            <p className="mt-2.5 font-display text-sm font-extrabold text-white">
+              Direct .gov.in Links
+            </p>
+            <p className="mt-1 text-xs leading-snug text-slate-300">
+              Authentic gazette PDFs and official department recruitment portals.
+            </p>
           </div>
         </div>
       </div>

@@ -1,12 +1,11 @@
+import type { JobFilterParams, JobListing } from "@/data/home-data";
+
 /**
- * Platform Statistics Data Service
+ * Platform Data Services
  *
- * Provides a clean interface and data fetching logic for platform statistics.
- * In accordance with GovTech platform integrity principles:
- * - Never returns fake, simulated, or hardcoded numbers.
- * - When no active public statistics endpoint is available on the backend,
- *   returns neutral null values, which UI components render as placeholders ("—").
- * - Supports server-side data fetching with Next.js caching and revalidation.
+ * Strictly follows GovTech platform integrity principles:
+ * - Never returns fake, simulated, or hardcoded numbers or job notifications.
+ * - Returns null metrics or empty lists when backend endpoints are unconfigured.
  */
 
 export interface PlatformStatistics {
@@ -27,12 +26,31 @@ export const INITIAL_EMPTY_STATISTICS: PlatformStatistics = {
   totalVacancies: null,
 };
 
+export type JobsFetchStatus = "ready" | "empty" | "unconfigured" | "error";
+
+export interface PublicJobsResult {
+  jobs: JobListing[];
+  status: JobsFetchStatus;
+  categoryCounts: Record<string, number>;
+  errorMessage?: string;
+}
+
+export interface JobAlertSubscriptionResult {
+  ok: boolean;
+  status: "subscribed" | "unconfigured" | "error";
+  message: string;
+}
+
+function getApiBaseUrl(): string | null {
+  const url = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL;
+  return url ? url.replace(/\/+$/, "") : null;
+}
+
 /**
  * Fetches platform statistics from the public backend endpoint if available.
- * Gracefully returns null metrics when the endpoint is unconfigured or unavailable.
  */
 export async function getPlatformStatistics(): Promise<PlatformStatistics> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL;
+  const apiUrl = getApiBaseUrl();
 
   if (!apiUrl) {
     return INITIAL_EMPTY_STATISTICS;
@@ -63,11 +81,230 @@ export async function getPlatformStatistics(): Promise<PlatformStatistics> {
 
     return {
       activeJobs: typeof data?.activeJobs === "number" ? data.activeJobs : null,
-      organizations: typeof data?.organizations === "number" ? data.organizations : null,
-      activeUsers: typeof data?.activeUsers === "number" ? data.activeUsers : null,
-      totalVacancies: typeof data?.totalVacancies === "number" ? data.totalVacancies : null,
+      organizations:
+        typeof data?.organizations === "number" ? data.organizations : null,
+      activeUsers:
+        typeof data?.activeUsers === "number" ? data.activeUsers : null,
+      totalVacancies:
+        typeof data?.totalVacancies === "number" ? data.totalVacancies : null,
     };
   } catch {
     return INITIAL_EMPTY_STATISTICS;
+  }
+}
+
+function normalizeJobRecord(
+  raw: Record<string, unknown>,
+  index: number,
+): JobListing {
+  const slug = typeof raw.slug === "string" && raw.slug ? raw.slug : `job-${index}`;
+  const id = typeof raw.id === "string" && raw.id ? raw.id : slug;
+
+  return {
+    id,
+    slug,
+    title: typeof raw.title === "string" ? raw.title : "Untitled IT Notification",
+    organization:
+      typeof raw.organization === "string"
+        ? raw.organization
+        : typeof raw.organisation === "string"
+          ? raw.organisation
+          : "Government Organization",
+    department: typeof raw.department === "string" ? raw.department : null,
+    orgType:
+      typeof raw.orgType === "string"
+        ? raw.orgType
+        : typeof raw.organisationType === "string"
+          ? raw.organisationType
+          : "Government",
+    location: typeof raw.location === "string" ? raw.location : "Pan India",
+    qualification:
+      typeof raw.qualification === "string"
+        ? raw.qualification
+        : typeof raw.qualifications === "string"
+          ? raw.qualifications
+          : "As per official notification",
+    experience:
+      typeof raw.experience === "string" ? raw.experience : "Refer notification",
+    employmentType:
+      typeof raw.employmentType === "string"
+        ? raw.employmentType
+        : "Regular / Contract",
+    vacancies: typeof raw.vacancies === "number" ? raw.vacancies : null,
+    lastDate:
+      typeof raw.lastDate === "string"
+        ? raw.lastDate
+        : typeof raw.deadline === "string"
+          ? raw.deadline
+          : "Check notification",
+    isClosingSoon: Boolean(raw.isClosingSoon),
+    isVerified: raw.isVerified !== false,
+    category: typeof raw.category === "string" ? raw.category : "IT Roles",
+    officialNotificationUrl:
+      typeof raw.officialNotificationUrl === "string"
+        ? raw.officialNotificationUrl
+        : typeof raw.notification_url === "string"
+          ? raw.notification_url
+          : "#",
+    detailUrl: typeof raw.detailUrl === "string" ? raw.detailUrl : `/jobs/${slug}`,
+  };
+}
+
+/**
+ * Fetches published government IT jobs from the backend API.
+ * Strictly returns real backend data; never returns hardcoded or synthetic vacancies.
+ */
+export async function fetchPublicJobs(
+  filters: JobFilterParams = {},
+  signal?: AbortSignal,
+): Promise<PublicJobsResult> {
+  const apiUrl = getApiBaseUrl();
+
+  if (!apiUrl) {
+    return {
+      jobs: [],
+      status: "unconfigured",
+      categoryCounts: {},
+    };
+  }
+
+  const query = new URLSearchParams();
+  if (filters.search?.trim()) query.set("search", filters.search.trim());
+  if (filters.organization && filters.organization !== "All") {
+    query.set("organization", filters.organization);
+  }
+  if (filters.location && filters.location !== "All") {
+    query.set("location", filters.location);
+  }
+  if (filters.qualification && filters.qualification !== "All") {
+    query.set("qualification", filters.qualification);
+  }
+  if (filters.category && filters.category !== "All") {
+    query.set("category", filters.category);
+  }
+  if (filters.employmentType && filters.employmentType !== "All") {
+    query.set("employmentType", filters.employmentType);
+  }
+
+  const qs = query.toString();
+  const endpoint = `${apiUrl}/api/v1/jobs${qs ? `?${qs}` : ""}`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal,
+    });
+
+    if (res.status === 404) {
+      return {
+        jobs: [],
+        status: "empty",
+        categoryCounts: {},
+      };
+    }
+
+    if (!res.ok) {
+      return {
+        jobs: [],
+        status: "error",
+        categoryCounts: {},
+        errorMessage: `Unable to load live notifications (HTTP ${res.status}).`,
+      };
+    }
+
+    const payload = (await res.json()) as {
+      data?: unknown;
+      meta?: { categoryCounts?: Record<string, number> };
+    };
+
+    const rawItems = Array.isArray(payload?.data)
+      ? (payload.data as Record<string, unknown>[])
+      : [];
+
+    const jobs = rawItems.map(normalizeJobRecord);
+    const categoryCounts =
+      payload?.meta?.categoryCounts &&
+      typeof payload.meta.categoryCounts === "object"
+        ? payload.meta.categoryCounts
+        : {};
+
+    return {
+      jobs,
+      status: jobs.length > 0 ? "ready" : "empty",
+      categoryCounts,
+    };
+  } catch (error: unknown) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw error;
+    }
+
+    return {
+      jobs: [],
+      status: "error",
+      categoryCounts: {},
+      errorMessage: "Unable to reach the Job Setu listings service right now.",
+    };
+  }
+}
+
+/**
+ * Submits a job alert subscription if the backend alerts endpoint is available.
+ */
+export async function subscribeToJobAlerts(
+  email: string,
+  category: string,
+): Promise<JobAlertSubscriptionResult> {
+  const apiUrl = getApiBaseUrl();
+
+  if (!apiUrl) {
+    return {
+      ok: false,
+      status: "unconfigured",
+      message:
+        "Email alerts activate once you create your free candidate account on Job Setu.",
+    };
+  }
+
+  try {
+    const res = await fetch(`${apiUrl}/api/v1/job-alerts/subscribe`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ email, category }),
+    });
+
+    if (res.status === 404) {
+      return {
+        ok: false,
+        status: "unconfigured",
+        message:
+          "Please sign in or create a free candidate account to enable personalized email alerts.",
+      };
+    }
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: "error",
+        message: "Could not register your alert right now. Please try again shortly.",
+      };
+    }
+
+    return {
+      ok: true,
+      status: "subscribed",
+      message:
+        "Subscribed! You will receive official IT vacancy alerts for this category.",
+    };
+  } catch {
+    return {
+      ok: false,
+      status: "error",
+      message:
+        "Network error while subscribing. Please try again or create a free account.",
+    };
   }
 }

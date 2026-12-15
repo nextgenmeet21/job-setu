@@ -1,146 +1,99 @@
-"use client";
-
 import {
   Search,
   ClipboardCheck,
   ExternalLink,
   Bell,
-  ArrowRight,
-  ShieldCheck,
+  Compass,
 } from "lucide-react";
+import { HOW_IT_WORKS_STEPS } from "@/data/home-data";
 
-const steps = [
-  {
-    number: "1",
-    title: "Discover Jobs",
-    description:
-      "Browse the latest government IT job openings from verified official sources.",
-    icon: Search,
-    iconColor: "text-blue-600",
-    iconBackground: "bg-blue-100/80",
-    accent: "border-b-blue-500",
-  },
-  {
-    number: "2",
-    title: "Check Eligibility",
-    description:
-      "Read the detailed notification, eligibility criteria, important dates and other details.",
-    icon: ClipboardCheck,
-    iconColor: "text-green-600",
-    iconBackground: "bg-green-100/80",
-    accent: "border-b-green-500",
-  },
-  {
-    number: "3",
-    title: "Apply on Official Website",
-    description:
-      "Proceed to the official recruitment website and complete your application.",
-    icon: ExternalLink,
-    iconColor: "text-orange-500",
-    iconBackground: "bg-orange-100/80",
-    accent: "border-b-orange-500",
-  },
-  {
-    number: "4",
-    title: "Stay Updated",
-    description:
-      "Get the latest job updates, application reminders and result notifications.",
-    icon: Bell,
-    iconColor: "text-purple-600",
-    iconBackground: "bg-purple-100/80",
-    accent: "border-b-purple-600",
-  },
-];
+const stepIcons = {
+  Search,
+  ClipboardCheck,
+  ExternalLink,
+  Bell,
+} as const;
 
 export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="relative isolate overflow-hidden bg-white py-14 sm:py-16 lg:py-20"
+      className="border-y border-slate-200/80 bg-[#F5F7FA] py-16 sm:py-20"
     >
-      {/* Soft Blue Background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_#e4f2ff_0%,_#ffffff_58%)]"
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-[#dceeff] to-transparent"
-      />
-
-      <div className="mx-auto max-w-[1800px] px-4 sm:px-8 lg:px-16">
-
+      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
-        <div className="mx-auto mb-10 max-w-5xl text-center sm:mb-12">
-
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-1.5 text-xs font-bold text-blue-700 sm:text-sm">
-            <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
-            Simple &amp; Transparent Process
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0866F5] shadow-xs sm:text-sm">
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span>Simple 4-Step Process</span>
           </div>
 
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#102f57] sm:text-4xl lg:text-[46px]">
+          <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#102B55] sm:text-4xl">
             How Job Setu Works
-            <span
-              className="mx-auto mt-2 block h-1.5 w-32 sm:w-40 rounded-full bg-[#f59e0b]"
-              aria-hidden="true"
-            />
           </h2>
 
-          <p className="mt-3.5 text-base font-medium leading-relaxed text-[#405873] sm:text-lg lg:text-xl">
-            Find, explore and apply for government IT jobs in a few simple steps.
+          <p className="mt-3 text-base font-medium leading-relaxed text-slate-600 sm:text-lg">
+            From discovering verified openings to applying safely on official
+            government recruitment portals.
           </p>
         </div>
 
-        {/* Four Step Cards */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
-          {steps.map((step, index) => {
-            const StepIcon = step.icon;
+        {/* Desktop Horizontal Connected Stepper & Mobile Vertical Connected Stepper */}
+        <div className="relative mt-12">
+          {/* Desktop Horizontal Track Line */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[12%] left-[12%] top-7 hidden h-0.5 bg-gradient-to-r from-[#0866F5]/30 via-[#0866F5] to-[#12B76A]/60 lg:block"
+          />
 
-            return (
-              <div
-                key={step.number}
-                className={`group relative flex h-full min-h-[240px] sm:min-h-[250px] flex-col items-center justify-between rounded-[24px] sm:rounded-[26px] border border-[#e5edf7] border-b-4 ${step.accent} bg-white/95 px-5 py-7 text-center shadow-[0_4px_18px_rgba(30,80,130,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_28px_rgba(30,80,130,0.12)] sm:px-6`}
-              >
-                {/* Number Badge */}
-                <div className="absolute left-5 sm:left-7 top-4 sm:top-5 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#0875e8] text-base sm:text-lg font-extrabold text-white shadow-md ring-4 ring-white">
-                  {step.number}
-                </div>
+          <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-6">
+            {HOW_IT_WORKS_STEPS.map((step, index) => {
+              const StepIcon = stepIcons[step.icon] ?? Search;
 
-                {/* Icon Circle */}
+              return (
                 <div
-                  className={`mb-4 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full ${step.iconBackground} transition-transform duration-300 group-hover:scale-105`}
+                  key={step.number}
+                  className="relative flex flex-col lg:items-center"
                 >
-                  <StepIcon
-                    className={`h-10 w-10 sm:h-12 sm:w-12 ${step.iconColor}`}
-                    strokeWidth={1.9}
-                    aria-hidden="true"
-                  />
-                </div>
+                  {/* Vertical Mobile Track Line */}
+                  {index < HOW_IT_WORKS_STEPS.length - 1 && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-14 bottom-[-24px] left-7 w-0.5 bg-blue-200 lg:hidden"
+                    />
+                  )}
 
-                {/* Step Title & Description */}
-                <div className="flex-1 flex flex-col justify-center">
-                  <h3 className="mb-2 text-xl font-extrabold leading-snug tracking-tight text-[#102f57] sm:text-2xl">
-                    {step.title}
-                  </h3>
-
-                  <p className="max-w-[330px] text-sm font-medium leading-relaxed text-[#344b68] sm:text-base">
-                    {step.description}
-                  </p>
-                </div>
-
-                {/* Arrow Connector on Desktop */}
-                {index !== steps.length - 1 && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute -right-[23px] top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-blue-100 bg-white text-[#1555a0] shadow-md lg:flex"
-                  >
-                    <ArrowRight className="h-5 w-5" />
+                  {/* Stepper Node */}
+                  <div className="flex items-center gap-4 lg:flex-col lg:gap-0">
+                    <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[#F5F7FA] bg-[#0866F5] font-mono text-base font-extrabold text-white shadow-md">
+                      {step.number}
+                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
+
+                  {/* Step Card */}
+                  <div className="group mt-4 ml-10 flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0866F5]/50 hover:shadow-[0_24px_48px_-28px_rgba(8,102,245,0.28)] lg:ml-0 lg:mt-6 lg:w-full">
+                    <div>
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF7FF] text-[#0866F5] transition-colors duration-300 group-hover:bg-[#0866F5] group-hover:text-white">
+                        <StepIcon className="h-5 w-5" aria-hidden="true" />
+                      </div>
+
+                      <h3 className="mt-4 font-display text-lg font-extrabold text-[#102B55]">
+                        {step.title}
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        {step.description}
+                      </p>
+                    </div>
+
+                    <p className="mt-4 border-t border-slate-100 pt-3.5 text-xs font-semibold text-[#12B76A]">
+                      {step.details}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

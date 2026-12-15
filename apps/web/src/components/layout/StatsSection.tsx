@@ -16,11 +16,8 @@ interface StatCardConfig {
   description: string;
   icon: LucideIcon;
   value: number | null;
-  accentHex: string;
-  iconBgClass: string;
-  iconColorClass: string;
-  borderAccentClass: string;
-  delayClass: string;
+  iconWrap: string;
+  borderAccent: string;
 }
 
 function formatMetric(value: number | null | undefined): string {
@@ -41,50 +38,38 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
     {
       id: "active-jobs",
       title: "Active Jobs",
-      description: "Total currently published and active jobs.",
+      description: "Currently published and active IT notifications.",
       icon: BriefcaseBusiness,
       value: stats.activeJobs,
-      accentHex: "#2563eb",
-      iconBgClass: "bg-blue-50 border border-blue-100",
-      iconColorClass: "text-[#2563eb]",
-      borderAccentClass: "border-b-[#2563eb]",
-      delayClass: "animation-delay-100",
+      iconWrap: "bg-[#EFF7FF] text-[#0866F5]",
+      borderAccent: "border-t-[#0866F5]",
+    },
+    {
+      id: "registered-users",
+      title: "Registered Users",
+      description: "IT aspirants using Job Setu for eligibility matching.",
+      icon: Users,
+      value: stats.activeUsers,
+      iconWrap: "bg-amber-50 text-[#FF8A00]",
+      borderAccent: "border-t-[#FF8A00]",
     },
     {
       id: "organizations",
       title: "Organizations",
-      description: "Total registered government organizations.",
+      description: "Registered government departments, PSUs & banks.",
       icon: Building2,
       value: stats.organizations,
-      accentHex: "#059669",
-      iconBgClass: "bg-emerald-50 border border-emerald-100",
-      iconColorClass: "text-[#059669]",
-      borderAccentClass: "border-b-[#059669]",
-      delayClass: "animation-delay-150",
-    },
-    {
-      id: "our-users",
-      title: "Our Users",
-      description: "Total registered candidate accounts.",
-      icon: Users,
-      value: stats.activeUsers,
-      accentHex: "#f97316",
-      iconBgClass: "bg-orange-50 border border-orange-100",
-      iconColorClass: "text-[#f97316]",
-      borderAccentClass: "border-b-[#f97316]",
-      delayClass: "animation-delay-200",
+      iconWrap: "bg-emerald-50 text-[#12B76A]",
+      borderAccent: "border-t-[#12B76A]",
     },
     {
       id: "total-vacancies",
       title: "Total Vacancies",
-      description: "Sum of vacancies across active published jobs.",
+      description: "Open posts across currently active notifications.",
       icon: ChartNoAxesCombined,
       value: stats.totalVacancies,
-      accentHex: "#9333ea",
-      iconBgClass: "bg-purple-50 border border-purple-100",
-      iconColorClass: "text-[#9333ea]",
-      borderAccentClass: "border-b-[#9333ea]",
-      delayClass: "animation-delay-250",
+      iconWrap: "bg-slate-100 text-[#102B55]",
+      borderAccent: "border-t-[#102B55]",
     },
   ];
 
@@ -92,73 +77,54 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
     <section
       id="statistics"
       aria-labelledby="statistics-heading"
-      className="relative isolate overflow-hidden bg-gradient-to-b from-[#eaf4ff]/60 via-[#f8fbff] to-white py-12 sm:py-14 lg:py-16 border-b border-[#e2e8f0]/80"
+      className="border-y border-slate-200/80 bg-[#EFF7FF]/70 py-16 sm:py-20"
     >
-      {/* Decorative radial lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_#e4f2ff_0%,_transparent_65%)]"
-      />
-
-      <div className="mx-auto max-w-[1800px] px-3.5 sm:px-8 lg:px-16">
-        {/* Section Header */}
-        <div className="mx-auto mb-8 max-w-4xl text-center sm:mb-12 animate-fade-in-up">
-          {/* Small label */}
-          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-blue-200/70 bg-blue-50/80 px-3.5 py-1 text-[11px] sm:text-xs font-bold tracking-wider text-blue-700 uppercase shadow-xs">
-            JOB SETU OVERVIEW
+      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#0866F5]/20 bg-white px-4 py-1.5 text-xs font-bold tracking-wider text-[#0866F5] uppercase shadow-xs">
+            Platform Statistics
           </div>
 
-          {/* Main heading */}
           <h2
             id="statistics-heading"
-            className="text-2xl font-extrabold tracking-tight text-[#102f57] sm:text-4xl lg:text-[44px]"
+            className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#102B55] sm:text-4xl"
           >
             Job Setu at a Glance
-            <span
-              className="mx-auto mt-2 block h-1.5 w-28 sm:w-36 rounded-full bg-[#f59e0b]"
-              aria-hidden="true"
-            />
           </h2>
 
-          {/* Subtitle */}
-          <p className="mt-3 text-sm font-medium leading-relaxed text-[#405873] sm:text-base lg:text-lg">
-            Growing together with India&apos;s IT job seekers.
+          <p className="mt-2.5 text-base font-medium text-slate-600">
+            Live metrics sourced directly from our platform database.
           </p>
         </div>
 
-        {/* 4 Statistics Cards Grid: Mobile (2 cols), Tablet (2 cols), Desktop (4 cols) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6">
+        <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
           {cards.map((card) => {
             const Icon = card.icon;
 
             return (
               <div
                 key={card.id}
-                className={`group relative flex h-full flex-col justify-between rounded-xl sm:rounded-2xl border border-[#e2e8f0] border-b-4 ${card.borderAccentClass} bg-white p-4 sm:p-5 lg:p-6 shadow-[0_4px_16px_rgba(16,47,87,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(16,47,87,0.08)] animate-fade-in-up ${card.delayClass}`}
+                className={`group flex flex-col justify-between rounded-3xl border border-slate-200/90 border-t-[3px] ${card.borderAccent} bg-white p-6 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgba(8,102,245,0.25)] sm:p-7`}
               >
-                {/* Icon Container */}
-                <div className="mb-3 sm:mb-4 flex items-center">
-                  <div
-                    className={`flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-lg sm:rounded-xl ${card.iconBgClass} ${card.iconColorClass} transition-transform duration-200 group-hover:scale-105`}
-                  >
-                    <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
-                  </div>
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-2xl ${card.iconWrap}`}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
 
-                {/* Metric Number & Text Content */}
-                <div className="flex flex-col">
+                <div className="mt-5">
                   <div
-                    className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#102f57] tabular-nums"
+                    className="font-display text-3xl font-extrabold tracking-tight text-[#102B55] tabular-nums sm:text-4xl"
                     aria-label={`${card.title}: ${formatMetric(card.value)}`}
                   >
                     {formatMetric(card.value)}
                   </div>
 
-                  <h3 className="mt-1.5 text-xs sm:text-sm lg:text-base font-bold text-[#102f57]">
+                  <h3 className="mt-1.5 text-sm font-bold text-[#102B55] sm:text-base">
                     {card.title}
                   </h3>
 
-                  <p className="mt-1 text-[11px] sm:text-xs lg:text-sm text-[#556987] leading-tight sm:leading-normal">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
                     {card.description}
                   </p>
                 </div>

@@ -1,131 +1,96 @@
 import {
   ShieldCheck,
-  Sliders,
+  SlidersHorizontal,
   Clock,
-  BellRing,
+  BookOpenCheck,
   UserCheck,
   HeartHandshake,
+  ArrowUpRight,
 } from "lucide-react";
-
+import Link from "next/link";
 import { WHY_CHOOSE_ITEMS } from "@/data/home-data";
 
-const iconStyles: Record<
-  string,
-  { icon: React.ReactNode; color: string; background: string; accent: string }
-> = {
-  ShieldCheck: {
-    icon: <ShieldCheck className="h-8 w-8 text-blue-600" />,
-    color: "bg-blue-100/80",
-    background: "bg-blue-100",
-    accent: "border-b-blue-500",
-  },
-  Sliders: {
-    icon: <Sliders className="h-8 w-8 text-green-600" />,
-    color: "bg-green-100/80",
-    background: "bg-green-100",
-    accent: "border-b-green-500",
-  },
-  Clock: {
-    icon: <Clock className="h-8 w-8 text-orange-500" />,
-    color: "bg-orange-100/80",
-    background: "bg-orange-100",
-    accent: "border-b-orange-500",
-  },
-  BellRing: {
-    icon: <BellRing className="h-8 w-8 text-purple-600" />,
-    color: "bg-purple-100/80",
-    background: "bg-purple-100",
-    accent: "border-b-purple-600",
-  },
-  UserCheck: {
-    icon: <UserCheck className="h-8 w-8 text-blue-600" />,
-    color: "bg-blue-100/80",
-    background: "bg-blue-100",
-    accent: "border-b-blue-500",
-  },
-  HeartHandshake: {
-    icon: <HeartHandshake className="h-8 w-8 text-pink-600" />,
-    color: "bg-pink-100/80",
-    background: "bg-pink-100",
-    accent: "border-b-pink-500",
-  },
-};
+const benefitIcons = {
+  ShieldCheck,
+  SlidersHorizontal,
+  Clock,
+  BookOpenCheck,
+  UserCheck,
+  HeartHandshake,
+} as const;
 
 export function WhyChooseSection() {
   return (
     <section
       id="why-choose"
-      className="relative isolate overflow-hidden bg-white py-14 sm:py-16 lg:py-20"
+      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF7FF]/70 py-16 sm:py-20"
     >
-      {/* Soft Blue Background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#dceeff] via-[#eef7ff]/70 to-transparent"
+        className="grid-bg pointer-events-none absolute inset-0 opacity-65"
       />
 
-      <div className="mx-auto max-w-[1550px] px-4 sm:px-10 lg:px-12">
-        {/* Section Header */}
-        <div className="mx-auto mb-10 max-w-4xl text-center sm:mb-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-1.5 text-xs font-bold text-blue-700 sm:text-sm">
-            <ShieldCheck className="h-4 w-4" />
-            Why Job Setu
+      <div className="relative mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+        {/* Split Editorial Header */}
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0866F5] shadow-xs sm:text-sm">
+              <ShieldCheck className="h-4 w-4 text-[#12B76A]" aria-hidden="true" />
+              <span>Why Job Setu</span>
+            </div>
+
+            <h2 className="mt-4 font-display text-3xl leading-[1.12] font-extrabold tracking-[-0.03em] text-balance text-[#102B55] sm:text-4xl lg:text-[2.6rem]">
+              Why Choose{" "}
+              <span className="text-[#0866F5]">Job Setu</span>
+            </h2>
           </div>
 
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#102f57] sm:text-4xl lg:text-[46px]">
-            Why Choose Job Setu
-            <span
-              className="relative mx-auto mt-1 block h-1.5 w-28 sm:w-32 rounded-full bg-[#f59e0b]"
-              aria-hidden="true"
-            />
-          </h2>
+          <div className="flex flex-col items-start gap-4 lg:items-end lg:text-right">
+            <p className="max-w-xl text-base font-medium leading-relaxed text-slate-600 text-pretty md:text-[1.0625rem]">
+              Designed for clarity, verified official sources, and accurate
+              eligibility matching across India&apos;s public sector IT roles.
+            </p>
 
-          <p className="mt-3.5 text-base font-medium leading-relaxed text-[#405873] sm:text-lg">
-            A smarter, simpler and more reliable way to discover government IT
-            career opportunities.
-          </p>
+            <Link
+              href="/login"
+              className="group/btn inline-flex h-11 items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold text-white transition-colors duration-300 hover:bg-[#0866F5]"
+            >
+              <span>Create Free Profile</span>
+              <span
+                aria-hidden="true"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+              >
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </Link>
+          </div>
         </div>
 
-        {/* Six Feature Cards: 3 Top + 3 Bottom */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-          {WHY_CHOOSE_ITEMS.map((item, index) => {
-            const style = iconStyles[item.icon] ?? iconStyles.ShieldCheck;
+        {/* 6 Crisp Elevated Cards */}
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {WHY_CHOOSE_ITEMS.map((item, idx) => {
+            const Icon = benefitIcons[item.icon] ?? ShieldCheck;
 
             return (
               <div
                 key={item.title}
-                className={`group relative flex h-full min-h-[220px] sm:min-h-[225px] flex-col items-center justify-between rounded-2xl border border-[#e2ecf8] border-b-4 ${style.accent} bg-white/95 px-5 py-6 text-center shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg`}
+                className="group flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-7 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0866F5]/50 hover:shadow-[0_24px_50px_-28px_rgba(8,102,245,0.28)]"
               >
-                {/* Number Badge */}
-                <div
-                  className={`absolute left-4 sm:left-5 top-4 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full ${
-                    index === 1
-                      ? "bg-green-500"
-                      : index === 2
-                        ? "bg-orange-500"
-                        : index === 3
-                          ? "bg-purple-600"
-                          : index === 5
-                            ? "bg-pink-500"
-                            : "bg-blue-500"
-                  } text-base sm:text-lg font-extrabold text-white shadow-md ring-4 ring-white`}
-                >
-                  {index + 1}
-                </div>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#EFF7FF] text-[#0866F5] transition-colors duration-300 group-hover:bg-[#0866F5] group-hover:text-white">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="font-mono text-xs font-bold tracking-widest text-slate-400">
+                      0{idx + 1}
+                    </span>
+                  </div>
 
-                {/* Icon Circle */}
-                <div
-                  className={`mb-4 flex h-18 w-18 sm:h-20 sm:w-20 items-center justify-center rounded-full ${style.color} transition-transform duration-300 group-hover:scale-105`}
-                >
-                  {style.icon}
-                </div>
-
-                {/* Feature Title & Description */}
-                <div className="flex-1 flex flex-col justify-center">
-                  <h3 className="mb-2 text-lg font-extrabold leading-snug tracking-tight text-[#102f57] sm:text-xl">
+                  <h3 className="mt-6 font-display text-lg font-extrabold text-[#102B55] group-hover:text-[#0866F5]">
                     {item.title}
                   </h3>
 
-                  <p className="max-w-[360px] text-sm font-medium leading-relaxed text-[#344b68] sm:text-[15px]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                     {item.description}
                   </p>
                 </div>
