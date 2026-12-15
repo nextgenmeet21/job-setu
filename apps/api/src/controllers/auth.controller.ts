@@ -518,6 +518,10 @@ export class AuthController {
       const profile = await this.profileRepo.findByUserId(user._id);
 
       // 4. Return sanitized candidate payload strictly excluding sensitive internal fields
+      res.setHeader(
+        "Cache-Control",
+        "no-store, no-cache, must-revalidate, private",
+      );
       sendSuccess(
         res,
         {

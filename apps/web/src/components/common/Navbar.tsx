@@ -12,6 +12,10 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import {
+  getAuthenticatedCandidate,
+  type AuthUser,
+} from "@/features/auth/services/auth.service";
+import {
   JOB_CATEGORIES,
   ORGANIZATION_GROUPS,
   dispatchJobFilter,
@@ -40,7 +44,22 @@ export function Navbar() {
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const [activeNav, setActiveNav] = useState<ActiveNavKey>("home");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    getAuthenticatedCandidate()
+      .then((me) => {
+        if (mounted && me?.user) {
+          setAuthUser(me.user);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -361,25 +380,53 @@ export function Navbar() {
               <Search className="h-4 w-4" strokeWidth={2.2} />
             </button>
 
-            <Link
-              href="/login"
-              className="inline-flex h-10 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white px-5 text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
-            >
-              Login
-            </Link>
+            {authUser ? (
+              <>
+                <Link
+                  href={authUser.onboarding_completed_at ? "/profile" : "/onboarding"}
+                  className="inline-flex h-10 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white px-5 text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
+                >
+                  {authUser.onboarding_completed_at ? "My Profile" : "Setup Profile"}
+                </Link>
 
-            <Link
-              href="/login"
-              className="group/btn inline-flex h-10 items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold whitespace-nowrap text-white shadow-sm transition-colors duration-300 hover:bg-[#0866F5]"
-            >
-              <span>Create Free Account</span>
-              <span
-                aria-hidden="true"
-                className="grid h-7 w-7 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
-              >
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
+                <Link
+                  href={authUser.onboarding_completed_at ? "/dashboard" : "/onboarding"}
+                  className="group/btn inline-flex h-10 items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold whitespace-nowrap text-white shadow-sm transition-colors duration-300 hover:bg-[#0866F5]"
+                >
+                  <span>
+                    {authUser.onboarding_completed_at ? "Dashboard" : "Continue Setup"}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="grid h-7 w-7 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                  >
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="inline-flex h-10 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white px-5 text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
+                >
+                  Login
+                </Link>
+
+                <Link
+                  href="/login"
+                  className="group/btn inline-flex h-10 items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold whitespace-nowrap text-white shadow-sm transition-colors duration-300 hover:bg-[#0866F5]"
+                >
+                  <span>Create Free Account</span>
+                  <span
+                    aria-hidden="true"
+                    className="grid h-7 w-7 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                  >
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile & Tablet Action Buttons */}
@@ -476,22 +523,47 @@ export function Navbar() {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-4">
-            <Link
-              href="/login"
-              onClick={closeAllMenus}
-              className="inline-flex h-11 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
-            >
-              Login
-            </Link>
+            {authUser ? (
+              <>
+                <Link
+                  href={authUser.onboarding_completed_at ? "/profile" : "/onboarding"}
+                  onClick={closeAllMenus}
+                  className="inline-flex h-11 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
+                >
+                  {authUser.onboarding_completed_at ? "My Profile" : "Setup Profile"}
+                </Link>
 
-            <Link
-              href="/login"
-              onClick={closeAllMenus}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#102B55] text-sm font-bold text-white transition-colors hover:bg-[#0866F5]"
-            >
-              <span>Create Free Account</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
+                <Link
+                  href={authUser.onboarding_completed_at ? "/dashboard" : "/onboarding"}
+                  onClick={closeAllMenus}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#102B55] text-sm font-bold text-white transition-colors hover:bg-[#0866F5]"
+                >
+                  <span>
+                    {authUser.onboarding_completed_at ? "Go to Dashboard" : "Continue Setup"}
+                  </span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={closeAllMenus}
+                  className="inline-flex h-11 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
+                >
+                  Login
+                </Link>
+
+                <Link
+                  href="/login"
+                  onClick={closeAllMenus}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#102B55] text-sm font-bold text-white transition-colors hover:bg-[#0866F5]"
+                >
+                  <span>Create Free Account</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

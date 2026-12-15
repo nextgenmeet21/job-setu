@@ -3,6 +3,8 @@ import type { Router as ExpressRouter } from "express";
 import { authRouter } from "./auth.routes.js";
 import { adminAuthRouter } from "./admin-auth.routes.js";
 import { internalRouter } from "./internal.routes.js";
+import { lookupsRouter } from "./lookups.routes.js";
+import { profileRouter } from "./profile.routes.js";
 import { sendSuccess } from "../utils/api-response.js";
 
 export const apiV1Router: ExpressRouter = Router();
@@ -33,6 +35,12 @@ apiV1Router.use(adminAuthRouter);
 // Internal Administrative & Scheduled Tasks
 apiV1Router.use(internalRouter);
 
+// Master Lookups & Candidate Onboarding/Profile Routes
+apiV1Router.use(lookupsRouter);
+apiV1Router.use(profileRouter);
+
 export * from "./auth.routes.js";
 export * from "./admin-auth.routes.js";
 export * from "./internal.routes.js";
+export * from "./lookups.routes.js";
+export * from "./profile.routes.js";

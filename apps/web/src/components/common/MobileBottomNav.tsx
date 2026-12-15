@@ -49,7 +49,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   {
     key: "profile",
     label: "Profile",
-    href: "/login?next=profile",
+    href: "/profile",
     icon: User,
   },
 ];
@@ -108,6 +108,13 @@ export function MobileBottomNav() {
   }, [pathname]);
 
   const getActiveKey = (): NavKey => {
+    if (
+      pathname === "/profile" ||
+      pathname === "/dashboard" ||
+      pathname === "/onboarding"
+    ) {
+      return "profile";
+    }
     if (pathname === "/login") {
       return searchParams.get("next") === "saved" ? "saved" : "profile";
     }
