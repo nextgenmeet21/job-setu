@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
 import { Footer } from "@/components/common/Footer";
+import { JobCard } from "@/components/ui/JobCard";
+import type { JobListing } from "@/data/home-data";
 import { AuthApiError, logoutCandidate } from "@/features/auth/services/auth.service";
 import {
   fetchCandidateProfile,
@@ -30,12 +32,19 @@ import {
   type HydratedCandidateProfile,
   type MasterLookups,
 } from "@/features/profile/services/profile.service";
+import {
+  fetchPublicJobs,
+  fetchRecommendedJobs,
+} from "@/services/stats.service";
 import { getErrorMessage } from "@/features/profile/components/ProfileStepForms";
 
 export default function CandidateDashboard() {
   const router = useRouter();
   const [profile, setProfile] = useState<HydratedCandidateProfile | null>(null);
   const [lookups, setLookups] = useState<MasterLookups | null>(null);
+  const [matchedJobs, setMatchedJobs] = useState<JobListing[]>([]);
+  const [allJobs, setAllJobs] = useState<JobListing[]>([]);
+  const [jobFeedTab, setJobFeedTab] = useState<"matched" | "all">("matched");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -44,8 +53,13 @@ export default function CandidateDashboard() {
   useEffect(() => {
     let mounted = true;
 
-    Promise.all([fetchCandidateProfile(), fetchLookups()])
-      .then(([profileData, lookupData]) => {
+    Promise.all([
+      fetchCandidateProfile(),
+      fetchLookups(),
+      fetchRecommendedJobs().catch(() => [] as JobListing[]),
+      fetchPublicJobs().then((r) => r.jobs).catch(() => [] as JobListing[]),
+    ])
+      .then(([profileData, lookupData, recommended, publicList]) => {
         if (!mounted) return;
         if (!profileData.user.onboarding_completed) {
           router.replace("/onboarding");
@@ -53,6 +67,11 @@ export default function CandidateDashboard() {
         }
         setProfile(profileData);
         setLookups(lookupData);
+        setMatchedJobs(recommended);
+        setAllJobs(publicList);
+        if (recommended.length === 0 && publicList.length > 0) {
+          setJobFeedTab("all");
+        }
         setIsLoading(false);
       })
       .catch((err: unknown) => {
@@ -308,43 +327,81 @@ export default function CandidateDashboard() {
                     </h2>
                   </div>
 
-                  <Link
-                    href="/#latest-jobs"
-                    className="text-xs font-bold text-[#0866F5] hover:underline"
-                  >
-                    Browse All Notifications →
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setJobFeedTab("matched")}
+                      className={`min-h-[36px] rounded-full px-3.5 text-xs font-bold transition ${
+                        jobFeedTab === "matched"
+                          ? "bg-[#0866F5] text-white"
+                          : "bg-[#F5F7FA] text-[#102B55] hover:bg-[#EFF7FF]"
+                      }`}
+                    >
+                      Eligible ({matchedJobs.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setJobFeedTab("all")}
+                      className={`min-h-[36px] rounded-full px-3.5 text-xs font-bold transition ${
+                        jobFeedTab === "all"
+                          ? "bg-[#102B55] text-white"
+                          : "bg-[#F5F7FA] text-[#102B55] hover:bg-[#EFF7FF]"
+                      }`}
+                    >
+                      All Active ({allJobs.length})
+                    </button>
+                  </div>
                 </div>
 
-                <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-[#F5F7FA]/80 p-7 text-center">
-                  <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#EFF7FF] text-[#0866F5]">
-                    <Building2 className="h-7 w-7" />
+                {(jobFeedTab === "matched" ? matchedJobs : allJobs).length > 0 ? (
+                  <div className="mt-5 grid gap-4 md:grid-cols-2">
+                    {(jobFeedTab === "matched" ? matchedJobs : allJobs).map((job) => (
+                      <JobCard key={job.id} job={job} />
+                    ))}
                   </div>
-                  <h3 className="font-display mt-4 text-lg font-extrabold text-[#102B55]">
-                    Your Eligibility Profile Is Ready
-                  </h3>
-                  <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-600">
-                    No active recruitment notifications are published yet. As soon as
-                    verified Central Govt, State, PSU, or Bank IT jobs are added, Job Setu
-                    automatically checks your age, category relaxation, qualification, and
-                    domicile rules to list your eligible openings here.
-                  </p>
-                  <div className="mt-5 flex flex-wrap justify-center gap-3">
-                    <Link
-                      href="/#latest-jobs"
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-sm font-bold text-white transition hover:bg-[#0654cc]"
-                    >
-                      <span>Check Latest Updates</span>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/profile"
-                      className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
-                    >
-                      Review Profile Rules
-                    </Link>
+                ) : (
+                  <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-[#F5F7FA]/80 p-7 text-center">
+                    <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#EFF7FF] text-[#0866F5]">
+                      <Building2 className="h-7 w-7" />
+                    </div>
+                    <h3 className="font-display mt-4 text-lg font-extrabold text-[#102B55]">
+                      {allJobs.length > 0
+                        ? "No Jobs Matched All Eligibility Filters"
+                        : "Your Eligibility Profile Is Ready"}
+                    </h3>
+                    <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-600">
+                      {allJobs.length > 0
+                        ? `There are ${allJobs.length} published job(s), though none currently match all of your saved age/degree/domicile criteria. View all active notifications to inspect specific requirements.`
+                        : "No active recruitment notifications are published yet. As soon as verified Central Govt, State, PSU, or Bank IT jobs are added, Job Setu automatically checks your eligibility and lists openings here."}
+                    </p>
+                    <div className="mt-5 flex flex-wrap justify-center gap-3">
+                      {allJobs.length > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => setJobFeedTab("all")}
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-sm font-bold text-white transition hover:bg-[#0654cc]"
+                        >
+                          <span>Show All Active Jobs ({allJobs.length})</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </button>
+                      ) : (
+                        <Link
+                          href="/#latest-jobs"
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-sm font-bold text-white transition hover:bg-[#0654cc]"
+                        >
+                          <span>Check Latest Updates</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                      )}
+                      <Link
+                        href="/profile"
+                        className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+                      >
+                        Review Profile Rules
+                      </Link>
+                    </div>
                   </div>
-                </div>
+                )}
               </section>
 
               {/* Right Column: Candidate Profile Snapshot */}

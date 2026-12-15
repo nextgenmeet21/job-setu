@@ -100,6 +100,7 @@ function resolvePostAuthPath(
     return "/onboarding";
   }
   if (nextIntent === "profile") return "/profile";
+  if (nextIntent === "saved") return "/saved";
   if (nextIntent === "onboarding") return "/onboarding";
   return "/dashboard";
 }

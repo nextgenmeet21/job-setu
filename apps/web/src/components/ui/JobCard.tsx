@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Building2,
   MapPin,
@@ -14,6 +15,8 @@ import {
   ArrowUpRight,
   BadgeCheck,
   BriefcaseBusiness,
+  Bookmark,
+  CheckCircle2,
   Search,
   RotateCcw,
   AlertCircle,
@@ -30,14 +33,45 @@ import {
 } from "@/data/home-data";
 import {
   fetchPublicJobs,
+  saveJobById,
+  unsaveJobById,
   type PublicJobsResult,
 } from "@/services/stats.service";
+import { AuthApiError } from "@/features/auth/services/auth.service";
 
 interface JobCardProps {
   job: JobListing;
+  onSavedChange?: (jobId: string, saved: boolean) => void;
 }
 
-export function JobCard({ job }: JobCardProps) {
+export function JobCard({ job, onSavedChange }: JobCardProps) {
+  const router = useRouter();
+  const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isSaved = savedOverride ?? Boolean(job.isSaved);
+
+  const handleToggleSave = async () => {
+    setIsSaving(true);
+    try {
+      if (isSaved) {
+        await unsaveJobById(job.id);
+        setSavedOverride(false);
+        onSavedChange?.(job.id, false);
+      } else {
+        await saveJobById(job.id);
+        setSavedOverride(true);
+        onSavedChange?.(job.id, true);
+      }
+    } catch (err) {
+      if (err instanceof AuthApiError && err.status === 401) {
+        router.push("/login?next=saved");
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <article className="group flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0866F5]/60 hover:shadow-[0_20px_42px_-24px_rgba(8,102,245,0.28)] sm:p-6">
       <div>
@@ -60,6 +94,12 @@ export function JobCard({ job }: JobCardProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            {job.isEligible && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#12B76A]">
+                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                Eligible
+              </span>
+            )}
             <span className="rounded-full bg-[#EFF7FF] px-2.5 py-0.5 text-[11px] font-bold text-[#0866F5]">
               {job.orgType}
             </span>
@@ -69,6 +109,19 @@ export function JobCard({ job }: JobCardProps) {
                 Verified
               </span>
             )}
+            <button
+              type="button"
+              onClick={() => void handleToggleSave()}
+              disabled={isSaving}
+              aria-label={isSaved ? "Remove saved job" : "Save job"}
+              className={`grid h-8 w-8 place-items-center rounded-full border transition ${
+                isSaved
+                  ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5]"
+                  : "border-slate-200 bg-white text-slate-400 hover:border-[#0866F5]/40 hover:text-[#0866F5]"
+              }`}
+            >
+              <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
+            </button>
           </div>
         </div>
 
@@ -153,13 +206,13 @@ export function JobCard({ job }: JobCardProps) {
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
 
-        <a
+        <Link
           href={job.detailUrl}
           className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0866F5] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
         >
           <span>View Details</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
+        </Link>
       </div>
     </article>
   );

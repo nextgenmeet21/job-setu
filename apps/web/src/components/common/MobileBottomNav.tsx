@@ -43,7 +43,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   {
     key: "saved",
     label: "Saved",
-    href: "/login?next=saved",
+    href: "/saved",
     icon: Bookmark,
   },
   {
@@ -108,6 +108,12 @@ export function MobileBottomNav() {
   }, [pathname]);
 
   const getActiveKey = (): NavKey => {
+    if (pathname === "/saved") {
+      return "saved";
+    }
+    if (pathname?.startsWith("/jobs")) {
+      return "jobs";
+    }
     if (
       pathname === "/profile" ||
       pathname === "/dashboard" ||
@@ -125,6 +131,10 @@ export function MobileBottomNav() {
   };
 
   const activeKey = getActiveKey();
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
 
   const handleItemClick = (item: BottomNavItem) => {
     if (item.key === "home" || item.key === "jobs" || item.key === "categories") {

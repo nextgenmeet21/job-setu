@@ -23,6 +23,7 @@ import {
 } from "../../models/index.js";
 import { candidateProfileRepository } from "../../repositories/index.js";
 import { storageService } from "../storage/storage.service.js";
+import { recomputeMatchesForCandidate } from "../jobs/matching.service.js";
 import { logger } from "../../utils/logger.js";
 import {
   ProfileNotFoundError,
@@ -1106,6 +1107,7 @@ export class ProfileService {
       },
     );
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 }

@@ -1,0 +1,222 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { Types } from "mongoose";
+import {
+  adminCsvImportSchema,
+  adminJobBodySchema,
+  adminOrganisationBodySchema,
+} from "../../validators/admin-panel.validator.js";
+import { parseCsvText, AdminPanelService } from "./admin-panel.service.js";
+import { Job, Organisation, OrganisationType, User } from "../../models/index.js";
+import { activityLogRepository } from "../../repositories/index.js";
+
+describe("Admin Panel Validators & CSV Parser", () => {
+  const validId = new Types.ObjectId().toString();
+
+  it("validates organisation payload", () => {
+    const ok = adminOrganisationBodySchema.safeParse({
+      name: "ISRO",
+      organisation_type_id: validId,
+      website: "https://www.isro.gov.in",
+    });
+    expect(ok.success).toBe(true);
+
+    const badUrl = adminOrganisationBodySchema.safeParse({
+      name: "ISRO",
+      organisation_type_id: validId,
+      website: "ftp://isro.gov.in",
+    });
+    expect(badUrl.success).toBe(false);
+  });
+
+  it("enforces age and salary range bounds in job payload", () => {
+    const badSalary = adminJobBodySchema.safeParse({
+      title: "Scientist SC (CS)",
+      organisation_id: validId,
+      salary_min: 80000,
+      salary_max: 40000,
+    });
+    expect(badSalary.success).toBe(false);
+
+    const badAge = adminJobBodySchema.safeParse({
+      title: "Scientist SC (CS)",
+      organisation_id: validId,
+      min_age: 35,
+      max_age: 25,
+    });
+    expect(badAge.success).toBe(false);
+
+    const validJob = adminJobBodySchema.safeParse({
+      title: "Scientist SC (CS)",
+      organisation_id: validId,
+      min_age: 18,
+      max_age: 30,
+      salary_min: 56100,
+      salary_max: 177500,
+      status: "published",
+    });
+    expect(validJob.success).toBe(true);
+  });
+
+  it("parses RFC-4180 CSV with quoted commas and pipe lists", () => {
+    const csv = `title,organisation_slug,total_vacancies,degrees
+"Scientist, CS",isro,45,"be-btech|mca"
+"IT Officer",sbi,120,"be-btech"`;
+
+    const parsed = parseCsvText(csv);
+    expect(parsed.headers).toEqual([
+      "title",
+      "organisation_slug",
+      "total_vacancies",
+      "degrees",
+    ]);
+    expect(parsed.rows).toHaveLength(2);
+    expect(parsed.rows[0].title).toBe("Scientist, CS");
+    expect(parsed.rows[0].degrees).toBe("be-btech|mca");
+    expect(parsed.rows[1].total_vacancies).toBe("120");
+  });
+
+  it("validates CSV import payload", () => {
+    expect(
+      adminCsvImportSchema.safeParse({
+        csv_text: "title,organisation_slug\nTest Job,isro",
+        preview: true,
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("AdminPanelService", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("rejects creating organisation with invalid organisation_type_id", async () => {
+    const service = new AdminPanelService();
+    vi.spyOn(OrganisationType, "exists").mockResolvedValue(null);
+
+    await expect(
+      service.createOrganisation(
+        {
+          name: "CDAC",
+          slug: "cdac",
+          organisation_type_id: new Types.ObjectId().toString(),
+          state_id: null,
+          logo: null,
+          website: "https://www.cdac.in",
+        },
+        { adminId: new Types.ObjectId() },
+      ),
+    ).rejects.toMatchObject({ statusCode: 400, field: "organisation_type_id" });
+  });
+
+  it("preserves existing published job slug on update per PRD SEO rule", async () => {
+    const service = new AdminPanelService();
+    const jobId = new Types.ObjectId();
+    const orgId = new Types.ObjectId();
+    const adminId = new Types.ObjectId();
+
+    vi.spyOn(Job, "findOne").mockResolvedValue({
+      _id: jobId,
+      slug: "isro-scientist-cs-2026",
+      published_at: new Date("2026-12-01"),
+      meta_title: "Old Title",
+      meta_description: null,
+    } as never);
+    vi.spyOn(Organisation, "exists").mockResolvedValue({ _id: orgId } as never);
+    const jobUpdateSpy = vi.spyOn(Job, "updateOne").mockResolvedValue({} as never);
+    vi.spyOn(
+      service as unknown as { syncJobRelations: () => Promise<void> },
+      "syncJobRelations",
+    ).mockResolvedValue(undefined);
+    vi.spyOn(activityLogRepository, "logActivity").mockResolvedValue({} as never);
+    vi.spyOn(service, "getHydratedJob").mockResolvedValue({
+      id: jobId.toString(),
+      slug: "isro-scientist-cs-2026",
+    } as never);
+
+    await service.updateJob(
+      jobId.toString(),
+      {
+        title: "ISRO Updated Title",
+        slug: "completely-different-slug",
+        organisation_id: orgId.toString(),
+        department: null,
+        advt_no: null,
+        notification_date: null,
+        total_vacancies: 10,
+        pay_scale: null,
+        salary_min: null,
+        salary_max: null,
+        start_date: null,
+        last_date: null,
+        fee_last_date: null,
+        exam_date_text: null,
+        fee_text: null,
+        min_age: null,
+        max_age: null,
+        age_cutoff_date: null,
+        min_percent: null,
+        final_year_allowed: false,
+        min_experience_months: null,
+        eligibility_html: null,
+        selection_html: null,
+        how_to_apply_html: null,
+        notification_url: null,
+        apply_url: null,
+        official_website: null,
+        meta_title: null,
+        meta_description: null,
+        status: "published",
+        is_featured: false,
+        degree_ids: [],
+        specialisation_ids: [],
+        state_ids: [],
+        domicile_state_ids: [],
+        job_role_ids: [],
+        certification_ids: [],
+        posts: [],
+        age_relaxations: [],
+      },
+      { adminId },
+    );
+
+    const updateSet = (jobUpdateSpy.mock.calls[0]?.[1] as { $set: { slug: string } })
+      ?.$set;
+    expect(updateSet.slug).toBe("isro-scientist-cs-2026");
+  });
+
+  it("blocks deleting organisation when active jobs reference it", async () => {
+    const service = new AdminPanelService();
+    vi.spyOn(Job, "countDocuments").mockResolvedValue(2);
+
+    await expect(
+      service.deleteOrganisation(new Types.ObjectId().toString(), {
+        adminId: new Types.ObjectId(),
+      }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it("updates candidate status and logs admin activity", async () => {
+    const service = new AdminPanelService();
+    const userId = new Types.ObjectId();
+    const adminId = new Types.ObjectId();
+
+    vi.spyOn(User, "findOneAndUpdate").mockResolvedValue({
+      _id: userId,
+      email: "user@example.com",
+      status: "active",
+    } as never);
+    const logSpy = vi
+      .spyOn(activityLogRepository, "logActivity")
+      .mockResolvedValue({} as never);
+
+    const res = await service.updateCandidateStatus(
+      userId.toString(),
+      "active",
+      { adminId },
+    );
+
+    expect(res.status).toBe("active");
+    expect(logSpy).toHaveBeenCalledTimes(1);
+  });
+});

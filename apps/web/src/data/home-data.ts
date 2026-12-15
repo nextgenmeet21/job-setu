@@ -19,10 +19,16 @@ export interface JobListing {
   employmentType: string;
   vacancies?: number | null;
   lastDate: string;
+  daysLeft?: number | null;
   isClosingSoon?: boolean;
   isVerified?: boolean;
+  isEligible?: boolean;
+  matchScore?: number;
+  isSaved?: boolean;
+  status?: string;
   category: string;
   officialNotificationUrl: string;
+  applyUrl?: string | null;
   detailUrl: string;
 }
 

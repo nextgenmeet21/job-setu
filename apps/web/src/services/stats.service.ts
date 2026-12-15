@@ -1,4 +1,8 @@
 import type { JobFilterParams, JobListing } from "@/data/home-data";
+import {
+  AuthApiError,
+  parseAuthErrorResponse,
+} from "@/features/auth/services/auth.service";
 
 /**
  * Platform Data Services
@@ -43,7 +47,19 @@ export interface JobAlertSubscriptionResult {
 
 function getApiBaseUrl(): string | null {
   const url = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL;
-  return url ? url.replace(/\/+$/, "") : null;
+  if (url?.trim()) {
+    return url.trim().replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://localhost:5000";
+    }
+  }
+  if (process.env.NODE_ENV !== "production") {
+    return "http://localhost:5000";
+  }
+  return null;
 }
 
 /**
@@ -137,8 +153,13 @@ function normalizeJobRecord(
         : typeof raw.deadline === "string"
           ? raw.deadline
           : "Check notification",
+    daysLeft: typeof raw.days_left === "number" ? raw.days_left : null,
     isClosingSoon: Boolean(raw.isClosingSoon),
     isVerified: raw.isVerified !== false,
+    isEligible: typeof raw.is_eligible === "boolean" ? raw.is_eligible : undefined,
+    matchScore: typeof raw.match_score === "number" ? raw.match_score : undefined,
+    isSaved: typeof raw.is_saved === "boolean" ? raw.is_saved : undefined,
+    status: typeof raw.status === "string" ? raw.status : undefined,
     category: typeof raw.category === "string" ? raw.category : "IT Roles",
     officialNotificationUrl:
       typeof raw.officialNotificationUrl === "string"
@@ -146,6 +167,7 @@ function normalizeJobRecord(
         : typeof raw.notification_url === "string"
           ? raw.notification_url
           : "#",
+    applyUrl: typeof raw.apply_url === "string" ? raw.apply_url : null,
     detailUrl: typeof raw.detailUrl === "string" ? raw.detailUrl : `/jobs/${slug}`,
   };
 }
@@ -192,6 +214,8 @@ export async function fetchPublicJobs(
   try {
     const res = await fetch(endpoint, {
       method: "GET",
+      credentials: "include",
+      cache: "no-store",
       headers: { Accept: "application/json" },
       signal,
     });
@@ -307,4 +331,156 @@ export async function subscribeToJobAlerts(
         "Network error while subscribing. Please try again or create a free account.",
     };
   }
+}
+
+export interface JobEligibilityRuleCheck {
+  rule: string;
+  label: string;
+  passed: boolean;
+  reason: string;
+}
+
+export interface JobDetailData {
+  id: string;
+  slug: string;
+  title: string;
+  organization: string;
+  org_slug: string | null;
+  org_website: string | null;
+  org_type: string;
+  department: string | null;
+  advt_no: string | null;
+  notification_date: string | null;
+  total_vacancies: number | null;
+  pay_scale: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  start_date: string | null;
+  last_date: string | null;
+  fee_last_date: string | null;
+  days_left: number | null;
+  is_expired: boolean;
+  exam_date_text: string | null;
+  fee_text: string | null;
+  min_age: number | null;
+  max_age: number | null;
+  age_cutoff_date: string | null;
+  min_percent: number | null;
+  final_year_allowed: boolean;
+  min_experience_months: number | null;
+  eligibility_html: string | null;
+  selection_html: string | null;
+  how_to_apply_html: string | null;
+  notification_url: string | null;
+  apply_url: string | null;
+  official_website: string | null;
+  status: string;
+  is_featured: boolean;
+  published_at: string | null;
+  degrees: string[];
+  specialisations: string[];
+  locations: string[];
+  roles: string[];
+  posts: Array<{ post_name: string; vacancies: number }>;
+  is_saved: boolean;
+  eligibility: {
+    is_eligible: boolean;
+    score: number;
+    checks: JobEligibilityRuleCheck[];
+  } | null;
+}
+
+function requireStatsApiUrl(): string {
+  const url = getApiBaseUrl();
+  if (!url) {
+    throw new AuthApiError("API URL is not configured.", 0, {
+      code: "API_UNCONFIGURED",
+    });
+  }
+  return url;
+}
+
+export async function fetchJobDetailBySlug(
+  slug: string,
+): Promise<JobDetailData | null> {
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) return null;
+
+  const res = await fetch(`${apiUrl}/api/v1/jobs/${encodeURIComponent(slug)}`, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+  });
+
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw await parseAuthErrorResponse(res);
+  }
+  const body = (await res.json()) as { data?: JobDetailData };
+  return body.data ?? null;
+}
+
+export async function fetchRelatedJobs(slug: string): Promise<JobListing[]> {
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) return [];
+
+  const res = await fetch(
+    `${apiUrl}/api/v1/jobs/${encodeURIComponent(slug)}/related`,
+    {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    },
+  );
+  if (!res.ok) return [];
+  const body = (await res.json()) as { data?: Record<string, unknown>[] };
+  return Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+}
+
+export async function fetchRecommendedJobs(): Promise<JobListing[]> {
+  const apiUrl = requireStatsApiUrl();
+  const res = await fetch(`${apiUrl}/api/v1/me/recommended-jobs?per_page=20`, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw await parseAuthErrorResponse(res);
+  const body = (await res.json()) as { data?: Record<string, unknown>[] };
+  return Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+}
+
+export async function fetchSavedJobs(): Promise<JobListing[]> {
+  const apiUrl = requireStatsApiUrl();
+  const res = await fetch(`${apiUrl}/api/v1/me/saved-jobs?per_page=50`, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw await parseAuthErrorResponse(res);
+  const body = (await res.json()) as { data?: Record<string, unknown>[] };
+  return Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+}
+
+export async function saveJobById(jobId: string): Promise<void> {
+  const apiUrl = requireStatsApiUrl();
+  const res = await fetch(`${apiUrl}/api/v1/jobs/${jobId}/save`, {
+    method: "POST",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw await parseAuthErrorResponse(res);
+}
+
+export async function unsaveJobById(jobId: string): Promise<void> {
+  const apiUrl = requireStatsApiUrl();
+  const res = await fetch(`${apiUrl}/api/v1/jobs/${jobId}/save`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw await parseAuthErrorResponse(res);
 }

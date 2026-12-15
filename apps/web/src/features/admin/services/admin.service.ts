@@ -1,0 +1,546 @@
+import {
+  AuthApiError,
+  getAuthApiBaseUrl,
+  parseAuthErrorResponse,
+} from "@/features/auth/services/auth.service";
+
+const ADMIN_TOKEN_STORAGE_KEY = "job_setu_admin_token";
+
+export interface AdminProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  two_factor_enabled: boolean;
+  last_login_at: string | null;
+}
+
+export interface AdminDashboardStats {
+  candidates: {
+    total: number;
+    new_today: number;
+    new_7d: number;
+    new_30d: number;
+    onboarding_completed_count: number;
+    onboarding_completion_percent: number;
+  };
+  jobs: {
+    total: number;
+    published: number;
+    draft: number;
+    expired: number;
+    closing_this_week: number;
+    featured: number;
+  };
+  organisations_total: number;
+  top_saved_jobs: Array<{
+    job_id: string;
+    title: string;
+    slug: string;
+    status: string;
+    last_date: string | null;
+    saves: number;
+  }>;
+  recent_activity: Array<{
+    id: string;
+    action: string;
+    subject_type: string;
+    description: string | null;
+    created_at: string | null;
+  }>;
+}
+
+export interface AdminOrganisationItem {
+  id: string;
+  name: string;
+  slug: string;
+  organisation_type_id: string;
+  organisation_type_name: string;
+  state_id: string | null;
+  state_name: string | null;
+  logo: string | null;
+  website: string | null;
+  created_at: string | null;
+}
+
+export interface AdminJobListItem {
+  id: string;
+  title: string;
+  slug: string;
+  organisation_id: string;
+  organisation_name: string;
+  advt_no: string | null;
+  total_vacancies: number | null;
+  last_date: string | null;
+  status: "draft" | "published" | "expired" | "archived";
+  is_featured: boolean;
+  published_at: string | null;
+  created_at: string | null;
+}
+
+export interface AdminJobDetail extends AdminJobListItem {
+  department: string | null;
+  notification_date: string | null;
+  pay_scale: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  start_date: string | null;
+  fee_last_date: string | null;
+  exam_date_text: string | null;
+  fee_text: string | null;
+  min_age: number | null;
+  max_age: number | null;
+  age_cutoff_date: string | null;
+  min_percent: number | null;
+  final_year_allowed: boolean;
+  min_experience_months: number | null;
+  eligibility_html: string | null;
+  selection_html: string | null;
+  how_to_apply_html: string | null;
+  notification_url: string | null;
+  apply_url: string | null;
+  official_website: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  degree_ids: string[];
+  specialisation_ids: string[];
+  state_ids: string[];
+  domicile_state_ids: string[];
+  job_role_ids: string[];
+  certification_ids: string[];
+  posts: Array<{
+    post_name: string;
+    vacancies: number;
+    category_split: Record<string, number> | null;
+  }>;
+  age_relaxations: Array<{ category_id: string; years: number }>;
+}
+
+export interface AdminCandidateItem {
+  id: string;
+  name: string | null;
+  email: string;
+  status: "active" | "blocked";
+  onboarding_completed: boolean;
+  onboarding_step: number;
+  completion_percent: number;
+  domicile_state: string | null;
+  category: string | null;
+  has_resume: boolean;
+  resume_name: string | null;
+  last_login_at: string | null;
+  created_at: string | null;
+}
+
+export interface PaginationMeta {
+  current_page: number;
+  per_page: number;
+  total: number;
+  last_page: number;
+}
+
+export interface CsvImportPreviewResponse {
+  preview: true;
+  totals: {
+    total_rows: number;
+    valid_rows: number;
+    invalid_rows: number;
+  };
+  rows: Array<{
+    row_number: number;
+    title: string;
+    organisation_slug: string;
+    advt_no: string | null;
+    valid: boolean;
+    errors: string[];
+    action_preview: "create" | "update" | "invalid";
+  }>;
+}
+
+export interface CsvImportCommitResponse {
+  preview: false;
+  import_id: string;
+  status: string;
+  totals: {
+    total_rows: number;
+    created: number;
+    updated: number;
+    failed: number;
+    failed_rows: Array<{ row_number: number; title: string; errors: string[] }>;
+  };
+}
+
+export interface CsvImportHistoryItem {
+  id: string;
+  file: string;
+  status: string;
+  totals: {
+    total_rows?: number;
+    created?: number;
+    updated?: number;
+    failed?: number;
+  } | null;
+  created_at: string | null;
+}
+
+export function getAdminToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
+}
+
+export function setAdminToken(token: string): void {
+  if (typeof window !== "undefined") {
+    window.sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+  }
+}
+
+export function clearAdminToken(): void {
+  if (typeof window !== "undefined") {
+    window.sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+  }
+}
+
+function getApiBase(): string {
+  const base = getAuthApiBaseUrl();
+  if (!base) {
+    throw new AuthApiError(
+      "API URL is not configured (NEXT_PUBLIC_API_URL).",
+      0,
+      { code: "API_UNCONFIGURED" },
+    );
+  }
+  return base;
+}
+
+async function adminFetchJson<T>(
+  path: string,
+  options: RequestInit = {},
+  requireToken = true,
+): Promise<{ data: T; meta: PaginationMeta & Record<string, unknown> }> {
+  const base = getApiBase();
+  const token = getAdminToken();
+  if (requireToken && !token) {
+    throw new AuthApiError("Admin session missing. Please sign in.", 401);
+  }
+
+  const res = await fetch(`${base}${path}`, {
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers ?? {}),
+    },
+    ...options,
+  });
+
+  if (res.status === 401 && requireToken) {
+    clearAdminToken();
+  }
+
+  if (!res.ok) {
+    throw await parseAuthErrorResponse(res);
+  }
+
+  const body = (await res.json()) as {
+    data: T;
+    meta: PaginationMeta & Record<string, unknown>;
+  };
+  return { data: body.data, meta: body.meta ?? ({} as PaginationMeta) };
+}
+
+export async function adminLogin(input: {
+  email: string;
+  password: string;
+  totp_code?: string;
+}): Promise<
+  | { requires_2fa: true; email: string }
+  | { requires_2fa: false; token: string; admin: AdminProfile }
+> {
+  const res = await adminFetchJson<{
+    requires_2fa?: boolean;
+    email?: string;
+    token?: string;
+    admin?: AdminProfile;
+  }>(
+    "/api/v1/admin/auth/login",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    false,
+  );
+
+  if (res.data.requires_2fa) {
+    return { requires_2fa: true, email: res.data.email || input.email };
+  }
+  if (!res.data.token || !res.data.admin) {
+    throw new AuthApiError("Invalid admin login response.", 500);
+  }
+
+  setAdminToken(res.data.token);
+  return { requires_2fa: false, token: res.data.token, admin: res.data.admin };
+}
+
+export async function adminLogout(): Promise<void> {
+  try {
+    await adminFetchJson("/api/v1/admin/auth/logout", { method: "POST" });
+  } catch {
+    // Ignore errors when clearing local session
+  } finally {
+    clearAdminToken();
+  }
+}
+
+export async function fetchAdminProfile(): Promise<AdminProfile> {
+  const res = await adminFetchJson<{ admin: AdminProfile } | AdminProfile>(
+    "/api/v1/admin/me",
+  );
+  const d = res.data;
+  if (typeof d === "object" && d !== null && "admin" in d) {
+    return d.admin;
+  }
+  return d as AdminProfile;
+}
+
+export async function fetchAdminDashboard(): Promise<AdminDashboardStats> {
+  const res = await adminFetchJson<AdminDashboardStats>("/api/v1/admin/dashboard");
+  return res.data;
+}
+
+export async function fetchAdminOrganisations(params: {
+  page?: number;
+  per_page?: number;
+  search?: string;
+} = {}): Promise<{ items: AdminOrganisationItem[]; meta: PaginationMeta }> {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.per_page) qs.set("per_page", String(params.per_page));
+  if (params.search) qs.set("search", params.search);
+  const res = await adminFetchJson<AdminOrganisationItem[]>(
+    `/api/v1/admin/organisations?${qs.toString()}`,
+  );
+  return { items: res.data, meta: res.meta };
+}
+
+export async function createAdminOrganisation(payload: {
+  name: string;
+  slug?: string | null;
+  organisation_type_id: string;
+  state_id?: string | null;
+  website?: string | null;
+  logo?: string | null;
+}): Promise<AdminOrganisationItem> {
+  const res = await adminFetchJson<AdminOrganisationItem>(
+    "/api/v1/admin/organisations",
+    { method: "POST", body: JSON.stringify(payload) },
+  );
+  return res.data;
+}
+
+export async function updateAdminOrganisation(
+  id: string,
+  payload: {
+    name: string;
+    slug?: string | null;
+    organisation_type_id: string;
+    state_id?: string | null;
+    website?: string | null;
+    logo?: string | null;
+  },
+): Promise<AdminOrganisationItem> {
+  const res = await adminFetchJson<AdminOrganisationItem>(
+    `/api/v1/admin/organisations/${id}`,
+    { method: "PUT", body: JSON.stringify(payload) },
+  );
+  return res.data;
+}
+
+export async function deleteAdminOrganisation(id: string): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/organisations/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function fetchAdminJobs(params: {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  status?: string;
+} = {}): Promise<{ items: AdminJobListItem[]; meta: PaginationMeta }> {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.per_page) qs.set("per_page", String(params.per_page));
+  if (params.search) qs.set("search", params.search);
+  if (params.status) qs.set("status", params.status);
+  const res = await adminFetchJson<AdminJobListItem[]>(
+    `/api/v1/admin/jobs?${qs.toString()}`,
+  );
+  return { items: res.data, meta: res.meta };
+}
+
+export async function fetchAdminJob(id: string): Promise<AdminJobDetail> {
+  const res = await adminFetchJson<AdminJobDetail>(`/api/v1/admin/jobs/${id}`);
+  return res.data;
+}
+
+export type AdminJobSavePayload = {
+  title: string;
+  slug?: string | null;
+  organisation_id: string;
+  department: string | null;
+  advt_no: string | null;
+  notification_date: string | null;
+  total_vacancies: number | null;
+  pay_scale: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  start_date: string | null;
+  last_date: string | null;
+  fee_last_date: string | null;
+  exam_date_text: string | null;
+  fee_text: string | null;
+  min_age: number | null;
+  max_age: number | null;
+  age_cutoff_date: string | null;
+  min_percent: number | null;
+  final_year_allowed: boolean;
+  min_experience_months: number | null;
+  eligibility_html: string | null;
+  selection_html: string | null;
+  how_to_apply_html: string | null;
+  notification_url: string | null;
+  apply_url: string | null;
+  official_website: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  status: "draft" | "published" | "expired" | "archived";
+  is_featured: boolean;
+  degree_ids: string[];
+  specialisation_ids: string[];
+  state_ids: string[];
+  domicile_state_ids: string[];
+  job_role_ids: string[];
+  certification_ids: string[];
+};
+
+export async function createAdminJob(
+  payload: AdminJobSavePayload,
+): Promise<AdminJobDetail> {
+  const res = await adminFetchJson<AdminJobDetail>("/api/v1/admin/jobs", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function updateAdminJob(
+  id: string,
+  payload: AdminJobSavePayload,
+): Promise<AdminJobDetail> {
+  const res = await adminFetchJson<AdminJobDetail>(`/api/v1/admin/jobs/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function patchAdminJobStatus(
+  id: string,
+  patch: {
+    status?: "draft" | "published" | "expired" | "archived";
+    is_featured?: boolean;
+  },
+): Promise<AdminJobDetail> {
+  const res = await adminFetchJson<AdminJobDetail>(
+    `/api/v1/admin/jobs/${id}/status`,
+    { method: "PATCH", body: JSON.stringify(patch) },
+  );
+  return res.data;
+}
+
+export async function duplicateAdminJob(id: string): Promise<AdminJobDetail> {
+  const res = await adminFetchJson<AdminJobDetail>(
+    `/api/v1/admin/jobs/${id}/duplicate`,
+    { method: "POST", body: JSON.stringify({}) },
+  );
+  return res.data;
+}
+
+export async function deleteAdminJob(id: string): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/jobs/${id}`, { method: "DELETE" });
+}
+
+export async function downloadAdminCsvTemplate(): Promise<void> {
+  const base = getApiBase();
+  const token = getAdminToken();
+  if (!token) throw new AuthApiError("Admin session missing.", 401);
+  const res = await fetch(`${base}/api/v1/admin/csv-imports/template`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw await parseAuthErrorResponse(res);
+  const text = await res.text();
+  const blob = new Blob([text], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "job-setu-import-template.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function submitAdminCsvImport(payload: {
+  csv_text: string;
+  filename: string;
+  preview: boolean;
+  publish_on_import: boolean;
+}): Promise<CsvImportPreviewResponse | CsvImportCommitResponse> {
+  const res = await adminFetchJson<
+    CsvImportPreviewResponse | CsvImportCommitResponse
+  >("/api/v1/admin/csv-imports", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function fetchAdminCsvImports(): Promise<CsvImportHistoryItem[]> {
+  const res = await adminFetchJson<{ items: CsvImportHistoryItem[] }>(
+    "/api/v1/admin/csv-imports",
+  );
+  return res.data.items;
+}
+
+export async function fetchAdminCandidates(params: {
+  page?: number;
+  per_page?: number;
+  search?: string;
+} = {}): Promise<{ items: AdminCandidateItem[]; meta: PaginationMeta }> {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.per_page) qs.set("per_page", String(params.per_page));
+  if (params.search) qs.set("search", params.search);
+  const res = await adminFetchJson<AdminCandidateItem[]>(
+    `/api/v1/admin/candidates?${qs.toString()}`,
+  );
+  return { items: res.data, meta: res.meta };
+}
+
+export async function updateAdminCandidateStatus(
+  id: string,
+  status: "active" | "blocked",
+): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/candidates/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+}
+
+export async function fetchAdminCandidateResume(
+  id: string,
+): Promise<{ download_url: string }> {
+  const res = await adminFetchJson<{ download_url: string }>(
+    `/api/v1/admin/candidates/${id}/resume`,
+  );
+  return res.data;
+}

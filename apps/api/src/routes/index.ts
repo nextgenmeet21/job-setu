@@ -2,7 +2,9 @@ import { Router } from "express";
 import type { Router as ExpressRouter } from "express";
 import { authRouter } from "./auth.routes.js";
 import { adminAuthRouter } from "./admin-auth.routes.js";
+import { adminPanelRouter } from "./admin-panel.routes.js";
 import { internalRouter } from "./internal.routes.js";
+import { jobsRouter } from "./jobs.routes.js";
 import { lookupsRouter } from "./lookups.routes.js";
 import { profileRouter } from "./profile.routes.js";
 import { sendSuccess } from "../utils/api-response.js";
@@ -31,16 +33,20 @@ apiV1Router.use(authRouter);
 // Super Admin Authentication & Administration Routes
 // Mounts POST /admin/auth/login, POST /admin/auth/logout, GET /admin/profile, etc. under /api/v1
 apiV1Router.use(adminAuthRouter);
+apiV1Router.use(adminPanelRouter);
 
 // Internal Administrative & Scheduled Tasks
 apiV1Router.use(internalRouter);
 
-// Master Lookups & Candidate Onboarding/Profile Routes
+// Master Lookups, Public Jobs, Matching & Candidate Onboarding/Profile Routes
 apiV1Router.use(lookupsRouter);
+apiV1Router.use(jobsRouter);
 apiV1Router.use(profileRouter);
 
 export * from "./auth.routes.js";
 export * from "./admin-auth.routes.js";
+export * from "./admin-panel.routes.js";
 export * from "./internal.routes.js";
+export * from "./jobs.routes.js";
 export * from "./lookups.routes.js";
 export * from "./profile.routes.js";
