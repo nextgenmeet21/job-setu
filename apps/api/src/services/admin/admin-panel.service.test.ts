@@ -219,4 +219,21 @@ describe("AdminPanelService", () => {
     expect(res.status).toBe("active");
     expect(logSpy).toHaveBeenCalledTimes(1);
   });
+
+  it("computes IST window bounds including today start through +7 days end", () => {
+    const service = new AdminPanelService() as unknown as {
+      getIstWindowBounds: (now: Date) => {
+        todayStartIst: Date;
+        sevenDaysEndIst: Date;
+        dayKeys30: string[];
+      };
+    };
+
+    // 2026-12-17 11:30 IST = 2026-12-17 06:00 UTC
+    const bounds = service.getIstWindowBounds(new Date("2026-12-17T06:00:00.000Z"));
+    expect(bounds.todayStartIst.toISOString()).toBe("2026-12-16T18:30:00.000Z");
+    expect(bounds.sevenDaysEndIst.toISOString()).toBe("2026-12-24T18:29:59.999Z");
+    expect(bounds.dayKeys30).toHaveLength(30);
+    expect(bounds.dayKeys30[29]).toBe("2026-12-17");
+  });
 });

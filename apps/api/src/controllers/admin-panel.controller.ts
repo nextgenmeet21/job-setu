@@ -371,6 +371,74 @@ export class AdminPanelController {
       handleAdminPanelError(error, res, next);
     }
   };
+
+  public listMasterItems = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const result = await this.service.listMasterItems(
+        String(req.params.resource),
+        req.query as unknown as Parameters<AdminPanelService["listMasterItems"]>[1],
+      );
+      sendPaginatedSuccess(res, result.items, result.meta, "Master data fetched.");
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public createMasterItem = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const data = await this.service.createMasterItem(
+        String(req.params.resource),
+        req.body,
+        getAuditContext(req),
+      );
+      sendCreated(res, { data, message: "Master record created successfully." });
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public updateMasterItem = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      await this.service.updateMasterItem(
+        String(req.params.resource),
+        String(req.params.id),
+        req.body,
+        getAuditContext(req),
+      );
+      sendSuccess(res, { data: { ok: true }, message: "Master record updated." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public deleteMasterItem = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      await this.service.deleteMasterItem(
+        String(req.params.resource),
+        String(req.params.id),
+        getAuditContext(req),
+      );
+      sendSuccess(res, { data: { ok: true }, message: "Master record deleted." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
 }
 
 export const adminPanelController = new AdminPanelController();

@@ -17,6 +17,10 @@ import {
   adminJobBodySchema,
   adminJobStatusPatchSchema,
   adminJobsQuerySchema,
+  adminMasterBodySchema,
+  adminMasterIdParamSchema,
+  adminMasterQuerySchema,
+  adminMasterResourceParamSchema,
   adminOrganisationBodySchema,
   adminOrganisationQuerySchema,
 } from "../validators/admin-panel.validator.js";
@@ -156,6 +160,39 @@ export function createAdminPanelRouter(
     ...protectedMiddlewares,
     validate({ params: adminIdParamSchema }),
     controller.getCandidateResume,
+  );
+
+  // Master Data CRUD (skills, certifications, job roles, states, cities,
+  // categories, qualification levels, degrees, specialisations, org types)
+  router.get(
+    "/admin/master/:resource",
+    ...protectedMiddlewares,
+    validate({
+      params: adminMasterResourceParamSchema,
+      query: adminMasterQuerySchema,
+    }),
+    controller.listMasterItems,
+  );
+  router.post(
+    "/admin/master/:resource",
+    ...protectedMiddlewares,
+    validate({ params: adminMasterResourceParamSchema, body: adminMasterBodySchema }),
+    controller.createMasterItem,
+  );
+  router.put(
+    "/admin/master/:resource/:id",
+    ...protectedMiddlewares,
+    validate({
+      params: adminMasterIdParamSchema,
+      body: adminMasterBodySchema,
+    }),
+    controller.updateMasterItem,
+  );
+  router.delete(
+    "/admin/master/:resource/:id",
+    ...protectedMiddlewares,
+    validate({ params: adminMasterIdParamSchema }),
+    controller.deleteMasterItem,
   );
 
   return router;

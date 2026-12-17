@@ -105,6 +105,9 @@ export const adminJobAgeRelaxationInputSchema = z.object({
 export const adminJobsQuerySchema = adminListQuerySchema.extend({
   status: z.enum(["draft", "published", "expired", "archived"]).optional(),
   organisation_id: objectIdSchema.optional(),
+  attention: z
+    .enum(["closing_7d", "expired_published", "incomplete"])
+    .optional(),
   is_featured: z
     .enum(["true", "false"])
     .optional()
@@ -231,5 +234,48 @@ export const adminCandidatesQuerySchema = adminListQuerySchema.extend({
 export const adminCandidateStatusSchema = z
   .object({
     status: z.enum(["active", "blocked"]),
+  })
+  .strict();
+
+export const adminMasterResourceSchema = z.enum([
+  "skills",
+  "certifications",
+  "job-roles",
+  "states",
+  "cities",
+  "categories",
+  "qualification-levels",
+  "degrees",
+  "specialisations",
+  "organisation-types",
+]);
+
+export const adminMasterResourceParamSchema = z.object({
+  resource: adminMasterResourceSchema,
+});
+
+export const adminMasterQuerySchema = adminListQuerySchema.extend({
+  per_page: z.coerce.number().int().min(1).max(200).default(100),
+  include_inactive: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((v) => v === "true"),
+});
+
+export const adminMasterIdParamSchema = z.object({
+  resource: adminMasterResourceSchema,
+  id: objectIdSchema,
+});
+
+export const adminMasterBodySchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required.").max(180),
+    code: optionalNullableString(10),
+    issuing_authority: optionalNullableString(180),
+    sort_order: optionalNullableInt(0, 9999),
+    state_id: optionalNullableObjectId,
+    degree_id: optionalNullableObjectId,
+    qualification_level_id: optionalNullableObjectId,
+    is_active: z.boolean().optional(),
   })
   .strict();

@@ -1,9 +1,11 @@
 import crypto from "node:crypto";
-import { Types } from "mongoose";
+import { Types, type Model } from "mongoose";
 import {
+  Admin,
   CandidateProfile,
   Category,
   Certification,
+  City,
   CsvImport,
   Degree,
   Job,
@@ -18,9 +20,11 @@ import {
   JobState,
   Organisation,
   OrganisationType,
+  QualificationLevel,
   Resume,
   SavedJob,
   Session,
+  Skill,
   Specialisation,
   State,
   User,
@@ -202,17 +206,169 @@ export const CSV_TEMPLATE_SAMPLE_ROW = [
   "true",
 ].join(",");
 
+// =========================================================================
+// Master Data registry & helpers (skills, certifications, job roles, states,
+// cities, categories, qualification levels, degrees, specialisations, org types)
+// =========================================================================
+
+type MasterModel = Model<Record<string, unknown>>;
+
+const MASTER_REGISTRY: Record<string, MasterModel> = {
+  skills: Skill as unknown as MasterModel,
+  certifications: Certification as unknown as MasterModel,
+  "job-roles": JobRoleMaster as unknown as MasterModel,
+  states: State as unknown as MasterModel,
+  cities: City as unknown as MasterModel,
+  categories: Category as unknown as MasterModel,
+  "qualification-levels": QualificationLevel as unknown as MasterModel,
+  degrees: Degree as unknown as MasterModel,
+  specialisations: Specialisation as unknown as MasterModel,
+  "organisation-types": OrganisationType as unknown as MasterModel,
+};
+
+const MASTER_LABELS: Record<string, string> = {
+  skills: "Skill",
+  certifications: "Certification",
+  "job-roles": "Job Role",
+  states: "State",
+  cities: "City",
+  categories: "Category",
+  "qualification-levels": "Qualification Level",
+  degrees: "Degree",
+  specialisations: "Specialisation",
+  "organisation-types": "Organisation Type",
+};
+
+function masterExtraFields(
+  resource: string,
+  input: {
+    code: string | null;
+    issuing_authority: string | null;
+    sort_order: number | null;
+    state_id: string | null;
+    degree_id: string | null;
+    qualification_level_id: string | null;
+  },
+): Record<string, unknown> {
+  const extra: Record<string, unknown> = {};
+  if (resource === "categories" && input.code) extra.code = input.code.toUpperCase();
+  if (resource === "certifications" && input.issuing_authority)
+    extra.issuing_authority = input.issuing_authority;
+  if (resource === "qualification-levels" && input.sort_order !== null)
+    extra.sort_order = input.sort_order;
+  if (resource === "cities" && input.state_id)
+    extra.state_id = new Types.ObjectId(input.state_id);
+  if (resource === "degrees" && input.qualification_level_id)
+    extra.qualification_level_id = new Types.ObjectId(input.qualification_level_id);
+  if (resource === "specialisations" && input.degree_id)
+    extra.degree_id = new Types.ObjectId(input.degree_id);
+  return extra;
+}
+
+async function requireMasterRefs(
+  resource: string,
+  input: {
+    state_id: string | null;
+    degree_id: string | null;
+    qualification_level_id: string | null;
+  },
+): Promise<void> {
+  const checks: Array<PromiseLike<unknown>> = [];
+  if (resource === "cities" && input.state_id)
+    checks.push(State.exists({ _id: input.state_id, ...ACTIVE_MASTER_FILTER }).exec());
+  if (resource === "degrees" && input.qualification_level_id)
+    checks.push(
+      QualificationLevel.exists({
+        _id: input.qualification_level_id,
+        ...ACTIVE_MASTER_FILTER,
+      }).exec(),
+    );
+  if (resource === "specialisations" && input.degree_id)
+    checks.push(Degree.exists({ _id: input.degree_id, ...ACTIVE_MASTER_FILTER }).exec());
+  const results = await Promise.all(checks);
+  if (results.some((ok) => !ok)) {
+    throw new AdminPanelError("One of the selected references is invalid.", 400);
+  }
+}
+
+export interface AdminMasterItem {
+  id: string;
+  name: string;
+  slug: string | null;
+  code: string | null;
+  issuing_authority: string | null;
+  sort_order: number | null;
+  state_id: string | null;
+  state_name: string | null;
+  degree_id: string | null;
+  degree_name: string | null;
+  qualification_level_id: string | null;
+  qualification_level_name: string | null;
+  is_active: boolean;
+  created_at: string | null;
+}
+
 export class AdminPanelService {
   // =========================================================================
   // Dashboard Stats
   // =========================================================================
+  private getIstWindowBounds(now = new Date()) {
+    const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+    const istNow = new Date(now.getTime() + IST_OFFSET_MS);
+    const year = istNow.getUTCFullYear();
+    const month = istNow.getUTCMonth();
+    const day = istNow.getUTCDate();
+
+    const todayStartIst = new Date(
+      Date.UTC(year, month, day, 0, 0, 0, 0) - IST_OFFSET_MS,
+    );
+    const sevenDaysEndIst = new Date(
+      Date.UTC(year, month, day + 7, 23, 59, 59, 999) - IST_OFFSET_MS,
+    );
+    const thirtyDaysStartIst = new Date(
+      Date.UTC(year, month, day - 29, 0, 0, 0, 0) - IST_OFFSET_MS,
+    );
+
+    const dayKeys30: string[] = [];
+    for (let offset = 29; offset >= 0; offset -= 1) {
+      const d = new Date(Date.UTC(year, month, day - offset));
+      dayKeys30.push(d.toISOString().slice(0, 10));
+    }
+
+    return { todayStartIst, sevenDaysEndIst, thirtyDaysStartIst, dayKeys30 };
+  }
+
+  private buildAttentionJobFilter(
+    attention: "closing_7d" | "expired_published" | "incomplete",
+    bounds: ReturnType<AdminPanelService["getIstWindowBounds"]>,
+  ): Record<string, unknown> {
+    if (attention === "closing_7d") {
+      return {
+        status: "published",
+        last_date: { $gte: bounds.todayStartIst, $lte: bounds.sevenDaysEndIst },
+      };
+    }
+    if (attention === "expired_published") {
+      return {
+        status: "published",
+        last_date: { $ne: null, $lt: bounds.todayStartIst },
+      };
+    }
+    return {
+      status: { $in: ["draft", "published"] },
+      $or: [
+        { last_date: null },
+        { notification_url: null },
+        { apply_url: null },
+        { total_vacancies: null },
+      ],
+    };
+  }
+
   public async getDashboardStats() {
     const now = new Date();
-    const startOfToday = new Date(now);
-    startOfToday.setHours(0, 0, 0, 0);
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const bounds = this.getIstWindowBounds(now);
+    const sevenDaysAgo = new Date(bounds.todayStartIst.getTime() - 6 * 24 * 60 * 60 * 1000);
 
     const [
       totalCandidates,
@@ -224,16 +380,21 @@ export class AdminPanelService {
       publishedJobs,
       draftJobs,
       expiredJobs,
-      closingThisWeek,
+      closingIn7d,
+      expiredPublishedJobs,
+      incompleteJobs,
+      failedImports,
       featuredJobs,
       organisationsTotal,
+      masterCounts,
       topSavedAgg,
       recentLogs,
+      signupsAgg,
     ] = await Promise.all([
       User.countDocuments({ deleted_at: null }),
-      User.countDocuments({ deleted_at: null, createdAt: { $gte: startOfToday } }),
+      User.countDocuments({ deleted_at: null, createdAt: { $gte: bounds.todayStartIst } }),
       User.countDocuments({ deleted_at: null, createdAt: { $gte: sevenDaysAgo } }),
-      User.countDocuments({ deleted_at: null, createdAt: { $gte: thirtyDaysAgo } }),
+      User.countDocuments({ deleted_at: null, createdAt: { $gte: bounds.thirtyDaysStartIst } }),
       User.countDocuments({
         deleted_at: null,
         onboarding_completed_at: { $ne: null },
@@ -244,15 +405,35 @@ export class AdminPanelService {
       Job.countDocuments({ deleted_at: null, status: "expired" }),
       Job.countDocuments({
         deleted_at: null,
-        status: "published",
-        last_date: { $gte: now, $lte: nextWeek },
+        ...this.buildAttentionJobFilter("closing_7d", bounds),
       }),
+      Job.countDocuments({
+        deleted_at: null,
+        ...this.buildAttentionJobFilter("expired_published", bounds),
+      }),
+      Job.countDocuments({
+        deleted_at: null,
+        ...this.buildAttentionJobFilter("incomplete", bounds),
+      }),
+      CsvImport.countDocuments({ status: "failed" }),
       Job.countDocuments({
         deleted_at: null,
         status: "published",
         is_featured: true,
       }),
       Organisation.countDocuments({ deleted_at: null }),
+      Promise.all([
+        Skill.countDocuments(ACTIVE_MASTER_FILTER),
+        Certification.countDocuments(ACTIVE_MASTER_FILTER),
+        JobRoleMaster.countDocuments(ACTIVE_MASTER_FILTER),
+        Degree.countDocuments(ACTIVE_MASTER_FILTER),
+        Specialisation.countDocuments(ACTIVE_MASTER_FILTER),
+        QualificationLevel.countDocuments(ACTIVE_MASTER_FILTER),
+        Category.countDocuments(ACTIVE_MASTER_FILTER),
+        State.countDocuments(ACTIVE_MASTER_FILTER),
+        City.countDocuments(ACTIVE_MASTER_FILTER),
+        OrganisationType.countDocuments(ACTIVE_MASTER_FILTER),
+      ]),
       SavedJob.aggregate([
         { $match: { deleted_at: null } },
         { $group: { _id: "$job_id", saves: { $sum: 1 } } },
@@ -260,16 +441,70 @@ export class AdminPanelService {
         { $limit: 5 },
       ]),
       activityLogRepository.findRecent({ limit: 8 }),
+      User.aggregate([
+        {
+          $match: {
+            deleted_at: null,
+            createdAt: { $gte: bounds.thirtyDaysStartIst },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: "%Y-%m-%d",
+                date: "$createdAt",
+                timezone: "Asia/Kolkata",
+              },
+            },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
     ]);
 
+    const masterTotal = masterCounts.reduce((sum, count) => sum + count, 0);
+
     const topJobIds = topSavedAgg.map((item) => item._id);
-    const topJobsDocs =
+    const adminIds = [
+      ...new Set(
+        recentLogs.logs
+          .map((log) => (log.admin_id ? log.admin_id.toString() : ""))
+          .filter(Boolean),
+      ),
+    ];
+
+    const [topJobsDocs, actorDocs] = await Promise.all([
       topJobIds.length > 0
-        ? await Job.find({ _id: { $in: topJobIds }, deleted_at: null })
+        ? Job.find({ _id: { $in: topJobIds }, deleted_at: null })
             .select("_id title slug status last_date")
             .lean()
-        : [];
+        : Promise.resolve([]),
+      adminIds.length > 0
+        ? Admin.find({ _id: { $in: adminIds.map((id) => new Types.ObjectId(id)) } })
+            .select("_id name email")
+            .lean()
+        : Promise.resolve([]),
+    ]);
+
     const jobLookup = new Map(topJobsDocs.map((j) => [j._id.toString(), j]));
+    const actorLookup = new Map(
+      actorDocs.map((a) => [
+        a._id.toString(),
+        { name: a.name, email: a.email },
+      ]),
+    );
+
+    const signupMap = new Map<string, number>(
+      (signupsAgg as Array<{ _id: string; count: number }>).map((row) => [
+        row._id,
+        row.count,
+      ]),
+    );
+    const signups30d = bounds.dayKeys30.map((dateStr) => ({
+      date: dateStr,
+      count: signupMap.get(dateStr) ?? 0,
+    }));
 
     const onboardingPercent =
       totalCandidates > 0
@@ -290,10 +525,19 @@ export class AdminPanelService {
         published: publishedJobs,
         draft: draftJobs,
         expired: expiredJobs,
-        closing_this_week: closingThisWeek,
+        closing_this_week: closingIn7d,
         featured: featuredJobs,
       },
       organisations_total: organisationsTotal,
+      master_total: masterTotal,
+      needs_attention: {
+        closing_in_7d: closingIn7d,
+        expired_published: expiredPublishedJobs,
+        drafts: draftJobs,
+        failed_imports: failedImports,
+        incomplete_listings: incompleteJobs,
+      },
+      signups_30d: signups30d,
       top_saved_jobs: topSavedAgg
         .map((row) => {
           const job = jobLookup.get(String(row._id));
@@ -303,7 +547,9 @@ export class AdminPanelService {
             title: job.title,
             slug: job.slug,
             status: job.status,
-            last_date: job.last_date ? job.last_date.toISOString() : null,
+            last_date: job.last_date
+              ? job.last_date.toISOString().slice(0, 10)
+              : null,
             saves: row.saves as number,
           };
         })
@@ -313,6 +559,13 @@ export class AdminPanelService {
         action: log.action,
         subject_type: log.subject_type,
         description: log.description ?? null,
+        actor: log.admin_id
+          ? (actorLookup.get(log.admin_id.toString()) ?? null)
+          : null,
+        changes:
+          log.changes && typeof log.changes === "object"
+            ? (log.changes as Record<string, unknown>)
+            : null,
         created_at: log.createdAt ? log.createdAt.toISOString() : null,
       })),
     };
@@ -503,12 +756,23 @@ export class AdminPanelService {
       { returnDocument: "after" },
     );
 
+    const changedOrgFields: string[] = [];
+    if (existing.name !== input.name) changedOrgFields.push("name");
+    if (existing.slug !== nextSlug) changedOrgFields.push("slug");
+    if (existing.organisation_type_id?.toString() !== input.organisation_type_id)
+      changedOrgFields.push("organisation_type_id");
+    if ((existing.state_id?.toString() ?? null) !== (input.state_id ?? null))
+      changedOrgFields.push("state_id");
+    if ((existing.website ?? null) !== (input.website ?? null))
+      changedOrgFields.push("website");
+
     await activityLogRepository.logActivity({
       admin_id: audit.adminId,
       action: "update",
       subject_type: "Organisation",
       subject_id: existing._id,
       description: `Updated organisation "${input.name}"`,
+      changes: changedOrgFields.length > 0 ? { fields: changedOrgFields } : null,
       ip_address: audit.ip ?? null,
       user_agent: audit.userAgent ?? null,
     });
@@ -792,6 +1056,7 @@ export class AdminPanelService {
     search: string;
     status?: "draft" | "published" | "expired" | "archived";
     organisation_id?: string;
+    attention?: "closing_7d" | "expired_published" | "incomplete";
     is_featured?: boolean;
   }) {
     const filter: Record<string, unknown> = { deleted_at: null };
@@ -807,6 +1072,12 @@ export class AdminPanelService {
     }
     if (query.is_featured !== undefined) {
       filter.is_featured = query.is_featured;
+    }
+    if (query.attention) {
+      Object.assign(
+        filter,
+        this.buildAttentionJobFilter(query.attention, this.getIstWindowBounds()),
+      );
     }
 
     const skip = (query.page - 1) * query.per_page;
@@ -1050,12 +1321,39 @@ export class AdminPanelService {
 
     await this.syncJobRelations(jid, input);
 
+    const changedJobFields: string[] = [];
+    if (existing.title !== undefined && existing.title !== input.title)
+      changedJobFields.push("title");
+    if (existing.status !== undefined && existing.status !== input.status)
+      changedJobFields.push("status");
+    if (
+      existing.total_vacancies !== undefined &&
+      existing.total_vacancies !== input.total_vacancies
+    )
+      changedJobFields.push("total_vacancies");
+    const prevLast = existing.last_date
+      ? existing.last_date.toISOString().slice(0, 10)
+      : null;
+    if (existing.last_date !== undefined && prevLast !== input.last_date)
+      changedJobFields.push("last_date");
+    if (
+      existing.notification_url !== undefined &&
+      (existing.notification_url ?? null) !== input.notification_url
+    )
+      changedJobFields.push("notification_url");
+    if (
+      existing.apply_url !== undefined &&
+      (existing.apply_url ?? null) !== input.apply_url
+    )
+      changedJobFields.push("apply_url");
+
     await activityLogRepository.logActivity({
       admin_id: audit.adminId,
       action: "update",
       subject_type: "Job",
       subject_id: jid,
       description: `Updated job "${input.title}" (${input.status})`,
+      changes: changedJobFields.length > 0 ? { fields: changedJobFields } : null,
       ip_address: audit.ip ?? null,
       user_agent: audit.userAgent ?? null,
     });
@@ -1514,6 +1812,242 @@ export class AdminPanelService {
   // =========================================================================
   // Candidates Directory (View, Block/Unblock, Signed Resume URL)
   // =========================================================================
+  public async listMasterItems(
+    resource: string,
+    query: { page: number; per_page: number; search: string; include_inactive?: boolean },
+  ): Promise<{ items: AdminMasterItem[]; meta: { current_page: number; per_page: number; total: number; last_page: number } }> {
+    const Model = MASTER_REGISTRY[resource];
+    if (!Model) throw new AdminPanelError("Unknown master resource.", 404);
+
+    const filter: Record<string, unknown> = { deleted_at: null };
+    if (!query.include_inactive) filter.is_active = true;
+    if (query.search) {
+      const regex = new RegExp(escapeRegex(query.search), "i");
+      filter.$or = [{ name: regex }, { slug: regex }, { code: regex }];
+    }
+
+    const skip = (query.page - 1) * query.per_page;
+    const [docs, total] = await Promise.all([
+      Model.find(filter).sort({ name: 1 }).skip(skip).limit(query.per_page).lean(),
+      Model.countDocuments(filter),
+    ]);
+
+    // Hydrate parent names for dependent resources
+    const [stateDocs, degreeDocs, qlDocs] = await Promise.all([
+      resource === "cities"
+        ? State.find({ deleted_at: null }).select("_id name").lean()
+        : Promise.resolve([]),
+      resource === "specialisations"
+        ? Degree.find({ deleted_at: null }).select("_id name").lean()
+        : Promise.resolve([]),
+      resource === "degrees"
+        ? QualificationLevel.find({ deleted_at: null }).select("_id name").lean()
+        : Promise.resolve([]),
+    ]);
+    const stateMap = new Map(stateDocs.map((s) => [s._id.toString(), s.name]));
+    const degreeMap = new Map(degreeDocs.map((d) => [d._id.toString(), d.name]));
+    const qlMap = new Map(qlDocs.map((q) => [q._id.toString(), q.name]));
+
+    const raw = docs as unknown as Array<Record<string, unknown> & { _id: Types.ObjectId }>;
+    return {
+      items: raw.map((doc) => {
+        const stateId = doc.state_id ? doc.state_id.toString() : null;
+        const degreeId = doc.degree_id ? doc.degree_id.toString() : null;
+        const qlId = doc.qualification_level_id
+          ? doc.qualification_level_id.toString()
+          : null;
+        return {
+          id: doc._id.toString(),
+          name: String(doc.name ?? ""),
+          slug: doc.slug ? String(doc.slug) : null,
+          code: doc.code ? String(doc.code) : null,
+          issuing_authority: doc.issuing_authority ? String(doc.issuing_authority) : null,
+          sort_order: typeof doc.sort_order === "number" ? doc.sort_order : null,
+          state_id: stateId,
+          state_name: stateId ? stateMap.get(stateId) ?? null : null,
+          degree_id: degreeId,
+          degree_name: degreeId ? degreeMap.get(degreeId) ?? null : null,
+          qualification_level_id: qlId,
+          qualification_level_name: qlId ? qlMap.get(qlId) ?? null : null,
+          is_active: doc.is_active !== false,
+          created_at:
+            doc.createdAt instanceof Date ? doc.createdAt.toISOString() : null,
+        };
+      }),
+      meta: {
+        current_page: query.page,
+        per_page: query.per_page,
+        total,
+        last_page: Math.max(1, Math.ceil(total / query.per_page)),
+      },
+    };
+  }
+
+  public async createMasterItem(
+    resource: string,
+    input: {
+      name: string;
+      code: string | null;
+      issuing_authority: string | null;
+      sort_order: number | null;
+      state_id: string | null;
+      degree_id: string | null;
+      qualification_level_id: string | null;
+      is_active?: boolean;
+    },
+    audit: AuditContext,
+  ): Promise<AdminMasterItem> {
+    const Model = MASTER_REGISTRY[resource];
+    if (!Model) throw new AdminPanelError("Unknown master resource.", 404);
+    await requireMasterRefs(resource, input);
+
+    const extra = masterExtraFields(resource, input);
+    const hasSlug = new Set([
+      "skills",
+      "job-roles",
+      "states",
+      "degrees",
+      "organisation-types",
+    ]).has(resource);
+    const baseSlug = slugify(input.name);
+    let slug = baseSlug;
+    let suffix = 2;
+    while (hasSlug && (await Model.exists({ slug, deleted_at: null }))) {
+      slug = `${baseSlug}-${suffix}`;
+      suffix += 1;
+    }
+
+    try {
+      const created = await Model.create({
+        name: input.name,
+        ...(hasSlug ? { slug } : {}),
+        ...extra,
+        is_active: input.is_active ?? true,
+        deleted_at: null,
+      });
+      const doc = created as unknown as { _id: Types.ObjectId; name: string; slug?: string };
+
+      await activityLogRepository.logActivity({
+        admin_id: audit.adminId,
+        action: "create",
+        subject_type: MASTER_LABELS[resource] ?? "MasterData",
+        subject_id: doc._id,
+        description: `Created ${MASTER_LABELS[resource] ?? resource} "${doc.name}"`,
+        ip_address: audit.ip ?? null,
+        user_agent: audit.userAgent ?? null,
+      });
+
+      return {
+        id: doc._id.toString(),
+        name: doc.name,
+        slug: doc.slug ?? null,
+        code: input.code,
+        issuing_authority: input.issuing_authority,
+        sort_order: input.sort_order,
+        state_id: input.state_id,
+        state_name: null,
+        degree_id: input.degree_id,
+        degree_name: null,
+        qualification_level_id: input.qualification_level_id,
+        qualification_level_name: null,
+        is_active: input.is_active ?? true,
+        created_at: null,
+      };
+    } catch (err) {
+      if (
+        err instanceof Error &&
+        (err as { code?: number }).code === 11000
+      ) {
+        throw new AdminPanelError(
+          `A ${MASTER_LABELS[resource] ?? "record"} with this name already exists.`,
+          409,
+        );
+      }
+      throw err;
+    }
+  }
+
+  public async updateMasterItem(
+    resource: string,
+    itemId: string,
+    input: {
+      name: string;
+      code: string | null;
+      issuing_authority: string | null;
+      sort_order: number | null;
+      state_id: string | null;
+      degree_id: string | null;
+      qualification_level_id: string | null;
+      is_active?: boolean;
+    },
+    audit: AuditContext,
+  ): Promise<void> {
+    const Model = MASTER_REGISTRY[resource];
+    if (!Model) throw new AdminPanelError("Unknown master resource.", 404);
+    await requireMasterRefs(resource, input);
+
+    const extra = masterExtraFields(resource, input);
+    const set: Record<string, unknown> = {
+      name: input.name,
+      ...extra,
+      is_active: input.is_active ?? true,
+    };
+    if (resource === "categories") set.code = (input.code ?? "").toUpperCase();
+
+    try {
+      const updated = (await Model.findOneAndUpdate(
+        { _id: new Types.ObjectId(itemId), deleted_at: null },
+        { $set: set },
+        { returnDocument: "after" },
+      ).lean()) as unknown as { _id: Types.ObjectId; name: string } | null;
+      if (!updated) throw new AdminPanelError("Record not found.", 404);
+
+      await activityLogRepository.logActivity({
+        admin_id: audit.adminId,
+        action: "update",
+        subject_type: MASTER_LABELS[resource] ?? "MasterData",
+        subject_id: updated._id,
+        description: `Updated ${MASTER_LABELS[resource] ?? resource} "${updated.name}"`,
+        ip_address: audit.ip ?? null,
+        user_agent: audit.userAgent ?? null,
+      });
+    } catch (err) {
+      if (err instanceof Error && (err as { code?: number }).code === 11000) {
+        throw new AdminPanelError(
+          `A ${MASTER_LABELS[resource] ?? "record"} with this name already exists.`,
+          409,
+        );
+      }
+      throw err;
+    }
+  }
+
+  public async deleteMasterItem(
+    resource: string,
+    itemId: string,
+    audit: AuditContext,
+  ): Promise<void> {
+    const Model = MASTER_REGISTRY[resource];
+    if (!Model) throw new AdminPanelError("Unknown master resource.", 404);
+
+    const deleted = (await Model.findOneAndUpdate(
+      { _id: new Types.ObjectId(itemId), deleted_at: null },
+      { $set: { deleted_at: new Date(), is_active: false } },
+      { returnDocument: "after" },
+    ).lean()) as unknown as { _id: Types.ObjectId; name: string } | null;
+    if (!deleted) throw new AdminPanelError("Record not found.", 404);
+
+    await activityLogRepository.logActivity({
+      admin_id: audit.adminId,
+      action: "delete",
+      subject_type: MASTER_LABELS[resource] ?? "MasterData",
+      subject_id: deleted._id,
+      description: `Deleted ${MASTER_LABELS[resource] ?? resource} "${deleted.name}"`,
+      ip_address: audit.ip ?? null,
+      user_agent: audit.userAgent ?? null,
+    });
+  }
+
   public async listCandidates(query: {
     page: number;
     per_page: number;

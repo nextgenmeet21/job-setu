@@ -33,6 +33,18 @@ export interface AdminDashboardStats {
     featured: number;
   };
   organisations_total: number;
+  master_total?: number;
+  needs_attention?: {
+    closing_in_7d: number;
+    expired_published: number;
+    drafts: number;
+    failed_imports: number;
+    incomplete_listings: number;
+  };
+  signups_30d?: Array<{
+    date: string;
+    count: number;
+  }>;
   top_saved_jobs: Array<{
     job_id: string;
     title: string;
@@ -46,6 +58,8 @@ export interface AdminDashboardStats {
     action: string;
     subject_type: string;
     description: string | null;
+    actor?: { name: string; email: string } | null;
+    changes?: Record<string, unknown> | null;
     created_at: string | null;
   }>;
 }
@@ -362,17 +376,24 @@ export async function deleteAdminOrganisation(id: string): Promise<void> {
   });
 }
 
+export type AdminJobAttentionFilter =
+  | "closing_7d"
+  | "expired_published"
+  | "incomplete";
+
 export async function fetchAdminJobs(params: {
   page?: number;
   per_page?: number;
   search?: string;
   status?: string;
+  attention?: AdminJobAttentionFilter;
 } = {}): Promise<{ items: AdminJobListItem[]; meta: PaginationMeta }> {
   const qs = new URLSearchParams();
   if (params.page) qs.set("page", String(params.page));
   if (params.per_page) qs.set("per_page", String(params.per_page));
   if (params.search) qs.set("search", params.search);
   if (params.status) qs.set("status", params.status);
+  if (params.attention) qs.set("attention", params.attention);
   const res = await adminFetchJson<AdminJobListItem[]>(
     `/api/v1/admin/jobs?${qs.toString()}`,
   );
@@ -543,4 +564,131 @@ export async function fetchAdminCandidateResume(
     `/api/v1/admin/candidates/${id}/resume`,
   );
   return res.data;
+}
+
+export type AdminMasterResource =
+  | "skills"
+  | "certifications"
+  | "job-roles"
+  | "states"
+  | "cities"
+  | "categories"
+  | "qualification-levels"
+  | "degrees"
+  | "specialisations"
+  | "organisation-types";
+
+export interface AdminMasterItem {
+  id: string;
+  name: string;
+  slug: string | null;
+  code: string | null;
+  issuing_authority: string | null;
+  sort_order: number | null;
+  state_id: string | null;
+  state_name: string | null;
+  degree_id: string | null;
+  degree_name: string | null;
+  qualification_level_id: string | null;
+  qualification_level_name: string | null;
+  is_active: boolean;
+  created_at: string | null;
+}
+
+export interface AdminMasterPayload {
+  name: string;
+  code?: string | null;
+  issuing_authority?: string | null;
+  sort_order?: number | null;
+  state_id?: string | null;
+  degree_id?: string | null;
+  qualification_level_id?: string | null;
+  is_active?: boolean;
+}
+
+export async function fetchAdminMasterItems(
+  resource: AdminMasterResource,
+  params: { search?: string; include_inactive?: boolean; per_page?: number } = {},
+): Promise<{ items: AdminMasterItem[]; meta: PaginationMeta }> {
+  const qs = new URLSearchParams();
+  qs.set("per_page", String(params.per_page ?? 100));
+  if (params.search) qs.set("search", params.search);
+  if (params.include_inactive) qs.set("include_inactive", "true");
+  const res = await adminFetchJson<AdminMasterItem[]>(
+    `/api/v1/admin/master/${resource}?${qs.toString()}`,
+  );
+  return { items: res.data, meta: res.meta };
+}
+
+export async function createAdminMasterItem(
+  resource: AdminMasterResource,
+  payload: AdminMasterPayload,
+): Promise<AdminMasterItem> {
+  const res = await adminFetchJson<AdminMasterItem>(
+    `/api/v1/admin/master/${resource}`,
+    { method: "POST", body: JSON.stringify(payload) },
+  );
+  return res.data;
+}
+
+export async function updateAdminMasterItem(
+  resource: AdminMasterResource,
+  id: string,
+  payload: AdminMasterPayload,
+): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/master/${resource}/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteAdminMasterItem(
+  resource: AdminMasterResource,
+  id: string,
+): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/master/${resource}/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export interface AdminActivityLogItem {
+  id: string;
+  action: string;
+  subject_type: string;
+  description: string | null;
+  actor?: { name: string; email: string } | null;
+  changes?: Record<string, unknown> | null;
+  ip_address: string | null;
+  created_at: string | null;
+}
+
+export async function fetchAdminActivityLogs(
+  limit = 40,
+): Promise<AdminActivityLogItem[]> {
+  const res = await adminFetchJson<
+    | { logs?: Array<Record<string, unknown>> }
+    | Array<Record<string, unknown>>
+  >(`/api/v1/admin/activity-logs?limit=${limit}`);
+  const rawList = Array.isArray(res.data) ? res.data : (res.data?.logs ?? []);
+  return rawList.map((row) => ({
+    id: String(row.id ?? row._id ?? ""),
+    action: String(row.action ?? "update"),
+    subject_type: String(row.subject_type ?? ""),
+    description: typeof row.description === "string" ? row.description : null,
+    actor:
+      row.actor && typeof row.actor === "object"
+        ? (row.actor as { name: string; email: string })
+        : null,
+    changes:
+      row.changes && typeof row.changes === "object"
+        ? (row.changes as Record<string, unknown>)
+        : null,
+    ip_address: typeof row.ip_address === "string" ? row.ip_address : null,
+    created_at:
+      typeof row.created_at === "string"
+        ? row.created_at
+        : typeof row.createdAt === "string"
+          ? row.createdAt
+          : null,
+  }));
 }
