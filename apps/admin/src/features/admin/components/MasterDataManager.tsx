@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Edit3, Loader2, Plus, Search, Trash2 } from "lucide-react";
-import type { MasterLookups } from "@/features/profile/services/profile.service";
+import type { MasterLookups } from "@/lib/api-client";
 import {
   createAdminMasterItem,
   deleteAdminMasterItem,
@@ -33,18 +33,14 @@ export function MasterDataManager({
   lookups,
   onMutated,
   onNotify,
-  selectedResource,
-  onSelectResource,
+  selectedResource = "skills",
 }: {
   lookups: MasterLookups;
   onMutated: () => Promise<void>;
   onNotify: (msg: { type: "ok" | "err"; text: string }) => void;
   selectedResource?: AdminMasterResource;
-  onSelectResource?: (resource: AdminMasterResource) => void;
 }) {
-  const [internalResource, setInternalResource] =
-    useState<AdminMasterResource>("skills");
-  const resource = selectedResource ?? internalResource;
+  const resource = selectedResource;
   const [items, setItems] = useState<AdminMasterItem[]>([]);
   const [search, setSearch] = useState("");
   const [includeInactive, setIncludeInactive] = useState(false);
@@ -172,27 +168,20 @@ export function MasterDataManager({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Sub-resource selector pills */}
-      <div className="flex flex-wrap gap-2">
-        {MASTER_RESOURCES.map((r) => (
-          <button
-            key={r.key}
-            type="button"
-            onClick={() => {
-              setInternalResource(r.key);
-              onSelectResource?.(r.key);
-              resetForm();
-            }}
-            className={`min-h-[38px] rounded-full border px-3.5 text-xs font-bold transition ${
-              resource === r.key
-                ? "border-[#2563EB] bg-[#2563EB] text-white shadow-xs"
-                : "border-slate-200 bg-white text-[#102B55] hover:bg-[#EFF7FF]"
-            }`}
-          >
-            {r.label}
-          </button>
-        ))}
+    <div className="animate-panel-enter space-y-5">
+      {/* Active Master Data Section Header (driven by sidebar selection) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
+        <div>
+          <h2 className="font-display text-base font-extrabold text-[#102B55]">
+            {activeMeta.label}
+          </h2>
+          <p className="text-xs text-slate-600">
+            Manage {activeMeta.label.toLowerCase()} shown across candidate profiles and job listings.
+          </p>
+        </div>
+        <span className="rounded-full border border-blue-200 bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5] tabular-nums">
+          {items.length} {items.length === 1 ? "entry" : "entries"}
+        </span>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[340px_1fr]">

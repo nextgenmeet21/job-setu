@@ -17,7 +17,6 @@ import {
   BriefcaseBusiness,
   Building2,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   Copy,
   Database,
@@ -37,11 +36,11 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { AuthApiError } from "@/features/auth/services/auth.service";
 import {
+  AuthApiError,
   fetchLookups,
   type MasterLookups,
-} from "@/features/profile/services/profile.service";
+} from "@/lib/api-client";
 import {
   adminLogout,
   createAdminOrganisation,
@@ -259,7 +258,7 @@ export function AdminWorkspace() {
   const handleAuthError = useCallback(
     (err: unknown) => {
       if (err instanceof AuthApiError && err.status === 401) {
-        router.replace("/admin/login");
+        router.replace("/login");
         return true;
       }
       return false;
@@ -439,8 +438,8 @@ export function AdminWorkspace() {
           MASTER_RESOURCES.some((mr) => mr.key === resParam)
         ) {
           setMasterResource(resParam);
-          setMasterMenuOpen(true);
-        } else if (options.toggleMasterAccordion) {
+        }
+        if (options.toggleMasterAccordion) {
           setMasterMenuOpen((prev) => !prev);
         } else {
           setMasterMenuOpen(true);
@@ -473,8 +472,8 @@ export function AdminWorkspace() {
 
       if (options.updateHistory && typeof window !== "undefined") {
         const nextUrl = searchString
-          ? `/admin?${searchString.replace(/^\?/, "")}`
-          : "/admin";
+          ? `/?${searchString.replace(/^\?/, "")}`
+          : "/";
         window.history.replaceState(null, "", nextUrl);
       }
     },
@@ -495,7 +494,7 @@ export function AdminWorkspace() {
     let active = true;
     async function verify() {
       if (!getAdminToken()) {
-        router.replace("/admin/login");
+        router.replace("/login");
         return;
       }
       try {
@@ -520,6 +519,13 @@ export function AdminWorkspace() {
   }, [applyNavigationFromQuery, loadOverviewAndMaster, router]);
 
   function switchTab(nextTab: AdminTab, nextMaster?: AdminMasterResource) {
+    if (nextTab === "master" && !nextMaster && tab === "master") {
+      setMasterMenuOpen((prev) => !prev);
+      return;
+    }
+    if (nextTab !== "master") {
+      setMasterMenuOpen(false);
+    }
     if (nextTab === "overview") {
       applyNavigationFromQuery("", { updateHistory: true });
       return;
@@ -531,7 +537,6 @@ export function AdminWorkspace() {
     }
     applyNavigationFromQuery(qs.toString(), {
       updateHistory: true,
-      toggleMasterAccordion: nextTab === "master" && !nextMaster && tab === "master",
     });
   }
 
@@ -903,9 +908,9 @@ export function AdminWorkspace() {
                   type="button"
                   onClick={() => switchTab("master")}
                   aria-expanded={masterMenuOpen}
-                  className={`w-full flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  className={`w-full flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     active
-                      ? "bg-[#0866F5] font-semibold text-white"
+                      ? "bg-[#0866F5] font-semibold text-white shadow-xs"
                       : "font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white"
                   }`}
                 >
@@ -913,38 +918,48 @@ export function AdminWorkspace() {
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">{item.label}</span>
                   </span>
-                  {masterMenuOpen ? (
-                    <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  )}
+                  <ChevronRight
+                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out ${
+                      masterMenuOpen ? "rotate-90" : "rotate-0"
+                    }`}
+                    aria-hidden="true"
+                  />
                 </button>
 
-                {masterMenuOpen && (
-                  <div className="ml-3.5 space-y-0.5 border-l border-white/20 pl-3 py-1">
-                    {MASTER_RESOURCES.map((mr) => {
-                      const subActive =
-                        tab === "master" && masterResource === mr.key;
-                      return (
-                        <button
-                          key={mr.key}
-                          type="button"
-                          onClick={() => switchTab("master", mr.key)}
-                          className={`w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition focus-visible:outline-2 focus-visible:outline-white ${
-                            subActive
-                              ? "bg-white/15 font-semibold text-white"
-                              : "text-slate-200 hover:bg-white/[0.08] hover:text-white"
-                          }`}
-                        >
-                          <span className="truncate">{mr.label}</span>
-                          <span className="ml-2 rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
-                            {masterCountMap[mr.key]}
-                          </span>
-                        </button>
-                      );
-                    })}
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                    masterMenuOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="ml-3.5 space-y-0.5 border-l border-white/20 pl-3 py-1">
+                      {MASTER_RESOURCES.map((mr) => {
+                        const subActive =
+                          tab === "master" && masterResource === mr.key;
+                        return (
+                          <button
+                            key={mr.key}
+                            type="button"
+                            tabIndex={masterMenuOpen ? 0 : -1}
+                            onClick={() => switchTab("master", mr.key)}
+                            className={`w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-white ${
+                              subActive
+                                ? "bg-white/15 font-semibold text-white"
+                                : "text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                            }`}
+                          >
+                            <span className="truncate">{mr.label}</span>
+                            <span className="ml-2 rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
+                              {masterCountMap[mr.key]}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           }
@@ -954,9 +969,9 @@ export function AdminWorkspace() {
               key={item.id}
               type="button"
               onClick={() => switchTab(item.id)}
-              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 active
-                  ? "bg-[#0866F5] font-semibold text-white"
+                  ? "bg-[#0866F5] font-semibold text-white shadow-xs"
                   : "font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white"
               }`}
             >
@@ -1099,6 +1114,7 @@ export function AdminWorkspace() {
             </div>
           )}
 
+          <div key={tab} className="animate-panel-enter">
           {/* OVERVIEW TAB */}
           {tab === "overview" && (
             <AdminDashboardOverview
@@ -1124,7 +1140,7 @@ export function AdminWorkspace() {
                     type="button"
                     onClick={() => {
                       setJobAttentionFilter("");
-                      window.history.replaceState(null, "", "/admin?tab=jobs");
+                      window.history.replaceState(null, "", "/?tab=jobs");
                       void loadJobs(1, jobSearch, jobStatusFilter, "");
                     }}
                     className="font-semibold text-[#0866F5] hover:underline"
@@ -1708,16 +1724,9 @@ export function AdminWorkspace() {
           {/* MASTER DATA CRUD TAB */}
           {tab === "master" && (
             <MasterDataManager
+              key={masterResource}
               lookups={lookups}
               selectedResource={masterResource}
-              onSelectResource={(next) => {
-                setMasterResource(next);
-                window.history.replaceState(
-                  null,
-                  "",
-                  `/admin?tab=master&resource=${next}`,
-                );
-              }}
               onMutated={loadLookupsOnly}
               onNotify={setStatusMsg}
             />
@@ -2191,6 +2200,7 @@ export function AdminWorkspace() {
               )}
             </div>
           )}
+          </div>
         </div>
       </main>
 

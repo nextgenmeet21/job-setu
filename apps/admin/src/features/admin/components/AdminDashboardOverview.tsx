@@ -264,7 +264,7 @@ export function AdminDashboardOverview({
       <section aria-label="Platform statistics">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCardLink
-            href="/admin?tab=candidates"
+            href="/?tab=candidates"
             onNavigate={onNavigateUrl}
             title="Candidates"
             value={candidatesTotal}
@@ -307,7 +307,7 @@ export function AdminDashboardOverview({
           />
 
           <StatCardLink
-            href="/admin?tab=jobs&status=published"
+            href="/?tab=jobs&status=published"
             onNavigate={onNavigateUrl}
             title="Published Jobs"
             value={dashboard.jobs.published}
@@ -322,7 +322,7 @@ export function AdminDashboardOverview({
           />
 
           <StatCardLink
-            href="/admin?tab=organisations"
+            href="/?tab=organisations"
             onNavigate={onNavigateUrl}
             title="Organisations"
             value={dashboard.organisations_total}
@@ -337,7 +337,7 @@ export function AdminDashboardOverview({
           />
 
           <StatCardLink
-            href="/admin?tab=master&resource=skills"
+            href="/?tab=master&resource=skills"
             onNavigate={onNavigateUrl}
             title="Master Data"
             value={dashboard.master_total ?? masterTotalFallback}
@@ -466,11 +466,11 @@ export function AdminDashboardOverview({
               </h2>
             </div>
             <Link
-              href="/admin?tab=activity"
+              href="/?tab=activity"
               onClick={(e) => {
                 if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                   e.preventDefault();
-                  onNavigateUrl("/admin?tab=activity");
+                  onNavigateUrl("/?tab=activity");
                 }
               }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#0866F5] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
@@ -564,11 +564,11 @@ export function AdminDashboardOverview({
                 </h2>
               </div>
               <Link
-                href="/admin?tab=jobs"
+                href="/?tab=jobs"
                 onClick={(e) => {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                     e.preventDefault();
-                    onNavigateUrl("/admin?tab=jobs");
+                    onNavigateUrl("/?tab=jobs");
                   }
                 }}
                 className="text-xs font-semibold text-[#0866F5] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"

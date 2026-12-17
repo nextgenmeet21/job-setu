@@ -132,10 +132,6 @@ export function MobileBottomNav() {
 
   const activeKey = getActiveKey();
 
-  if (pathname?.startsWith("/admin")) {
-    return null;
-  }
-
   const handleItemClick = (item: BottomNavItem) => {
     if (item.key === "home" || item.key === "jobs" || item.key === "categories") {
       setHomeSection(item.key);

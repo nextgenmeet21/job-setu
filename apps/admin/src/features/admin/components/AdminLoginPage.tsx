@@ -15,7 +15,7 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
-import { AuthApiError } from "@/features/auth/services/auth.service";
+import { AuthApiError } from "@/lib/api-client";
 import {
   adminLogin,
   fetchAdminProfile,
@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
 
     fetchAdminProfile()
       .then(() => {
-        router.replace("/admin");
+        router.replace("/");
       })
       .catch(() => {});
   }, [router]);
@@ -66,7 +66,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      router.replace("/admin");
+      router.replace("/");
     } catch (err) {
       if (err instanceof AuthApiError) {
         setError(err.fieldErrors[0]?.message || err.message);
@@ -97,12 +97,12 @@ export default function AdminLoginPage() {
             priority
           />
         </Link>
-        <Link
-          href="/login"
+        <a
+          href={`${(process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3000").replace(/\/+$/, "")}/login`}
           className="text-xs font-bold text-[#0866F5] hover:underline sm:text-sm"
         >
           Candidate Login →
-        </Link>
+        </a>
       </header>
 
       <section className="relative z-10 flex flex-1 items-center justify-center py-8">

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { AlertCircle, Check, Loader2, X } from "lucide-react";
-import type { MasterLookups } from "@/features/profile/services/profile.service";
+import type { MasterLookups } from "@/lib/api-client";
 import {
   createAdminJob,
   updateAdminJob,
@@ -10,7 +10,7 @@ import {
   type AdminJobSavePayload,
   type AdminOrganisationItem,
 } from "@/features/admin/services/admin.service";
-import { AuthApiError } from "@/features/auth/services/auth.service";
+import { AuthApiError } from "@/lib/api-client";
 
 const INPUT_CLASS =
   "min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] placeholder:text-slate-400 focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10";

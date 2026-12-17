@@ -6,10 +6,10 @@
   "description": "Job Setu - Government IT Jobs Discovery Platform Monorepo",
   "scripts": {
     "test": "pnpm --filter @job-setu/api test",
-    "lint": "pnpm --filter @job-setu/api --filter web lint",
-    "typecheck": "pnpm --filter @job-setu/api --filter web typecheck",
-    "build": "pnpm --filter @job-setu/api build:ci && pnpm --filter web build",
-    "dev": "concurrently -k -n \"API,WEB\" -c \"blue,magenta\" \"pnpm --filter @job-setu/api dev\" \"pnpm --filter web dev\""
+    "lint": "pnpm --filter @job-setu/api --filter web --filter admin lint",
+    "typecheck": "pnpm --filter @job-setu/api --filter web --filter admin typecheck",
+    "build": "pnpm --filter @job-setu/api build:ci && pnpm --filter web build && pnpm --filter admin build",
+    "dev": "concurrently -k -n \"API,WEB,ADMIN\" -c \"blue,magenta,green\" \"pnpm --filter @job-setu/api dev\" \"pnpm --filter web dev\" \"pnpm --filter admin dev\""
   },
   "keywords": [],
   "author": "",

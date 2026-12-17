@@ -2,7 +2,7 @@ import {
   AuthApiError,
   getAuthApiBaseUrl,
   parseAuthErrorResponse,
-} from "@/features/auth/services/auth.service";
+} from "@/lib/api-client";
 
 const ADMIN_TOKEN_STORAGE_KEY = "job_setu_admin_token";
 
