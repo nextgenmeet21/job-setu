@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,18 +9,67 @@ import {
   ArrowUpRight,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
   Lock,
   Mail,
   ShieldCheck,
 } from "lucide-react";
+import { AmbientBackground } from "@/features/admin/components/shell/AmbientBackground";
+import { AdminTopBar } from "@/features/admin/components/shell/AdminTopBar";
+import { RotatingWord } from "@/features/admin/components/shell/RotatingWord";
 import { AuthApiError } from "@/lib/api-client";
 import {
   adminLogin,
   fetchAdminProfile,
   getAdminToken,
 } from "@/features/admin/services/admin.service";
+
+function OtpBoxes({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const digits = Array.from({ length: 6 }, (_, i) => value[i] ?? "");
+
+  const setAt = (i: number, ch: string) => {
+    const next = digits.slice();
+    next[i] = ch;
+    onChange(next.join("").slice(0, 6));
+  };
+
+  return (
+    <div className="flex gap-2" role="group" aria-label="2FA authenticator code">
+      {digits.map((d, i) => (
+        <input
+          key={i}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          type="text"
+          inputMode="numeric"
+          autoComplete={i === 0 ? "one-time-code" : "off"}
+          maxLength={1}
+          value={d}
+          autoFocus={i === 0}
+          aria-label={`Digit ${i + 1}`}
+          onChange={(e) => {
+            const ch = e.target.value.replace(/\D/g, "").slice(-1);
+            setAt(i, ch);
+            if (ch && i < 5) refs.current[i + 1]?.focus();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Backspace" && !digits[i] && i > 0) refs.current[i - 1]?.focus();
+          }}
+          onPaste={(e) => {
+            const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+            if (!text) return;
+            e.preventDefault();
+            onChange(text);
+            refs.current[Math.min(text.length, 5)]?.focus();
+          }}
+          className="h-12 min-w-0 flex-1 text-center text-lg font-bold text-[#102B55]"
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -80,11 +129,10 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-x-hidden bg-gradient-to-br from-[#EFF7FF] via-[#F5F7FA] to-[#E6F0FF] px-4 py-6 sm:px-6">
-      <div
-        aria-hidden="true"
-        className="grid-bg pointer-events-none absolute inset-0"
-      />
+    <>
+    <AmbientBackground />
+    <AdminTopBar />
+    <main className="relative flex min-h-dvh flex-col overflow-x-hidden px-4 py-6 sm:px-6 lg:min-h-[calc(100dvh-3.75rem)]">
 
       <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
         <Link href="/" className="inline-flex items-center">
@@ -106,7 +154,7 @@ export default function AdminLoginPage() {
       </header>
 
       <section className="relative z-10 flex flex-1 items-center justify-center py-8">
-        <div className="relative w-full max-w-[460px] overflow-hidden rounded-[28px] border border-slate-200/90 bg-white p-6 shadow-[0_24px_60px_-24px_rgba(16,43,85,0.28)] sm:p-9">
+        <div className="relative w-full max-w-[460px] overflow-hidden rounded-[28px] border border-slate-200/90 glass-card p-6 shadow-[0_24px_60px_-24px_rgba(16,43,85,0.28)] sm:p-9">
           <div
             aria-hidden="true"
             className="absolute top-0 right-0 left-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-slate-100 to-[#12B76A]"
@@ -119,7 +167,8 @@ export default function AdminLoginPage() {
                 </div>
 
                 <h1 className="font-display mt-4 text-2xl font-extrabold tracking-tight text-[#102B55] sm:text-3xl">
-                  Admin Sign In
+                  Sign in to manage{" "}
+                  <RotatingWord words={["Jobs", "Organisations", "Candidates", "Imports"]} />
                 </h1>
                 <p className="mt-1.5 text-sm text-slate-600">
                   Manage verified Government IT jobs, organisations, and CSV imports.
@@ -152,7 +201,7 @@ export default function AdminLoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="admin@jobsetu.in"
-                      className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-white pr-3.5 pl-10 text-sm font-medium text-[#102B55] transition focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10"
+                      className="min-h-[48px] w-full surface-sm pr-3.5 pl-10 text-sm font-medium text-[#102B55] transition focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10"
                       required
                     />
                   </div>
@@ -173,7 +222,7 @@ export default function AdminLoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-white pr-11 pl-10 text-sm font-medium text-[#102B55] transition focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10"
+                      className="min-h-[48px] w-full surface-sm pr-11 pl-10 text-sm font-medium text-[#102B55] transition focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10"
                       required
                     />
                     <button
@@ -195,20 +244,10 @@ export default function AdminLoginPage() {
                     >
                       2FA Authenticator Code
                     </label>
-                    <div className="relative">
-                      <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#0866F5]" />
-                      <input
-                        id="admin-totp"
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        value={totpCode}
-                        onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
-                        placeholder="6-digit TOTP code"
-                        className="min-h-[48px] w-full rounded-xl border border-[#0866F5]/40 bg-[#EFF7FF]/50 pr-3.5 pl-10 text-sm font-bold tracking-widest text-[#102B55] focus:border-[#0866F5] focus:outline-none"
-                        autoFocus
-                      />
-                    </div>
+                    <OtpBoxes value={totpCode} onChange={setTotpCode} />
+                    <p className="mt-2 text-xs text-slate-500">
+                      Enter the 6-digit code from your authenticator app.
+                    </p>
                   </div>
                 )}
 
@@ -235,8 +274,19 @@ export default function AdminLoginPage() {
                   )}
                 </button>
               </form>
+
+              <div className="mt-6 border-t border-slate-200/70 pt-4 text-center text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Secure admin session
+                </span>
+              </div>
         </div>
       </section>
+      <footer className="relative z-10 pb-2 text-center text-xs text-slate-500">
+        Job Setu &copy; 2026
+      </footer>
     </main>
+    </>
   );
 }

@@ -122,3 +122,178 @@ h3,
     animation: glowDrift 9s ease-in-out infinite alternate;
   }
 }
+
+/* ---- Ambient gradient background (reference-site look) ---- */
+.ambient-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.ambient-blob-a { top: -12%; left: -8%; width: 46vw; height: 46vw; background: #ffb3d1; }
+.ambient-blob-b { top: 6%; right: -10%; width: 42vw; height: 42vw; background: #a9d8ff; }
+.ambient-blob-c { bottom: -14%; left: 22%; width: 44vw; height: 44vw; background: #c9f2a7; }
+.ambient-blob-d { bottom: 8%; right: 12%; width: 30vw; height: 30vw; background: #d4c2ff; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes blobA { 50% { transform: translate(14vw, 10vh) scale(1.15); } }
+  @keyframes blobB { 50% { transform: translate(-12vw, 14vh) scale(1.2); } }
+  @keyframes blobC { 50% { transform: translate(10vw, -12vh) scale(1.1); } }
+  @keyframes blobD { 50% { transform: translate(-14vw, -8vh) scale(1.25); } }
+  .ambient-blob-a { animation: blobA 22s ease-in-out infinite; }
+  .ambient-blob-b { animation: blobB 26s ease-in-out infinite; }
+  .ambient-blob-c { animation: blobC 24s ease-in-out infinite; }
+  .ambient-blob-d { animation: blobD 28s ease-in-out infinite; }
+
+  @keyframes wordIn { from { opacity: 0; transform: translateY(0.35em); filter: blur(4px); } }
+  @keyframes wordOut { to { opacity: 0; transform: translateY(-0.35em); filter: blur(4px); } }
+  .rotating-word-in { animation: wordIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .rotating-word-out { animation: wordOut 260ms ease-in both; }
+}
+
+/* Frosted card surface used across the console */
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* =====================================================================
+   Design system layer
+   Unlayered on purpose: it sits above Tailwind utilities, so these
+   rules restyle every page's forms, tables and cards consistently
+   without touching each component's markup.
+   ===================================================================== */
+:root {
+  --radius-card: 22px;
+  --radius-control: 14px;
+  --shadow-card:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 1px 2px rgba(16, 43, 85, 0.05),
+    0 18px 40px -22px rgba(16, 43, 85, 0.28);
+  --shadow-float:
+    0 2px 4px rgba(16, 43, 85, 0.06),
+    0 30px 60px -24px rgba(16, 43, 85, 0.4);
+  --ring: 0 0 0 4px rgba(8, 102, 245, 0.14);
+}
+
+/* Surfaces */
+.surface,
+.surface-sm {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-card);
+}
+.surface-sm {
+  border-radius: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .surface {
+    transition: box-shadow 250ms ease, transform 250ms ease;
+  }
+}
+
+/* Typography rhythm */
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.tabular-nums, td, th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Form controls */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+select,
+textarea {
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.85);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):hover,
+select:hover,
+textarea:hover {
+  border-color: rgba(8, 102, 245, 0.4);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #0866f5;
+  background: #fff;
+  box-shadow: var(--ring);
+  outline: none;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #0866f5;
+}
+
+/* Tables */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+thead tr {
+  border-bottom: 0 !important;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  background: rgba(240, 246, 255, 0.9);
+  color: #52627a;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding-left: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+}
+thead th:first-child { border-top-left-radius: 12px; }
+thead th:last-child { border-top-right-radius: 12px; }
+tbody td { padding-left: 12px; }
+tbody tr {
+  transition: background 140ms ease;
+}
+tbody tr:hover {
+  background: rgba(8, 102, 245, 0.045) !important;
+}
+
+/* Keyboard focus: one consistent ring everywhere */
+:where(button, a, [role="button"]):focus-visible {
+  outline: 2px solid #0866f5;
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* Modal panel (job editor etc.) */
+.modal-panel {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-float);
+}
+
+/* Slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+a.surface:hover,
+button.surface:hover {
+  box-shadow: var(--shadow-float);
+  border-color: rgba(8, 102, 245, 0.25);
+}
+
+/* Hide scrollbars where a scroller should look clean (sidebar nav, pill rows) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -73,7 +73,7 @@ export function AdminMobileBottomNav({
   return (
     <nav
       aria-label="Admin mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(16,43,85,0.06)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/70 bg-white/80 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(16,43,85,0.06)] backdrop-blur-xl lg:hidden"
     >
       {ITEMS.map((item) => (
         <NavButton

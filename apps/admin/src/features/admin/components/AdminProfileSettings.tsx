@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { KeyRound, Loader2, UserRound } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { AuthApiError } from "@/lib/api-client";
 import {
   changeAdminPassword,
@@ -12,11 +12,11 @@ import {
 type Notice = { type: "ok" | "err"; text: string } | null;
 
 const inputCls =
-  "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#102B55] outline-none transition focus:border-[#0866F5] focus:ring-4 focus:ring-[#0866F5]/10";
+  "w-full px-3.5 py-2.5 text-base sm:text-sm text-[#102B55] outline-none";
 const buttonCls =
-  "inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#0866F5] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0654CC] disabled:opacity-60";
+  "inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60";
 const cardCls =
-  "space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs";
+  "space-y-4 surface p-5 sm:p-6 shadow-xs";
 
 function errorText(err: unknown, fallback: string) {
   if (err instanceof AuthApiError) return err.fieldErrors[0]?.message || err.message;
@@ -41,12 +41,32 @@ function NoticeLine({ notice }: { notice: Notice }) {
 
 function Field({
   label,
+  type,
   ...props
 }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const [visible, setVisible] = useState(false);
+  const isPassword = type === "password";
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs font-semibold text-slate-700">{label}</span>
-      <input className={inputCls} required {...props} />
+      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-600">{label}</span>
+      <span className="relative block">
+        <input
+          className={`${inputCls} ${isPassword ? "pr-11" : ""}`}
+          required
+          type={isPassword && visible ? "text" : type}
+          {...props}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? "Hide password" : "Show password"}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#102B55]"
+          >
+            {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        )}
+      </span>
     </label>
   );
 }
@@ -125,19 +145,29 @@ export function AdminProfileSettings({
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
       <form onSubmit={saveProfile} className={cardCls}>
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
-            <UserRound className="h-5 w-5" aria-hidden="true" />
+        <h2 className="text-lg font-extrabold text-[#102B55]">Account details</h2>
+        <div className="flex justify-center py-2">
+          <span
+            aria-hidden="true"
+            className="grid h-24 w-24 place-items-center rounded-full bg-[#102B55] text-4xl font-extrabold text-white shadow-[0_14px_30px_-14px_rgba(16,43,85,0.7)]"
+          >
+            {(name.trim() || email).charAt(0).toUpperCase()}
           </span>
-          <div>
-            <h2 className="text-sm font-bold text-[#102B55]">Personal details</h2>
-            <p className="text-xs text-slate-600">Your name and login email.</p>
-          </div>
         </div>
         <Field label="Full name" value={name} maxLength={100} autoComplete="name"
           onChange={(e) => setName(e.target.value)} />
         <Field label="Email (used to sign in)" type="email" value={email} autoComplete="email"
           onChange={(e) => setEmail(e.target.value)} />
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-slate-600">Role</span>
+          <div className="flex items-center justify-between rounded-[14px] border border-slate-300/60 bg-slate-100/70 px-3.5 py-2.5 text-sm text-[#102B55]">
+            <span>Super Administrator</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#0866F5]" aria-hidden="true" />
+              Super Admin
+            </span>
+          </div>
+        </div>
         <NoticeLine notice={profileNotice} />
         <button type="submit" disabled={savingProfile} className={buttonCls}>
           {savingProfile && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
@@ -146,25 +176,18 @@ export function AdminProfileSettings({
       </form>
 
       <form onSubmit={savePassword} className={cardCls}>
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
-            <KeyRound className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="text-sm font-bold text-[#102B55]">Change password</h2>
-            <p className="text-xs text-slate-600">Use at least 12 characters.</p>
-          </div>
-        </div>
+        <h2 className="text-lg font-extrabold text-[#102B55]">Change password</h2>
         <Field label="Current password" type="password" value={current} autoComplete="current-password"
           onChange={(e) => setCurrent(e.target.value)} />
         <Field label="New password" type="password" value={next} autoComplete="new-password" maxLength={128}
           onChange={(e) => setNext(e.target.value)} />
         <Field label="Confirm new password" type="password" value={confirm} autoComplete="new-password" maxLength={128}
           onChange={(e) => setConfirm(e.target.value)} />
+        <p className="text-xs text-slate-500">Use at least 12 characters.</p>
         <NoticeLine notice={passwordNotice} />
         <button type="submit" disabled={savingPassword} className={buttonCls}>
           {savingPassword && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Change password
+          Update Password
         </button>
       </form>
     </div>

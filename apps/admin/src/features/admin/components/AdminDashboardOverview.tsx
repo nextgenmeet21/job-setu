@@ -45,7 +45,7 @@ function DashboardSkeleton() {
         {[0, 1, 2, 3].map((idx) => (
           <div
             key={idx}
-            className="h-36 rounded-2xl border border-slate-200 bg-white p-5 animate-pulse space-y-3"
+            className="h-36 surface p-5 animate-pulse space-y-3"
           >
             <div className="h-3.5 w-24 rounded bg-slate-200" />
             <div className="h-8 w-16 rounded bg-slate-200" />
@@ -53,20 +53,20 @@ function DashboardSkeleton() {
           </div>
         ))}
       </div>
-      <div className="h-28 rounded-2xl border border-slate-200 bg-white p-5 animate-pulse space-y-3">
+      <div className="h-28 surface p-5 animate-pulse space-y-3">
         <div className="h-4 w-36 rounded bg-slate-200" />
         <div className="h-10 w-full rounded bg-slate-100" />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 h-80 rounded-2xl border border-slate-200 bg-white p-5 animate-pulse space-y-4">
+        <div className="lg:col-span-2 h-80 surface p-5 animate-pulse space-y-4">
           <div className="h-4 w-40 rounded bg-slate-200" />
           {[0, 1, 2, 3].map((row) => (
             <div key={row} className="h-10 rounded bg-slate-100" />
           ))}
         </div>
         <div className="space-y-4">
-          <div className="h-40 rounded-2xl border border-slate-200 bg-white p-5 animate-pulse" />
-          <div className="h-36 rounded-2xl border border-slate-200 bg-white p-5 animate-pulse" />
+          <div className="h-40 surface p-5 animate-pulse" />
+          <div className="h-36 surface p-5 animate-pulse" />
         </div>
       </div>
     </div>
@@ -120,7 +120,7 @@ function StatCardLink({
           onNavigate(href);
         }
       }}
-      className="group block min-w-0 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-5 shadow-xs transition duration-200 motion-safe:hover:-translate-y-0.5 hover:border-[#0866F5]/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+      className="group block min-w-0 surface p-3.5 sm:p-5 transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
     >
       <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <span className="min-w-0 max-w-full break-words text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#0866F5]">
@@ -375,10 +375,11 @@ export function AdminDashboardOverview({
         </div>
       </section>
 
-      {/* Row 2: Needs Attention */}
+      {/* Needs attention + signups, then recent activity + most saved */}
+      <div className="animate-rise [animation-delay:280ms] grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       <section
         aria-labelledby="needs-attention-heading"
-        className="animate-rise [animation-delay:280ms] rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden"
+        className="animate-rise [animation-delay:280ms] surface shadow-xs overflow-hidden"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
@@ -467,12 +468,76 @@ export function AdminDashboardOverview({
         )}
       </section>
 
-      {/* Row 3: Two Columns (2:1 desktop, stacked <1024px) */}
-      <div className="animate-rise [animation-delay:360ms] grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-        {/* Left (2 cols): Recent Activity */}
+          <section
+            aria-labelledby="signups-30d-heading"
+            className="surface p-5 shadow-xs space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <div className="flex items-center gap-2">
+                <TrendingUp
+                  className="h-4 w-4 text-[#0866F5]"
+                  aria-hidden="true"
+                />
+                <h2
+                  id="signups-30d-heading"
+                  className="text-sm font-bold text-[#102B55]"
+                >
+                  Candidate signups (30d)
+                </h2>
+              </div>
+              <span className="text-sm font-bold text-[#102B55] tabular-nums">
+                {dashboard.candidates.new_30d.toLocaleString("en-IN")}
+              </span>
+            </div>
+
+            {signupsSeries.length === 0 ? (
+              <p className="py-4 text-center text-xs text-slate-600">
+                Daily signup series unavailable.
+              </p>
+            ) : (
+              <>
+                <div
+                  className="flex h-24 items-end gap-[3px] pt-2"
+                  role="img"
+                  aria-label={`Daily candidate signups over the last 30 days, total ${dashboard.candidates.new_30d}`}
+                >
+                  {signupsSeries.map((point) => {
+                    const heightPct =
+                      point.count > 0
+                        ? Math.max(12, Math.round((point.count / maxDailySignup) * 100))
+                        : 4;
+                    return (
+                      <div
+                        key={point.date}
+                        title={`${formatShortIstDate(point.date)}: ${pluralize(
+                          point.count,
+                          "signup",
+                        )}`}
+                        className={`animate-bar flex-1 rounded-t-sm transition-colors ${
+                          point.count > 0
+                            ? "bg-[#0866F5] hover:bg-[#0654CC]"
+                            : "bg-slate-200"
+                        }`}
+                        style={{ height: `${heightPct}%` }}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-600 tabular-nums border-t border-slate-100 pt-2">
+                  <span>{formatShortIstDate(signupsSeries[0].date)}</span>
+                  <span>Peak: {peakDailySignup}/day</span>
+                  <span>
+                    {formatShortIstDate(
+                      signupsSeries[signupsSeries.length - 1].date,
+                    )}
+                  </span>
+                </div>
+              </>
+            )}
+          </section>
         <section
           aria-labelledby="recent-activity-heading"
-          className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden"
+          className="surface shadow-xs overflow-hidden"
         >
           <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
             <div className="flex items-center gap-2">
@@ -566,11 +631,9 @@ export function AdminDashboardOverview({
           )}
         </section>
 
-        {/* Right (1 col): Most Saved Jobs + 30d Candidate Signups */}
-        <div className="space-y-4">
           <section
             aria-labelledby="most-saved-heading"
-            className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden"
+            className="surface shadow-xs overflow-hidden"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -648,74 +711,6 @@ export function AdminDashboardOverview({
             )}
           </section>
 
-          <section
-            aria-labelledby="signups-30d-heading"
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-              <div className="flex items-center gap-2">
-                <TrendingUp
-                  className="h-4 w-4 text-[#0866F5]"
-                  aria-hidden="true"
-                />
-                <h2
-                  id="signups-30d-heading"
-                  className="text-sm font-bold text-[#102B55]"
-                >
-                  Candidate signups (30d)
-                </h2>
-              </div>
-              <span className="text-sm font-bold text-[#102B55] tabular-nums">
-                {dashboard.candidates.new_30d.toLocaleString("en-IN")}
-              </span>
-            </div>
-
-            {signupsSeries.length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-600">
-                Daily signup series unavailable.
-              </p>
-            ) : (
-              <>
-                <div
-                  className="flex h-24 items-end gap-[3px] pt-2"
-                  role="img"
-                  aria-label={`Daily candidate signups over the last 30 days, total ${dashboard.candidates.new_30d}`}
-                >
-                  {signupsSeries.map((point) => {
-                    const heightPct =
-                      point.count > 0
-                        ? Math.max(12, Math.round((point.count / maxDailySignup) * 100))
-                        : 4;
-                    return (
-                      <div
-                        key={point.date}
-                        title={`${formatShortIstDate(point.date)}: ${pluralize(
-                          point.count,
-                          "signup",
-                        )}`}
-                        className={`animate-bar flex-1 rounded-t-sm transition-colors ${
-                          point.count > 0
-                            ? "bg-[#0866F5] hover:bg-[#0654CC]"
-                            : "bg-slate-200"
-                        }`}
-                        style={{ height: `${heightPct}%` }}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-600 tabular-nums border-t border-slate-100 pt-2">
-                  <span>{formatShortIstDate(signupsSeries[0].date)}</span>
-                  <span>Peak: {peakDailySignup}/day</span>
-                  <span>
-                    {formatShortIstDate(
-                      signupsSeries[signupsSeries.length - 1].date,
-                    )}
-                  </span>
-                </div>
-              </>
-            )}
-          </section>
-        </div>
       </div>
     </div>
   );

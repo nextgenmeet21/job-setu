@@ -169,26 +169,11 @@ export function MasterDataManager({
 
   return (
     <div className="animate-panel-enter space-y-5">
-      {/* Active Master Data Section Header (driven by sidebar selection) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
-        <div>
-          <h2 className="font-display text-base font-extrabold text-[#102B55]">
-            {activeMeta.label}
-          </h2>
-          <p className="text-xs text-slate-600">
-            Manage {activeMeta.label.toLowerCase()} shown across candidate profiles and job listings.
-          </p>
-        </div>
-        <span className="rounded-full border border-blue-200 bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5] tabular-nums">
-          {items.length} {items.length === 1 ? "entry" : "entries"}
-        </span>
-      </div>
-
       <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
         {/* Create / Edit Form */}
         <form
           onSubmit={handleSubmit}
-          className="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="h-fit space-y-4 surface p-5 shadow-xs"
         >
           <h3 className="font-display text-base font-extrabold text-[#102B55]">
             {editingId ? `Edit ${activeMeta.singular}` : `Add ${activeMeta.singular}`}
@@ -363,7 +348,7 @@ export function MasterDataManager({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-4 text-sm font-bold text-white hover:bg-[#1d4ed8] disabled:opacity-60"
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#102B55] px-4 text-sm font-bold text-white hover:bg-[#0866F5] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -376,7 +361,7 @@ export function MasterDataManager({
         </form>
 
         {/* Records Table */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <section className="surface p-5 shadow-xs">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="relative min-w-[200px] flex-1 max-w-xs">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -388,6 +373,9 @@ export function MasterDataManager({
                 className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-[#F5F7FA] pr-3 pl-9 text-sm"
               />
             </div>
+            <span className="rounded-full border border-blue-200 bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5] tabular-nums">
+              {items.length} {items.length === 1 ? "entry" : "entries"}
+            </span>
             <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-600">
               <input
                 type="checkbox"
@@ -408,23 +396,26 @@ export function MasterDataManager({
               No {activeMeta.label.toLowerCase()} found.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-left text-xs">
+              <thead>
+                <tr className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                  <th className="py-2.5 pr-4">{activeMeta.singular} name</th>
+                  <th className="py-2.5 pr-4">Sort order</th>
+                  <th className="py-2.5 pr-4">Status</th>
+                  <th className="py-2.5 pr-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
               {items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-3 py-3 text-sm"
-                >
+                <tr key={item.id} className="text-sm">
+                  <td className="py-3 pr-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-bold text-[#102B55]">{item.name}</p>
                       {item.code && (
                         <span className="rounded bg-[#EFF7FF] px-2 py-0.5 text-[11px] font-bold text-[#2563EB]">
                           {item.code}
-                        </span>
-                      )}
-                      {!item.is_active && (
-                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">
-                          Inactive
                         </span>
                       )}
                     </div>
@@ -441,7 +432,21 @@ export function MasterDataManager({
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  </td>
+                  <td className="py-3 pr-4 text-slate-700">{item.sort_order ?? 0}</td>
+                  <td className="py-3 pr-4">
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                        item.is_active
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-slate-200 bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      {item.is_active ? "Active" : "Inactive"}
+                    </span>
+                  </td>
+                  <td className="py-3 pr-3 text-right">
+                  <div className="inline-flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       title="Edit"
@@ -488,8 +493,11 @@ export function MasterDataManager({
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                </div>
+                  </td>
+                </tr>
               ))}
+              </tbody>
+            </table>
             </div>
           )}
         </section>

@@ -24,7 +24,6 @@ import {
   BriefcaseBusiness,
   Building2,
   CheckCircle2,
-  ChevronRight,
   Copy,
   Database,
   Download,
@@ -39,7 +38,6 @@ import {
   Search,
   Star,
   Trash2,
-  UserCheck,
   Users,
   X,
 } from "lucide-react";
@@ -85,6 +83,10 @@ import {
 } from "@/features/admin/services/admin.service";
 import { AdminDashboardOverview } from "@/features/admin/components/AdminDashboardOverview";
 import { AdminJobModal } from "@/features/admin/components/AdminJobModal";
+import { AmbientBackground } from "@/features/admin/components/shell/AmbientBackground";
+import { AdminTopBar } from "@/features/admin/components/shell/AdminTopBar";
+import { PillButton } from "@/features/admin/components/shell/PillButton";
+import { RotatingWord } from "@/features/admin/components/shell/RotatingWord";
 import {
   MASTER_RESOURCES,
   MasterDataManager,
@@ -204,8 +206,6 @@ export function AdminWorkspace() {
   const [tab, setTab] = useState<AdminTab>("overview");
   const [masterResource, setMasterResource] =
     useState<AdminMasterResource>("skills");
-  const [masterMenuOpen, setMasterMenuOpen] = useState(false);
-  const [activityMenuOpen, setActivityMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -469,11 +469,6 @@ export function AdminWorkspace() {
         ) {
           setMasterResource(resParam);
         }
-        if (options.toggleMasterAccordion) {
-          setMasterMenuOpen((prev) => !prev);
-        } else {
-          setMasterMenuOpen(true);
-        }
       }
 
       if (nextTab === "jobs") {
@@ -498,7 +493,6 @@ export function AdminWorkspace() {
         const nextType = qs.get("type") === "user" ? "user" : "admin";
         activityTypeRef.current = nextType;
         setActivityType(nextType);
-        setActivityMenuOpen(true);
         void loadActivityLogs();
       } else if (nextTab === "overview") {
         void loadOverviewAndMaster();
@@ -552,17 +546,15 @@ export function AdminWorkspace() {
     };
   }, [applyNavigationFromQuery, loadOverviewAndMaster, router]);
 
+  function goToNav(id: AdminTab) {
+    if (id === "activity") {
+      applyNavigationFromQuery("tab=activity&type=admin", { updateHistory: true });
+    } else {
+      switchTab(id);
+    }
+  }
+
   function switchTab(nextTab: AdminTab, nextMaster?: AdminMasterResource) {
-    if (nextTab === "master" && !nextMaster && tab === "master") {
-      setMasterMenuOpen((prev) => !prev);
-      return;
-    }
-    if (nextTab !== "master") {
-      setMasterMenuOpen(false);
-    }
-    if (nextTab !== "activity") {
-      setActivityMenuOpen(false);
-    }
     if (nextTab === "overview") {
       applyNavigationFromQuery("", { updateHistory: true });
       return;
@@ -758,7 +750,10 @@ export function AdminWorkspace() {
 
   async function handleCsvFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (file) await loadCsvFile(file);
+  }
+
+  async function loadCsvFile(file: File) {
     setCsvFilename(file.name);
     const text = await file.text();
     setCsvText(text);
@@ -905,12 +900,12 @@ export function AdminWorkspace() {
     : "Here\u2019s your platform overview";
 
   const sidebarBody = (
-    <div className="flex h-full flex-col bg-gradient-to-b from-[#0D1F3F] to-[#0A1833] text-white">
+    <div className="flex h-full flex-col surface overflow-hidden text-[#102B55]">
       <div className="flex items-center justify-between gap-2 px-4 pt-5 pb-5">
         <button
           type="button"
           onClick={() => switchTab("overview")}
-          className="flex flex-1 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-xs transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="flex flex-1 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-xs transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
         >
           <Image
             src="/job-setu-logo.png"
@@ -924,7 +919,7 @@ export function AdminWorkspace() {
           type="button"
           onClick={() => setMobileNavOpen(false)}
           aria-label="Close navigation menu"
-          className="lg:hidden rounded-lg p-1.5 text-slate-200 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+          className="lg:hidden rounded-lg p-1.5 text-slate-200 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#0866F5]"
         >
           <X className="h-5 w-5" />
         </button>
@@ -932,159 +927,34 @@ export function AdminWorkspace() {
 
       <nav
         aria-label="Admin sidebar navigation"
-        className="flex-1 space-y-1 px-3 overflow-y-auto pb-4"
+        className="no-scrollbar flex-1 space-y-1 px-3 overflow-y-auto pb-4"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
 
-          if (item.id === "master") {
-            return (
-              <div key={item.id} className="space-y-1">
-                <button
-                  type="button"
-                  onClick={() => switchTab("master")}
-                  aria-expanded={masterMenuOpen}
-                  className={`w-full flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                    active
-                      ? "bg-[#0866F5] font-semibold text-white shadow-xs"
-                      : "font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-3 min-w-0">
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  <ChevronRight
-                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out ${
-                      masterMenuOpen ? "rotate-90" : "rotate-0"
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
-                    masterMenuOpen
-                      ? "grid-rows-[1fr] opacity-100"
-                      : "grid-rows-[0fr] opacity-0 pointer-events-none"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <div className="ml-3.5 space-y-0.5 border-l border-white/20 pl-3 py-1">
-                      {MASTER_RESOURCES.map((mr) => {
-                        const subActive =
-                          tab === "master" && masterResource === mr.key;
-                        return (
-                          <button
-                            key={mr.key}
-                            type="button"
-                            tabIndex={masterMenuOpen ? 0 : -1}
-                            onClick={() => switchTab("master", mr.key)}
-                            className={`w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-white ${
-                              subActive
-                                ? "bg-white/15 font-semibold text-white"
-                                : "text-slate-200 hover:bg-white/[0.08] hover:text-white"
-                            }`}
-                          >
-                            <span className="truncate">{mr.label}</span>
-                            <span className="ml-2 rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
-                              {masterCountMap[mr.key]}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          }
-
-          if (item.id === "activity") {
-            return (
-              <div key={item.id} className="space-y-1">
-                <button
-                  type="button"
-                  onClick={() => setActivityMenuOpen((prev) => !prev)}
-                  aria-expanded={activityMenuOpen}
-                  className={`w-full flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                    active
-                      ? "bg-[#0866F5] font-semibold text-white shadow-xs"
-                      : "font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-3 min-w-0">
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  <ChevronRight
-                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out ${
-                      activityMenuOpen ? "rotate-90" : "rotate-0"
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
-                    activityMenuOpen
-                      ? "grid-rows-[1fr] opacity-100"
-                      : "grid-rows-[0fr] opacity-0 pointer-events-none"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <div className="ml-3.5 space-y-0.5 border-l border-white/20 pl-3 py-1">
-                      {(
-                        [
-                          ["admin", "Admin logs"],
-                          ["user", "User logs"],
-                        ] as const
-                      ).map(([value, label]) => (
-                        <button
-                          key={value}
-                          type="button"
-                          tabIndex={activityMenuOpen ? 0 : -1}
-                          onClick={() =>
-                            applyNavigationFromQuery(`tab=activity&type=${value}`, {
-                              updateHistory: true,
-                            })
-                          }
-                          className={`w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-white ${
-                            active && activityType === value
-                              ? "bg-white/15 font-semibold text-white"
-                              : "text-slate-200 hover:bg-white/[0.08] hover:text-white"
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          }
-
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => switchTab(item.id)}
-              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+              onClick={() => goToNav(item.id)}
+              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5] ${
                 active
-                  ? "bg-[#0866F5] font-semibold text-white shadow-xs"
-                  : "font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  ? "bg-[#102B55] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(16,43,85,0.6)]"
+                  : "font-medium text-slate-600 hover:bg-[#0866F5]/10 hover:text-[#0866F5]"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{item.label}</span>
+              {active && (
+                <span aria-hidden="true" className="ml-auto h-2 w-2 rounded-full bg-[#56AEF5]" />
+              )}
             </button>
           );
         })}
       </nav>
 
-      <div className="border-t border-white/15 p-4">
+      <div className="border-t border-slate-200/70 p-4">
         <div className="flex items-center gap-3 px-1">
           <span
             aria-hidden="true"
@@ -1093,10 +963,10 @@ export function AdminWorkspace() {
             {firstName.charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-semibold text-white">
+            <div className="truncate text-[13px] font-semibold text-[#102B55]">
               {firstName}
             </div>
-            <div className="truncate text-[11.5px] text-slate-300">
+            <div className="truncate text-[11.5px] text-slate-500">
               {admin?.email}
             </div>
           </div>
@@ -1104,7 +974,7 @@ export function AdminWorkspace() {
         <button
           type="button"
           onClick={handleLogout}
-          className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/[0.05] px-3 py-2 text-xs font-medium text-white transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/70 px-3 py-2 text-xs font-medium text-[#102B55] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           Sign Out
@@ -1114,14 +984,17 @@ export function AdminWorkspace() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] flex flex-col lg:flex-row">
+    <div className="flex min-h-screen flex-col lg:h-screen lg:overflow-hidden">
+      <AmbientBackground />
+      <AdminTopBar adminName={admin?.name} />
+      <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
       {/* Desktop Fixed Left Sidebar */}
       <aside
-        className={`hidden lg:block lg:shrink-0 transition-[width] duration-300 ease-out ${
-          sidebarCollapsed ? "lg:w-[76px]" : "lg:w-64"
+        className={`hidden lg:block lg:shrink-0 lg:pl-5 lg:py-4 transition-[width] duration-300 ease-out ${
+          sidebarCollapsed ? "lg:w-[96px]" : "lg:w-[284px]"
         }`}
       >
-        <div className="sticky top-0 h-screen">
+        <div className="relative h-full">
           {sidebarCollapsed ? (
             <div className="flex h-full flex-col items-center gap-1.5 overflow-y-auto bg-gradient-to-b from-[#0D1F3F] to-[#0A1833] py-5 text-white">
               {NAV_ITEMS.map((item) => {
@@ -1133,18 +1006,12 @@ export function AdminWorkspace() {
                     title={item.label}
                     aria-label={item.label}
                     onClick={() => {
-                      if (item.id === "activity") {
-                        setSidebarCollapsed(false);
-                        setActivityMenuOpen(true);
-                      } else {
-                        if (item.id === "master") setSidebarCollapsed(false);
-                        switchTab(item.id);
-                      }
+                      goToNav(item.id);
                     }}
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-white ${
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-[#0866F5] ${
                       tab === item.id
-                        ? "bg-[#0866F5] text-white"
-                        : "text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                        ? "bg-[#102B55] text-white"
+                        : "text-slate-600 hover:bg-[#0866F5]/10 hover:text-[#0866F5]"
                     }`}
                   >
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -1156,7 +1023,7 @@ export function AdminWorkspace() {
                 onClick={handleLogout}
                 title="Sign Out"
                 aria-label="Sign Out"
-                className="mt-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 text-white transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+                className="mt-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 text-[#102B55] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-[#0866F5]"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1181,7 +1048,7 @@ export function AdminWorkspace() {
       </aside>
 
       {/* Mobile Header + Slide-Over Drawer */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur">
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-white/60 bg-white/70 px-4 py-2.5 backdrop-blur-xl">
         <button
           type="button"
           onClick={() => switchTab("overview")}
@@ -1212,7 +1079,7 @@ export function AdminWorkspace() {
             type="button"
             aria-label="Dismiss navigation overlay"
             onClick={() => setMobileNavOpen(false)}
-            className="fixed inset-0 bg-slate-950/60"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
           />
           <div className="relative z-50 w-64 max-w-[82vw] h-full shadow-xl">
             {sidebarBody}
@@ -1237,36 +1104,46 @@ export function AdminWorkspace() {
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-5 sm:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-10 space-y-5 sm:space-y-6">
+      <main className="flex-1 min-w-0 lg:flex lg:min-h-0 lg:flex-col">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 sm:px-8 pt-5 sm:pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:pb-0">
           {/* Top Greeting & Action Header */}
           <div
             key={`header-${tab}`}
-            className={`animate-rise flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
-              tab === "overview"
-                ? "relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0D1F3F] via-[#102B55] to-[#0B4DAE] p-5 sm:p-7 shadow-sm"
-                : ""
+            className={`animate-rise surface relative isolate mb-5 flex shrink-0 flex-wrap items-center justify-between gap-4 overflow-hidden sm:mb-6 ${
+              tab === "overview" ? "p-5 sm:p-8" : "p-4 sm:p-6"
             }`}
           >
-            {tab === "overview" && (
-              <span
-                aria-hidden="true"
-                className="animate-glow pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-[#56AEF5]/25 blur-3xl"
-              />
-            )}
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]"
+            />
             <div className="min-w-0">
+              {tab !== "overview" && (
+                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0866F5]">
+                  Job Setu Admin
+                </p>
+              )}
               <h1
-                className={`text-xl sm:text-[26px] font-bold tracking-tight ${
-                  tab === "overview" ? "text-white" : "text-[#102B55]"
+                className={`font-extrabold tracking-tight text-[#102B55] ${
+                  tab === "overview"
+                    ? "text-3xl leading-[1.1] sm:text-[44px]"
+                    : "text-xl sm:text-[26px]"
                 }`}
               >
-                {tab === "overview" ? greetingText : PAGE_HEADINGS[tab][0]}
+                {tab === "overview"
+                  ? greetingText
+                  : tab === "master"
+                    ? `Master Data: ${MASTER_RESOURCES.find((r) => r.key === masterResource)?.label ?? ""}`
+                    : PAGE_HEADINGS[tab][0]}
               </h1>
-              <p
-                className={`mt-1 text-xs sm:text-[13px] ${
-                  tab === "overview" ? "text-blue-100" : "text-slate-600"
-                }`}
-              >
+              {tab === "overview" && (
+                <p className="mt-2 text-lg font-extrabold tracking-tight text-[#102B55] sm:text-2xl">
+                  Managing{" "}
+                  <RotatingWord words={["Jobs", "Organisations", "Candidates", "Imports"]} />{" "}
+                  That Help India Hire
+                </p>
+              )}
+              <p className="mt-2 text-xs text-slate-600 sm:text-[13px]">
                 {tab === "overview" ? dateText : PAGE_HEADINGS[tab][1]}
               </p>
             </div>
@@ -1278,25 +1155,93 @@ export function AdminWorkspace() {
               <button
                 type="button"
                 onClick={() => switchTab("csv")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#102B55] shadow-xs transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-5 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
               >
                 <FileSpreadsheet
-                  className="h-3.5 w-3.5 text-[#0866F5]"
+                  className="h-3.5 w-3.5"
                   aria-hidden="true"
                 />
                 CSV Import
               </button>
+              <PillButton onClick={handleOpenNewJob}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  New Job
+                </span>
+              </PillButton>
+            </div>
+            {tab === "csv" && (
               <button
                 type="button"
-                onClick={handleOpenNewJob}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0866F5] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0654CC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+                onClick={() => void downloadAdminCsvTemplate()}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-5 py-2 text-xs font-bold text-[#102B55] transition hover:bg-white"
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                New Job
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Download CSV Template
               </button>
-            </div>
+            )}
+            {tab === "master" && (
+              <div className="no-scrollbar -mx-1 flex basis-full gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Master data lists">
+                {MASTER_RESOURCES.map((mr) => {
+                  const on = masterResource === mr.key;
+                  return (
+                    <button
+                      key={mr.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => switchTab("master", mr.key)}
+                      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                        on
+                          ? "border-[#102B55] bg-[#102B55] text-white shadow-sm"
+                          : "border-slate-300 bg-white/70 text-slate-700 hover:border-[#0866F5]/50 hover:text-[#0866F5]"
+                      }`}
+                    >
+                      {mr.label}
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                          on ? "bg-white/20 text-white" : "bg-[#0866F5]/10 text-[#0866F5]"
+                        }`}
+                      >
+                        {masterCountMap[mr.key]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {tab === "activity" && (
+              <div className="flex basis-full gap-2" role="tablist" aria-label="Activity log type">
+                {(
+                  [
+                    ["admin", "Admin logs"],
+                    ["user", "User logs"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={activityType === value}
+                    onClick={() =>
+                      applyNavigationFromQuery(`tab=activity&type=${value}`, {
+                        updateHistory: true,
+                      })
+                    }
+                    className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                      activityType === value
+                        ? "border-[#102B55] bg-[#102B55] text-white shadow-sm"
+                        : "border-slate-300 bg-white/70 text-slate-700 hover:border-[#0866F5]/50 hover:text-[#0866F5]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
+          <div className="space-y-5 sm:space-y-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-10 lg:pr-1 lg:pt-1">
           {statusMsg && (
             <div
               role="status"
@@ -1349,48 +1294,28 @@ export function AdminWorkspace() {
 
           {/* JOBS TAB */}
           {tab === "jobs" && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-4">
-              {jobAttentionFilter && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                  <span>
-                    Filtered by attention view:{" "}
-                    <strong>{ATTENTION_LABELS[jobAttentionFilter]}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setJobAttentionFilter("");
-                      window.history.replaceState(null, "", "/?tab=jobs");
-                      void loadJobs(1, jobSearch, jobStatusFilter, "");
-                    }}
-                    className="font-semibold text-[#0866F5] hover:underline"
-                  >
-                    Clear attention filter
-                  </button>
-                </div>
-              )}
-
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex flex-1 flex-col sm:flex-row gap-2.5">
-                  <div className="relative flex-1 max-w-md">
-                    <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <div className="space-y-4">
+            <div className="surface p-4 sm:p-5 space-y-4">
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1.2fr)_200px_auto] sm:items-end">
+                <label className="block">
+                  <span className="mb-1 block text-[11px] font-semibold text-slate-500">Search</span>
+                  <span className="relative block">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                     <input
                       value={jobSearch}
                       onChange={(e) => setJobSearch(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
-                          void loadJobs(
-                            1,
-                            jobSearch,
-                            jobStatusFilter,
-                            jobAttentionFilter,
-                          );
+                          void loadJobs(1, jobSearch, jobStatusFilter, jobAttentionFilter);
                         }
                       }}
                       placeholder="Search jobs by title or advt no..."
-                      className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                      className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none"
                     />
-                  </div>
+                  </span>
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-[11px] font-semibold text-slate-500">Status</span>
                   <select
                     aria-label="Filter jobs by status"
                     value={jobStatusFilter}
@@ -1400,7 +1325,7 @@ export function AdminWorkspace() {
                       setJobAttentionFilter("");
                       void loadJobs(1, jobSearch, val, "");
                     }}
-                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                    className="min-h-[42px] w-full px-3 py-2 text-xs text-[#102B55] outline-none"
                   >
                     <option value="">All Statuses</option>
                     <option value="published">Published</option>
@@ -1408,31 +1333,47 @@ export function AdminWorkspace() {
                     <option value="expired">Expired</option>
                     <option value="archived">Archived</option>
                   </select>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void loadJobs(
-                        1,
-                        jobSearch,
-                        jobStatusFilter,
-                        jobAttentionFilter,
-                      )
-                    }
-                    className="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-[#102B55] hover:bg-slate-50"
-                  >
-                    Filter
-                  </button>
+                </label>
+                <div>
+                  <span className="mb-1 block text-[11px] font-semibold text-slate-500">Attention</span>
+                  <div className="flex flex-wrap gap-2">
+                    {(Object.keys(ATTENTION_LABELS) as AdminJobAttentionFilter[]).map((key) => {
+                      const on = jobAttentionFilter === key;
+                      const tone =
+                        key === "closing_7d"
+                          ? "border-amber-300 bg-amber-50 text-amber-900"
+                          : key === "expired_published"
+                            ? "border-red-300 bg-red-50 text-red-800"
+                            : "border-slate-300 bg-white/70 text-slate-700";
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => {
+                            const next = on ? "" : key;
+                            setJobAttentionFilter(next);
+                            window.history.replaceState(
+                              null,
+                              "",
+                              next ? `/?tab=jobs&attention=${next}` : "/?tab=jobs",
+                            );
+                            void loadJobs(1, jobSearch, jobStatusFilter, next);
+                          }}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${tone} ${
+                            on ? "ring-2 ring-[#0866F5]/40" : "opacity-90 hover:opacity-100"
+                          }`}
+                        >
+                          {ATTENTION_LABELS[key]}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleOpenNewJob}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0866F5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0654CC]"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Post Job
-                </button>
               </div>
+            </div>
 
+            <div className="surface space-y-4 p-3 sm:p-4">
               {jobsLoading ? (
                 <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-600">
                   <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
@@ -1685,7 +1626,7 @@ export function AdminWorkspace() {
                           jobAttentionFilter,
                         )
                       }
-                      className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-40"
+                      className="rounded-full border border-slate-300 bg-white/70 px-3.5 py-1 font-semibold hover:bg-white disabled:opacity-40"
                     >
                       Previous
                     </button>
@@ -1700,13 +1641,14 @@ export function AdminWorkspace() {
                           jobAttentionFilter,
                         )
                       }
-                      className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-40"
+                      className="rounded-full border border-slate-300 bg-white/70 px-3.5 py-1 font-semibold hover:bg-white disabled:opacity-40"
                     >
                       Next
                     </button>
                   </div>
                 </div>
               )}
+            </div>
             </div>
           )}
 
@@ -1789,7 +1731,7 @@ export function AdminWorkspace() {
                 </form>
               )}
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-4">
+              <div className="surface p-4 sm:p-6 shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex flex-1 gap-2 max-w-md">
                     <div className="relative flex-1">
@@ -1917,7 +1859,7 @@ export function AdminWorkspace() {
                             orgSearch,
                           )
                         }
-                        className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-40"
+                        className="rounded-full border border-slate-300 bg-white/70 px-3.5 py-1 font-semibold hover:bg-white disabled:opacity-40"
                       >
                         Previous
                       </button>
@@ -1930,7 +1872,7 @@ export function AdminWorkspace() {
                             orgSearch,
                           )
                         }
-                        className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-40"
+                        className="rounded-full border border-slate-300 bg-white/70 px-3.5 py-1 font-semibold hover:bg-white disabled:opacity-40"
                       >
                         Next
                       </button>
@@ -1955,35 +1897,47 @@ export function AdminWorkspace() {
           {/* CSV IMPORT TAB */}
           {tab === "csv" && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div>
-                    <h2 className="text-sm sm:text-base font-bold text-[#102B55]">
-                      Bulk Government IT Jobs CSV Import
-                    </h2>
-                    <p className="text-xs text-slate-600 mt-0.5">
-                      Run a dry-run validation preview before committing rows to
-                      MongoDB.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void downloadAdminCsvTemplate()}
-                    className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-[#102B55] hover:bg-slate-50"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    Download CSV Template
-                  </button>
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="surface space-y-4 p-4 sm:p-6">
+                <label
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files?.[0];
+                    if (file) void loadCsvFile(file);
+                  }}
+                  className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 px-4 py-8 text-center transition hover:border-[#0866F5]/60 hover:bg-white/80"
+                >
                   <input
                     type="file"
                     accept=".csv,text/csv"
                     onChange={(e) => void handleCsvFileChange(e)}
-                    className="text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#EFF7FF] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#0866F5]"
+                    className="sr-only"
                   />
-                  <label className="inline-flex items-center gap-2 text-xs text-slate-700">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#102B55] shadow-xs">
+                    <FileSpreadsheet className="h-4 w-4 text-[#0866F5]" aria-hidden="true" />
+                    Choose .csv file
+                  </span>
+                  <span className="text-xs text-slate-600">
+                    or drag and drop{" "}
+                    <strong className="text-[#102B55]">{csvText ? csvFilename : "a .csv file"}</strong> here
+                  </span>
+                  {csvText && (
+                    <span className="text-[11px] text-slate-500 tabular-nums">
+                      {Math.max(0, csvText.split(/\r?\n/).filter((l) => l.trim()).length - 1)} rows detected
+                    </span>
+                  )}
+                </label>
+
+                <textarea
+                  rows={7}
+                  value={csvText}
+                  onChange={(e) => setCsvText(e.target.value)}
+                  placeholder="Paste CSV content or choose a .csv file above..."
+                  className="w-full p-3 font-mono text-xs text-[#102B55] outline-none"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
                     <input
                       type="checkbox"
                       checked={publishOnImport}
@@ -1991,76 +1945,65 @@ export function AdminWorkspace() {
                     />
                     Publish imported jobs immediately
                   </label>
-                </div>
-
-                <textarea
-                  rows={7}
-                  value={csvText}
-                  onChange={(e) => setCsvText(e.target.value)}
-                  placeholder="Paste CSV content or choose a .csv file above..."
-                  className="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
-                />
-
-                <div className="flex flex-wrap gap-2.5">
-                  <button
-                    type="button"
-                    disabled={csvBusy}
-                    onClick={() => void handleRunCsv(true)}
-                    className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-[#102B55] hover:bg-slate-50 disabled:opacity-60"
-                  >
-                    Dry-Run Preview
-                  </button>
-                  <button
-                    type="button"
-                    disabled={csvBusy}
-                    onClick={() => void handleRunCsv(false)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0866F5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0654CC] disabled:opacity-60"
-                  >
-                    {csvBusy && (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    )}
-                    Commit Import
-                  </button>
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      disabled={csvBusy}
+                      onClick={() => void handleRunCsv(true)}
+                      className="rounded-full border border-slate-300 bg-white/80 px-5 py-2 text-xs font-bold text-[#102B55] transition hover:bg-white disabled:opacity-60"
+                    >
+                      Validate
+                    </button>
+                    <PillButton disabled={csvBusy} onClick={() => void handleRunCsv(false)}>
+                      <span className="inline-flex items-center gap-1.5">
+                        {csvBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                        Import
+                      </span>
+                    </PillButton>
+                  </div>
                 </div>
 
                 {csvPreview && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-                    <div className="text-xs font-semibold text-[#102B55] tabular-nums">
-                      Preview: {csvPreview.totals.total_rows} rows ·{" "}
-                      <span className="text-emerald-700">
-                        {csvPreview.totals.valid_rows} valid
-                      </span>{" "}
-                      ·{" "}
-                      <span className="text-red-700">
-                        {csvPreview.totals.invalid_rows} invalid
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 tabular-nums">
+                      <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        <strong>Validation summary:</strong> {csvPreview.totals.total_rows} rows ·{" "}
+                        {csvPreview.totals.valid_rows} valid · {csvPreview.totals.invalid_rows} with errors
                       </span>
                     </div>
-                    <div className="max-h-60 overflow-auto space-y-1.5">
-                      {csvPreview.rows.map((r) => (
-                        <div
-                          key={r.row_number}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs border border-slate-200"
-                        >
-                          <span className="font-medium text-[#102B55]">
-                            Row {r.row_number}: {r.title} ({r.organisation_slug})
-                          </span>
-                          <span
-                            className={
-                              r.valid
-                                ? "font-semibold text-emerald-700"
-                                : "text-red-700"
-                            }
-                          >
-                            {r.valid
-                              ? r.action_preview.toUpperCase()
-                              : r.errors.join("; ")}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                    {csvPreview.rows.some((r) => !r.valid) && (
+                      <div className="space-y-1 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+                        {csvPreview.rows
+                          .filter((r) => !r.valid)
+                          .map((r) => (
+                            <div key={r.row_number}>
+                              Row {r.row_number} &ndash; &lsquo;{r.title}&rsquo;: {r.errors.join("; ")}
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                    {csvPreview.rows.some((r) => r.valid) && (
+                      <div className="max-h-48 space-y-1.5 overflow-auto">
+                        {csvPreview.rows
+                          .filter((r) => r.valid)
+                          .map((r) => (
+                            <div
+                              key={r.row_number}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/80 bg-white/70 px-3 py-2 text-xs"
+                            >
+                              <span className="font-medium text-[#102B55]">
+                                Row {r.row_number}: {r.title} ({r.organisation_slug})
+                              </span>
+                              <span className="font-semibold text-emerald-700">
+                                {r.action_preview.toUpperCase()}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                    )}
                   </div>
                 )}
-
                 {csvCommitResult && (
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
                     Imported {csvCommitResult.totals.total_rows} rows: Created{" "}
@@ -2071,39 +2014,30 @@ export function AdminWorkspace() {
                 )}
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-3">
+              <div className="surface space-y-3 p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-[#102B55]">
-                    {csvHistoryFilter === "failed"
-                      ? "Failed CSV Imports"
-                      : "Recent CSV Imports"}
+                    {csvHistoryFilter === "failed" ? "Failed CSV imports" : "Import history"}
                   </h3>
                   <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setCsvHistoryFilter("all")}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                        csvHistoryFilter === "all"
-                          ? "bg-[#0866F5] text-white"
-                          : "border border-slate-200 text-slate-700"
-                      }`}
-                    >
-                      All
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCsvHistoryFilter("failed")}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                        csvHistoryFilter === "failed"
-                          ? "bg-red-700 text-white"
-                          : "border border-slate-200 text-slate-700"
-                      }`}
-                    >
-                      Failed only
-                    </button>
+                    {(["all", "failed"] as const).map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setCsvHistoryFilter(f)}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          csvHistoryFilter === f
+                            ? f === "failed"
+                              ? "bg-red-700 text-white"
+                              : "bg-[#102B55] text-white"
+                            : "border border-slate-300 bg-white/70 text-slate-700"
+                        }`}
+                      >
+                        {f === "all" ? "All" : "Failed only"}
+                      </button>
+                    ))}
                   </div>
                 </div>
-
                 {displayedCsvHistory.length === 0 ? (
                   <p className="py-4 text-center text-xs text-slate-600">
                     {csvHistoryFilter === "failed"
@@ -2111,36 +2045,52 @@ export function AdminWorkspace() {
                       : "No CSV imports recorded yet."}
                   </p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
-                    {displayedCsvHistory.map((h) => {
-                      const timeInfo = formatActivityTimestamp(h.created_at);
-                      return (
-                        <div
-                          key={h.id}
-                          className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
-                        >
-                          <span className="font-medium text-[#102B55]">
-                            {h.file}{" "}
-                            <span
-                              className={`ml-1.5 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                                h.status === "failed"
-                                  ? "bg-red-100 text-red-800"
-                                  : "bg-emerald-50 text-emerald-700"
-                              }`}
-                            >
-                              {h.status}
-                            </span>
-                          </span>
-                          <time
-                            dateTime={h.created_at ?? undefined}
-                            title={timeInfo.fullIst}
-                            className="text-slate-600 tabular-nums"
-                          >
-                            {timeInfo.relative}
-                          </time>
-                        </div>
-                      );
-                    })}
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[620px] text-left text-xs">
+                      <thead>
+                        <tr>
+                          <th className="py-2.5 pr-4">Date</th>
+                          <th className="py-2.5 pr-4">File</th>
+                          <th className="py-2.5 pr-4">Rows</th>
+                          <th className="py-2.5 pr-4">Imported</th>
+                          <th className="py-2.5 pr-4">Failed</th>
+                          <th className="py-2.5 pr-3">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {displayedCsvHistory.map((h) => {
+                          const timeInfo = formatActivityTimestamp(h.created_at);
+                          const failed = h.totals?.failed ?? 0;
+                          const imported = (h.totals?.created ?? 0) + (h.totals?.updated ?? 0);
+                          const tone =
+                            h.status === "failed"
+                              ? "border-red-200 bg-red-50 text-red-700"
+                              : failed > 0
+                                ? "border-amber-200 bg-amber-50 text-amber-800"
+                                : "border-emerald-200 bg-emerald-50 text-emerald-700";
+                          return (
+                            <tr key={h.id}>
+                              <td className="py-3 pr-4 text-slate-700 tabular-nums" title={timeInfo.fullIst}>
+                                {timeInfo.relative}
+                              </td>
+                              <td className="py-3 pr-4 font-medium text-[#102B55]">{h.file}</td>
+                              <td className="py-3 pr-4 tabular-nums">{h.totals?.total_rows ?? "—"}</td>
+                              <td className="py-3 pr-4 tabular-nums">{h.totals ? imported : "—"}</td>
+                              <td className="py-3 pr-4 tabular-nums">{h.totals ? failed : "—"}</td>
+                              <td className="py-3 pr-3">
+                                <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${tone}`}>
+                                  {h.status === "failed"
+                                    ? "Failed"
+                                    : failed > 0
+                                      ? "Completed with errors"
+                                      : "Completed"}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                 )}
               </div>
@@ -2149,10 +2099,10 @@ export function AdminWorkspace() {
 
           {/* CANDIDATES TAB */}
           {tab === "candidates" && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs space-y-4">
-              <div className="flex flex-col sm:flex-row gap-2.5 max-w-md">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <div className="surface p-4 sm:p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative min-w-[220px] max-w-md flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     value={candidateSearch}
                     onChange={(e) => setCandidateSearch(e.target.value)}
@@ -2162,18 +2112,20 @@ export function AdminWorkspace() {
                       }
                     }}
                     placeholder="Search candidates by name or email..."
-                    className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                    className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => void loadCandidates(1, candidateSearch)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-[#102B55] hover:bg-slate-50"
+                  className="rounded-full border border-slate-300 bg-white/80 px-5 py-2.5 text-xs font-bold text-[#102B55] hover:bg-white"
                 >
                   Search
                 </button>
+                <span className="ml-auto rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 tabular-nums">
+                  Total {candidateMeta.total.toLocaleString("en-IN")} registered
+                </span>
               </div>
-
               {candidatesLoading ? (
                 <div className="flex items-center justify-center gap-2 py-10 text-xs text-slate-600">
                   <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
@@ -2199,26 +2151,61 @@ export function AdminWorkspace() {
                       {candidates.map((c) => (
                         <tr key={c.id} className="hover:bg-slate-50/70">
                           <td className="py-3 pr-4">
-                            <div className="font-semibold text-[#102B55]">
-                              {c.name || "Unnamed Candidate"}
-                            </div>
-                            <div className="text-[11px] text-slate-600">
-                              {c.email}
+                            <div className="flex items-center gap-3">
+                              <span
+                                aria-hidden="true"
+                                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-[#102B55]"
+                              >
+                                {(c.name || c.email).trim().slice(0, 2).toUpperCase()}
+                              </span>
+                              <div className="min-w-0">
+                                <div className="font-semibold text-[#102B55]">
+                                  {c.name || "Unnamed Candidate"}
+                                </div>
+                                <div className="text-[11px] text-slate-600">
+                                  {c.email}
+                                </div>
+                              </div>
                             </div>
                           </td>
-                          <td className="py-3 pr-4 text-slate-700 tabular-nums">
-                            {c.completion_percent}% ·{" "}
-                            {c.onboarding_completed ? "Onboarded" : "Pending"}
+                          <td className="py-3 pr-4 tabular-nums">
+                            <div className="flex items-center gap-2">
+                              <div
+                                role="progressbar"
+                                aria-valuenow={c.completion_percent}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-label={`Profile completion ${c.completion_percent}%`}
+                                className="h-2 w-28 overflow-hidden rounded-full bg-slate-200"
+                              >
+                                <div
+                                  className={`h-full rounded-full ${
+                                    c.completion_percent >= 100
+                                      ? "bg-[#12B76A]"
+                                      : c.completion_percent >= 50
+                                        ? "bg-amber-400"
+                                        : "bg-red-500"
+                                  }`}
+                                  style={{ width: `${Math.min(100, c.completion_percent)}%` }}
+                                />
+                              </div>
+                              <span className="text-[11px] font-bold text-slate-700">
+                                {c.completion_percent}%
+                              </span>
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-slate-500">
+                              {c.onboarding_completed ? "Onboarded" : "Incomplete"}
+                            </div>
                           </td>
                           <td className="py-3 pr-4 text-slate-700">
                             {c.domicile_state || "—"} / {c.category || "—"}
                           </td>
                           <td className="py-3 pr-4">
                             <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
+                              className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
                                 c.status === "active"
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-red-50 text-red-700"
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                  : "border-red-200 bg-red-50 text-red-700"
                               }`}
                             >
                               {c.status}
@@ -2232,7 +2219,7 @@ export function AdminWorkspace() {
                                   onClick={() =>
                                     void handleDownloadCandidateResume(c.id)
                                   }
-                                  className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#0866F5]"
+                                  className="rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#0866F5] hover:bg-white"
                                 >
                                   Resume
                                 </button>
@@ -2247,7 +2234,7 @@ export function AdminWorkspace() {
                                       : "active",
                                   )
                                 }
-                                className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#102B55]"
+                                className="rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#102B55] hover:bg-white"
                               >
                                 {c.status === "active" ? "Block" : "Unblock"}
                               </button>
@@ -2276,7 +2263,7 @@ export function AdminWorkspace() {
                           candidateSearch,
                         )
                       }
-                      className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-40"
+                      className="rounded-full border border-slate-300 bg-white/70 px-3.5 py-1 font-semibold hover:bg-white disabled:opacity-40"
                     >
                       Previous
                     </button>
@@ -2291,7 +2278,7 @@ export function AdminWorkspace() {
                           candidateSearch,
                         )
                       }
-                      className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-40"
+                      className="rounded-full border border-slate-300 bg-white/70 px-3.5 py-1 font-semibold hover:bg-white disabled:opacity-40"
                     >
                       Next
                     </button>
@@ -2303,127 +2290,125 @@ export function AdminWorkspace() {
 
           {/* ACTIVITY LOGS TAB */}
           {tab === "activity" && (
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-100">
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-[#102B55]">
-                    {activityType === "admin"
-                      ? "Admin Activity Audit Logs"
-                      : "User Activity Logs"}
-                  </h2>
-                  <p className="text-xs text-slate-600">
-                    {activityType === "admin"
-                      ? "Track authentication, job edits, master data updates, and bulk CSV imports."
-                      : "Track candidate logins, profile updates, resume uploads, and saved jobs."}
-                  </p>
+            <div className="space-y-4">
+              <div className="surface flex flex-wrap items-center gap-3 p-4">
+                <div className="relative min-w-[220px] flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <input
+                    value={activitySearch}
+                    onChange={(e) => setActivitySearch(e.target.value)}
+                    placeholder="Filter activity..."
+                    className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none"
+                  />
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
-                    <input
-                      value={activitySearch}
-                      onChange={(e) => setActivitySearch(e.target.value)}
-                      placeholder="Filter activity..."
-                      className="rounded-xl border border-slate-300 py-1.5 pl-8 pr-3 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
-                    />
-                  </div>
-                  <select
-                    aria-label="Filter activity action type"
-                    value={activityFilter}
-                    onChange={(e) => setActivityFilter(e.target.value)}
-                    className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
-                  >
-                    <option value="ALL">All Actions</option>
-                    <option value="LOGIN">Login</option>
-                    <option value="LOGOUT">Logout</option>
-                    <option value="CREATE">Create</option>
-                    <option value="UPDATE">Update</option>
-                    <option value="DELETE">Delete</option>
-                    <option value="IMPORT">Import</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => void loadActivityLogs()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-[#102B55] hover:bg-slate-50"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    Refresh
-                  </button>
-                </div>
+                <select
+                  aria-label="Filter activity action type"
+                  value={activityFilter}
+                  onChange={(e) => setActivityFilter(e.target.value)}
+                  className="min-h-[42px] px-3 py-2 text-xs text-[#102B55] outline-none"
+                >
+                  <option value="ALL">All Actions</option>
+                  <option value="LOGIN">Login</option>
+                  <option value="LOGOUT">Logout</option>
+                  <option value="CREATE">Create</option>
+                  <option value="UPDATE">Update</option>
+                  <option value="DELETE">Delete</option>
+                  <option value="IMPORT">Import</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => void loadActivityLogs()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-4 py-2.5 text-xs font-bold text-[#102B55] hover:bg-white"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Refresh
+                </button>
               </div>
 
-              {activityLoading ? (
-                <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-600">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
-                  Loading activity logs...
-                </div>
-              ) : filteredActivityLogs.length === 0 ? (
-                <p className="py-10 text-center text-xs text-slate-600">
-                  No activity entries match your filters.
-                </p>
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {filteredActivityLogs.map((item) => {
-                    const badge = formatActionBadge(item.action);
-                    const changed = formatChangedFields(item.changes);
-                    const timeInfo = formatActivityTimestamp(item.created_at);
-                    return (
-                      <div
-                        key={item.id}
-                        className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 px-5 sm:px-6 py-3.5"
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <span
-                            className={`mt-0.5 inline-flex w-[68px] shrink-0 items-center justify-center rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${badge.cls}`}
-                          >
-                            {badge.label}
-                          </span>
-                          <div className="min-w-0 space-y-1">
-                            <div className="text-xs sm:text-[13px] font-medium text-[#102B55] break-words">
-                              {item.description || item.action}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600">
-                              <span
-                                className="inline-flex items-center gap-1 font-medium text-slate-700"
+              <div className="surface p-3 sm:p-4">
+                {activityLoading ? (
+                  <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-600">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
+                    Loading activity logs...
+                  </div>
+                ) : filteredActivityLogs.length === 0 ? (
+                  <p className="py-10 text-center text-xs text-slate-600">
+                    No activity entries match your filters.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[760px] text-left text-xs">
+                      <thead>
+                        <tr>
+                          <th className="py-2.5 pr-4">Action</th>
+                          <th className="py-2.5 pr-4">Description</th>
+                          <th className="py-2.5 pr-4">Initiated by</th>
+                          <th className="py-2.5 pr-4">Changed fields</th>
+                          <th className="py-2.5 pr-3">Time (IST)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {filteredActivityLogs.map((item) => {
+                          const badge = formatActionBadge(item.action);
+                          const changed = formatChangedFields(item.changes);
+                          const timeInfo = formatActivityTimestamp(item.created_at);
+                          return (
+                            <tr key={item.id}>
+                              <td className="py-3 pr-4 align-top">
+                                <span
+                                  className={`inline-flex min-w-[64px] items-center justify-center rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${badge.cls}`}
+                                >
+                                  {badge.label}
+                                </span>
+                              </td>
+                              <td className="py-3 pr-4 align-top font-medium text-[#102B55]">
+                                {item.description || item.action}
+                                <div className="mt-0.5 text-[11px] font-normal text-slate-500">
+                                  {item.subject_type}
+                                  {item.ip_address ? ` · IP ${item.ip_address}` : ""}
+                                </div>
+                              </td>
+                              <td
+                                className="py-3 pr-4 align-top text-slate-700"
                                 title={item.actor?.email || undefined}
                               >
-                                <UserCheck className="h-3 w-3 text-slate-500" />
-                                {item.actor?.name ||
+                                {item.actor?.email ||
+                                  item.actor?.name ||
                                   (activityType === "user" ? "Deleted user" : firstName)}
-                              </span>
-                              <span>·</span>
-                              <span>{item.subject_type}</span>
-                              {changed.length > 0 && (
-                                <>
-                                  <span>·</span>
-                                  <span className="text-slate-700">
-                                    Changed: {changed.join(", ")}
-                                  </span>
-                                </>
-                              )}
-                              {item.ip_address && (
-                                <>
-                                  <span>·</span>
-                                  <span>IP {item.ip_address}</span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                        <time
-                          dateTime={item.created_at ?? undefined}
-                          title={timeInfo.fullIst}
-                          className="shrink-0 text-[11px] sm:text-xs font-medium text-slate-600 tabular-nums cursor-help"
-                        >
-                          {timeInfo.relative}
-                        </time>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                              </td>
+                              <td className="py-3 pr-4 align-top">
+                                <div className="flex flex-wrap gap-1.5">
+                                  {changed.length === 0 ? (
+                                    <span className="text-slate-400">—</span>
+                                  ) : (
+                                    changed.map((f) => (
+                                      <span
+                                        key={f}
+                                        className="rounded-md border border-slate-300 bg-white/80 px-2 py-0.5 text-[11px] text-slate-700"
+                                      >
+                                        {f}
+                                      </span>
+                                    ))
+                                  )}
+                                </div>
+                              </td>
+                              <td
+                                className="cursor-help py-3 pr-3 align-top text-slate-600 tabular-nums"
+                                title={timeInfo.fullIst}
+                              >
+                                <time dateTime={item.created_at ?? undefined}>{timeInfo.relative}</time>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </div>
           )}
+          </div>
           </div>
         </div>
       </main>
@@ -2449,6 +2434,7 @@ export function AdminWorkspace() {
           }}
         />
       )}
+      </div>
     </div>
   );
 }

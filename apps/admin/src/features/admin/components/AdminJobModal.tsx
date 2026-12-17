@@ -13,7 +13,7 @@ import {
 import { AuthApiError } from "@/lib/api-client";
 
 const INPUT_CLASS =
-  "min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] placeholder:text-slate-400 focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10";
+  "min-h-[44px] w-full surface-sm px-3 py-2 text-sm font-medium text-[#102B55] placeholder:text-slate-400 focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10";
 
 const LABEL_CLASS =
   "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#102B55]";
@@ -245,12 +245,13 @@ export function AdminJobModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#102B55]/55 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#102B55]/45 p-3 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={isEditing ? "Edit Government IT Job" : "Post Government IT Job"}
     >
-      <div className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-2xl">
+      <div className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] modal-panel">
+        <span aria-hidden="true" className="h-[3px] shrink-0 bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]" />
         <div className="flex items-center justify-between border-b border-slate-200 bg-[#EFF7FF]/70 px-5 py-4 sm:px-7">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#0866F5]">
@@ -270,7 +271,8 @@ export function AdminJobModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-7" noValidate>
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+          <div className="flex-1 overflow-y-auto p-5 sm:p-7">
           {error && (
             <div
               role="alert"
@@ -697,7 +699,10 @@ export function AdminJobModal({
             </div>
 
             {/* Publish Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-[#F5F7FA] p-4">
+          </div>
+          </div>
+          <div className="border-t border-slate-200/80 bg-white/80 px-5 py-3 sm:px-7">
+            <div className="flex flex-wrap items-center justify-between gap-4 ">
               <div className="flex flex-wrap items-center gap-4">
                 <div>
                   <label htmlFor="job-status" className={LABEL_CLASS}>
@@ -738,14 +743,14 @@ export function AdminJobModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] hover:bg-slate-50"
+                  className="min-h-[44px] rounded-full border border-slate-300 bg-white px-5 text-sm font-bold text-[#102B55] hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white shadow-sm hover:bg-[#0654cc] disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#102B55] px-6 text-sm font-bold text-white shadow-sm hover:bg-[#0866F5] disabled:opacity-60"
                 >
                   {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{isEditing ? "Save Job Changes" : "Create Job"}</span>
