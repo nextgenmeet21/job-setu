@@ -2163,9 +2163,9 @@ Pass the raw \`CRON_SECRET\` value as a Bearer authorization token (\`Bearer <CR
           },
           new_password: {
             type: "string",
-            minLength: 8,
+            minLength: 12,
             maxLength: 128,
-            description: "New secure password (minimum 8 characters)",
+            description: "New secure password (minimum 12 characters)",
             example: "BrandNewSecurePassword456!",
           },
           confirm_new_password: {

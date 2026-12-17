@@ -373,7 +373,7 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
     // G. AdminChangePasswordPayload
     const adminChangePass = schemas.AdminChangePasswordPayload;
     expect(adminChangePass?.required).toEqual(["current_password", "new_password"]);
-    expect(adminChangePass?.properties?.new_password?.minLength).toBe(8);
+    expect(adminChangePass?.properties?.new_password?.minLength).toBe(12);
     expect(adminChangePass?.properties?.new_password?.maxLength).toBe(128);
     expect(
       adminChangePasswordSchema.safeParse({

@@ -205,6 +205,7 @@ export class AdminAuthController {
         authReq.admin._id,
         req.body,
         metadata,
+        authReq.adminSession?._id,
       );
 
       sendSuccess(
@@ -336,10 +337,13 @@ export class AdminAuthController {
         : 1;
       const skip = (page - 1) * limit;
 
-      const result = await this.service.getActivityLogs(authReq.admin._id, {
-        limit,
-        skip,
-      });
+      const result =
+        req.query.type === "user"
+          ? await this.service.getUserActivityLogs({ limit, skip })
+          : await this.service.getActivityLogs(authReq.admin._id, {
+              limit,
+              skip,
+            });
 
       sendSuccess(
         res,

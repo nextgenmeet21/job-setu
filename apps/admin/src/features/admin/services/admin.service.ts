@@ -664,11 +664,12 @@ export interface AdminActivityLogItem {
 
 export async function fetchAdminActivityLogs(
   limit = 40,
+  type: "admin" | "user" = "admin",
 ): Promise<AdminActivityLogItem[]> {
   const res = await adminFetchJson<
     | { logs?: Array<Record<string, unknown>> }
     | Array<Record<string, unknown>>
-  >(`/api/v1/admin/activity-logs?limit=${limit}`);
+  >(`/api/v1/admin/activity-logs?limit=${limit}&type=${type}`);
   const rawList = Array.isArray(res.data) ? res.data : (res.data?.logs ?? []);
   return rawList.map((row) => ({
     id: String(row.id ?? row._id ?? ""),
@@ -691,4 +692,25 @@ export async function fetchAdminActivityLogs(
           ? row.createdAt
           : null,
   }));
+}
+
+export async function updateAdminProfile(input: {
+  name: string;
+  email: string;
+}): Promise<Pick<AdminProfile, "id" | "name" | "email" | "role" | "two_factor_enabled">> {
+  const res = await adminFetchJson<
+    Pick<AdminProfile, "id" | "name" | "email" | "role" | "two_factor_enabled">
+  >("/api/v1/admin/profile", { method: "PUT", body: JSON.stringify(input) });
+  return res.data;
+}
+
+export async function changeAdminPassword(input: {
+  current_password: string;
+  new_password: string;
+  confirm_new_password: string;
+}): Promise<void> {
+  await adminFetchJson("/api/v1/admin/change-password", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }

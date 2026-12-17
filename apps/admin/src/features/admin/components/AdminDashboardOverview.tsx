@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -40,7 +41,7 @@ interface AdminDashboardOverviewProps {
 function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard overview">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {[0, 1, 2, 3].map((idx) => (
           <div
             key={idx}
@@ -72,6 +73,27 @@ function DashboardSkeleton() {
   );
 }
 
+function CountUp({ value }: { value: number }) {
+  const [shown, setShown] = useState(0);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduce ? 0 : 800;
+    let frame = 0;
+    let start: number | null = null;
+    const tick = (now: number) => {
+      start ??= now;
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      setShown(Math.round(value * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return <>{shown.toLocaleString("en-IN")}</>;
+}
+
 function StatCardLink({
   href,
   title,
@@ -98,10 +120,10 @@ function StatCardLink({
           onNavigate(href);
         }
       }}
-      className="group block rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-[#0866F5]/40 hover:bg-slate-50/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+      className="group block min-w-0 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-5 shadow-xs transition duration-200 motion-safe:hover:-translate-y-0.5 hover:border-[#0866F5]/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
     >
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#0866F5]">
+      <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <span className="min-w-0 max-w-full break-words text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#0866F5]">
           {title}
         </span>
         <span
@@ -111,10 +133,10 @@ function StatCardLink({
           {icon}
         </span>
       </div>
-      <div className="mt-3 text-3xl font-bold tracking-tight text-[#102B55] tabular-nums">
-        {value.toLocaleString("en-IN")}
+      <div className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[#102B55] tabular-nums">
+        <CountUp value={value} />
       </div>
-      <div className="mt-3 text-xs text-slate-600">{footer}</div>
+      <div className="mt-2 sm:mt-3 text-[11px] sm:text-xs text-slate-600">{footer}</div>
     </Link>
   );
 }
@@ -262,7 +284,7 @@ export function AdminDashboardOverview({
     <div className="space-y-6">
       {/* Row 1: Four Clickable Stat Cards */}
       <section aria-label="Platform statistics">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="stagger grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
           <StatCardLink
             href="/?tab=candidates"
             onNavigate={onNavigateUrl}
@@ -272,7 +294,7 @@ export function AdminDashboardOverview({
             iconToneClass="bg-[#EFF7FF] text-[#0866F5]"
             footer={
               candidatesTotal < 10 ? (
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="font-semibold text-emerald-700 tabular-nums">
                     {onboardedCount} of {candidatesTotal} onboarded
                   </span>
@@ -295,7 +317,7 @@ export function AdminDashboardOverview({
                       style={{ width: `${Math.min(100, onboardingPct)}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between gap-2 tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 tabular-nums">
                     <span className="font-semibold text-emerald-700">
                       {onboardingPct}% onboarded
                     </span>
@@ -329,7 +351,7 @@ export function AdminDashboardOverview({
             icon={<Building2 className="h-4 w-4" />}
             iconToneClass="bg-emerald-50 text-emerald-700"
             footer={
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <span>Central, State, PSU &amp; Banks</span>
                 <span className="font-semibold text-[#0866F5]">Browse</span>
               </div>
@@ -344,7 +366,7 @@ export function AdminDashboardOverview({
             icon={<Database className="h-4 w-4" />}
             iconToneClass="bg-slate-100 text-[#102B55]"
             footer={
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <span>10 active taxonomies</span>
                 <span className="font-semibold text-[#0866F5]">Manage</span>
               </div>
@@ -356,7 +378,7 @@ export function AdminDashboardOverview({
       {/* Row 2: Needs Attention */}
       <section
         aria-labelledby="needs-attention-heading"
-        className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden"
+        className="animate-rise [animation-delay:280ms] rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
@@ -446,7 +468,7 @@ export function AdminDashboardOverview({
       </section>
 
       {/* Row 3: Two Columns (2:1 desktop, stacked <1024px) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <div className="animate-rise [animation-delay:360ms] grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         {/* Left (2 cols): Recent Activity */}
         <section
           aria-labelledby="recent-activity-heading"
@@ -630,7 +652,7 @@ export function AdminDashboardOverview({
             aria-labelledby="signups-30d-heading"
             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <div className="flex items-center gap-2">
                 <TrendingUp
                   className="h-4 w-4 text-[#0866F5]"
@@ -671,7 +693,7 @@ export function AdminDashboardOverview({
                           point.count,
                           "signup",
                         )}`}
-                        className={`flex-1 rounded-t-sm transition-colors ${
+                        className={`animate-bar flex-1 rounded-t-sm transition-colors ${
                           point.count > 0
                             ? "bg-[#0866F5] hover:bg-[#0654CC]"
                             : "bg-slate-200"

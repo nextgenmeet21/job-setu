@@ -44,6 +44,7 @@ describe("AdminAuthService", () => {
       createSession: vi.fn().mockResolvedValue({ _id: new mongoose.Types.ObjectId() } as unknown as AdminSessionDocument),
       revokeByTokenHash: vi.fn().mockResolvedValue(true),
       revokeAllForAdmin: vi.fn().mockResolvedValue({ revokedCount: 2 }),
+      revokeOthersForAdmin: vi.fn().mockResolvedValue({ revokedCount: 1 }),
       findActiveByTokenHash: vi.fn(),
       touchLastUsed: vi.fn().mockResolvedValue(true),
     };
@@ -254,6 +255,25 @@ describe("AdminAuthService", () => {
           action: "update",
         }),
       );
+    });
+
+    it("revokes other sessions but keeps the current one", async () => {
+      mockAdminRepo.findById = vi.fn().mockResolvedValue({
+        _id: adminId,
+        password_hash: mockPasswordHash,
+        deleted_at: null,
+      });
+      const sessionId = new mongoose.Types.ObjectId();
+
+      await service.changePassword(
+        adminId,
+        { current_password: mockPassword, new_password: "BrandNewSecurePassword456!" },
+        {},
+        sessionId,
+      );
+
+      expect(mockSessionRepo.revokeOthersForAdmin).toHaveBeenCalledWith(adminId, sessionId);
+      expect(mockSessionRepo.revokeAllForAdmin).not.toHaveBeenCalled();
     });
 
     it("throws error when current password is wrong", async () => {

@@ -40,7 +40,7 @@ export const adminChangePasswordSchema = z
       .string({
         error: "New password is required.",
       })
-      .min(8, "New password must be at least 8 characters long.")
+      .min(12, "New password must be at least 12 characters long.")
       .max(128, "New password cannot exceed 128 characters."),
     confirm_new_password: z.string().optional(),
   })
@@ -107,6 +107,7 @@ export type AdminTotpDisableInput = z.infer<typeof adminTotpDisableSchema>;
  * Super Admin Activity Logs Query validation schema.
  */
 export const activityLogQuerySchema = z.object({
+  type: z.enum(["admin", "user"]).optional(),
   page: z.coerce
     .number({ error: "Page must be a valid number." })
     .int("Page must be an integer.")

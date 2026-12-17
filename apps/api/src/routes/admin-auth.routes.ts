@@ -8,7 +8,10 @@ import {
   authenticateAdmin,
   requireAdminRole,
 } from "../middleware/admin-auth.middleware.js";
-import { adminLoginLimiter } from "../middleware/rate-limit.middleware.js";
+import {
+  adminChangePasswordLimiter,
+  adminLoginLimiter,
+} from "../middleware/rate-limit.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   adminChangePasswordSchema,
@@ -23,6 +26,7 @@ export interface AdminAuthRouterDependencies {
   controller?: AdminAuthController;
   authMiddleware?: RequestHandler;
   loginLimiter?: RequestHandler;
+  changePasswordLimiter?: RequestHandler;
   roleMiddleware?: RequestHandler;
 }
 
@@ -39,6 +43,8 @@ export function createAdminAuthRouter(
   const authMiddleware = dependencies.authMiddleware ?? authenticateAdmin;
   const roleMiddleware = dependencies.roleMiddleware ?? requireAdminRole("super_admin");
   const loginLimiter = dependencies.loginLimiter ?? adminLoginLimiter;
+  const changePasswordLimiter =
+    dependencies.changePasswordLimiter ?? adminChangePasswordLimiter;
 
   const protectedMiddlewares: RequestHandler[] = [
     authMiddleware,
@@ -92,6 +98,7 @@ export function createAdminAuthRouter(
   router.post(
     "/admin/change-password",
     ...protectedMiddlewares,
+    changePasswordLimiter,
     validate({ body: adminChangePasswordSchema }),
     controller.changePassword,
   );

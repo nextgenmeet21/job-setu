@@ -424,6 +424,20 @@ export const adminLoginLimiter = createMongoRateLimiter({
   message: "Too many admin login attempts. Please try again after 15 minutes.",
 });
 
+// 8. Super Admin change-password throttling: 5 attempts per 15 minutes per admin account.
+// Must be mounted after admin authentication so req.admin is available.
+export const adminChangePasswordLimiter = createMongoRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => {
+    const adminId = req.admin?._id
+      ? String(req.admin._id)
+      : extractClientIp(req);
+    return `admin:change-password:${hashRateLimitIdentifier(adminId)}`;
+  },
+  message: "Too many password change attempts. Please try again after 15 minutes.",
+});
+
 export interface SendQuotaReservation {
   reserved: boolean;
   reservationId?: string;

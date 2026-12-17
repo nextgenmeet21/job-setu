@@ -186,6 +186,26 @@ export class AdminSessionRepository {
   }
 
   /**
+   * Atomically revokes all active sessions for an admin except the given one.
+   */
+  async revokeOthersForAdmin(
+    adminId: string | Types.ObjectId,
+    keepSessionId: string | Types.ObjectId,
+  ): Promise<RevokeAllAdminSessionsResult> {
+    if (!mongoose.isValidObjectId(adminId) || !mongoose.isValidObjectId(keepSessionId)) {
+      throw new Error("Valid admin_id and session id are required to revoke admin sessions.");
+    }
+
+    const result = await this.model
+      .updateMany(
+        { admin_id: adminId, _id: { $ne: keepSessionId }, revoked_at: null },
+        { $set: { revoked_at: new Date() } },
+      )
+      .exec();
+    return { revokedCount: result.modifiedCount };
+  }
+
+  /**
    * Updates last_used_at timestamp on an admin session.
    */
   async touchLastUsed(

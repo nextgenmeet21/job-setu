@@ -2113,12 +2113,18 @@ export async function runMasterDataSeeder(
   const summaries: SeedSummary[] = [];
 
   try {
-    // Step 1: Register and verify all 45 Mongoose models (already loaded via top-level imports)
-    const registeredModelCount = mongoose.modelNames().length;
-    if (registeredModelCount !== 45) {
-      throw new Error(`Expected exactly 45 registered Mongoose models, found ${registeredModelCount}.`);
+    // Step 1: Verify that every model this seeder writes to is registered.
+    // A total model count is deliberately not asserted: unrelated models are added over time.
+    const seededModels = [
+      OrganisationType, State, Organisation, QualificationLevel, Degree, Specialisation,
+      City, Category, JobRoleMaster, Skill, Certification,
+    ].map((model) => model.modelName);
+    const registered = new Set(mongoose.modelNames());
+    const missingModels = seededModels.filter((name) => !registered.has(name));
+    if (missingModels.length > 0) {
+      throw new Error(`Required Mongoose models are not registered: ${missingModels.join(", ")}.`);
     }
-    console.log(`[Step 1] Verified all ${registeredModelCount} registered Mongoose models.`);
+    console.log(`[Step 1] Verified all ${seededModels.length} required Mongoose models.`);
 
     if (shouldHalt()) {
       throw new SeederInterruptedError(summaries);

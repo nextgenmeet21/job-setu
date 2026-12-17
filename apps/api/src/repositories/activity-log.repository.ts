@@ -83,12 +83,49 @@ export class ActivityLogRepository {
   }
 
   /**
+   * Records a candidate (user) activity log entry.
+   */
+  async logUserActivity(
+    data: Omit<LogActivityInput, "admin_id"> & { user_id: string | Types.ObjectId },
+  ): Promise<void> {
+    await this.model.create({ ...data, admin_id: null });
+  }
+
+  /**
+   * Retrieves recent candidate activity with the candidate's name and email.
+   */
+  async findRecentUserActivity(options: { limit: number; skip: number }) {
+    const filter = { user_id: { $type: "objectId" as const } };
+    const [docs, total] = await Promise.all([
+      this.model
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip(options.skip)
+        .limit(options.limit)
+        .populate<{ user_id: { name?: string | null; email: string } | null }>(
+          "user_id",
+          "name email",
+        )
+        .lean()
+        .exec(),
+      this.model.countDocuments(filter).exec(),
+    ]);
+
+    const logs = docs.map(({ user_id: user, ...log }) => ({
+      ...log,
+      actor: user ? { name: user.name || user.email, email: user.email } : null,
+    }));
+    return { logs, total };
+  }
+
+  /**
    * Retrieves recent activity logs, ordered by createdAt descending.
    */
   async findRecent(
     options: FindRecentActivityLogsOptions = {},
   ): Promise<{ logs: ActivityLogDocument[]; total: number }> {
-    const filter: Record<string, unknown> = {};
+    // Admin views only: candidate activity is read through findRecentUserActivity.
+    const filter: Record<string, unknown> = { user_id: null };
 
     if (options.admin_id && mongoose.isValidObjectId(options.admin_id)) {
       filter.admin_id = options.admin_id;

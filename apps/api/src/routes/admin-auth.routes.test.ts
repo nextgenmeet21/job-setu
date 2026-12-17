@@ -102,6 +102,7 @@ describe("Admin Auth Routes", () => {
       authMiddleware: mockAuthMiddleware,
       roleMiddleware: mockRoleMiddleware,
       loginLimiter: mockPassThroughLimiter,
+      changePasswordLimiter: mockPassThroughLimiter,
     });
 
     app = express();
@@ -240,6 +241,20 @@ describe("Admin Auth Routes", () => {
       expect(res.status).toBe(200);
       expect(res.body.data.success).toBe(true);
       expect(res.body.message).toBe("Password changed successfully.");
+    });
+
+    it("rejects a new password shorter than 12 characters", async () => {
+      const res = await request(app)
+        .post("/api/v1/admin/change-password")
+        .set("Authorization", `Bearer ${"b".repeat(64)}`)
+        .send({
+          current_password: "OldPassword123!",
+          new_password: "Short123!",
+          confirm_new_password: "Short123!",
+        });
+
+      expect(res.status).toBe(400);
+      expect(mockService.changePassword).not.toHaveBeenCalled();
     });
 
     it("rejects password change if new passwords do not match", async () => {

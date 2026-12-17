@@ -5,6 +5,7 @@ import mongoose, {
 } from "mongoose";
 import { User } from "../models/user.model.js";
 import {
+  ActivityLog,
   BlobCleanupTask,
   CandidateCertification,
   CandidateEducation,
@@ -253,6 +254,7 @@ export class UserRepository {
     const normalizedEmail = email.trim().toLowerCase();
 
     // 1. Purge user-owned interaction & engagement data sequentially
+    await ActivityLog.deleteMany({ user_id: userId }, sessionOpt).exec();
     await JobMatch.deleteMany({ user_id: userId }, sessionOpt).exec();
     await SavedJob.deleteMany({ user_id: userId }, sessionOpt).exec();
     await Device.deleteMany({ user_id: userId }, sessionOpt).exec();

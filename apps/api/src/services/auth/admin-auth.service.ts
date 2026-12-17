@@ -346,6 +346,7 @@ export class AdminAuthService {
     adminId: string | Types.ObjectId,
     input: AdminChangePasswordInput,
     metadata: RequestMetadata = {},
+    currentSessionId?: string | Types.ObjectId,
   ): Promise<boolean> {
     const admin = await this.adminRepo.findById(adminId, true);
     if (!admin || !admin.password_hash) {
@@ -362,6 +363,13 @@ export class AdminAuthService {
 
     const newHash = await hashPassword(input.new_password);
     await this.adminRepo.updatePassword(adminId, newHash);
+
+    // A password change must end every other signed-in session.
+    if (currentSessionId) {
+      await this.sessionRepo.revokeOthersForAdmin(adminId, currentSessionId);
+    } else {
+      await this.sessionRepo.revokeAllForAdmin(adminId);
+    }
 
     await this.activityRepo.logActivity({
       admin_id: adminId,
@@ -483,6 +491,10 @@ export class AdminAuthService {
   /**
    * Queries activity logs for the admin.
    */
+  async getUserActivityLogs(options: { limit: number; skip: number }) {
+    return this.activityRepo.findRecentUserActivity(options);
+  }
+
   async getActivityLogs(
     adminId: string | Types.ObjectId,
     options: { limit?: number; skip?: number } = {},

@@ -7,6 +7,7 @@ import { validateEnv } from "./config/env.js";
 import { sendError } from "./utils/api-response.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import { resolveCandidateSession } from "./middleware/auth.middleware.js";
+import { recordUserActivity } from "./middleware/user-activity.middleware.js";
 import { createCandidateCookieOriginGuard } from "./middleware/candidate-cookie-origin.middleware.js";
 import {
   generalApiLimiter,
@@ -236,6 +237,7 @@ app.use(
   createCandidateCookieOriginGuard(allowedOrigins),
   resolveCandidateSession,
   generalApiLimiter,
+  recordUserActivity,
   apiV1Router,
 );
 

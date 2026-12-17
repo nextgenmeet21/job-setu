@@ -5,7 +5,13 @@ const activityLogSchema = new Schema(
     admin_id: {
       type: Schema.Types.ObjectId,
       ref: "Admin",
-      required: true,
+      default: null,
+    },
+    // Set for candidate (user) activity; null for admin activity.
+    user_id: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
     action: {
       type: String,

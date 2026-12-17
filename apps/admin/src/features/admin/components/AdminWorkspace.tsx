@@ -4,16 +4,23 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ChangeEvent,
   type FormEvent,
 } from "react";
 import Image from "next/image";
+import { AdminMobileBottomNav } from "./AdminMobileBottomNav";
+import { AdminProfileSettings } from "./AdminProfileSettings";
+import { PullToRefresh } from "./PullToRefresh";
 import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertCircle,
+  PanelLeftClose,
+  PanelLeftOpen,
+  UserCog,
   BriefcaseBusiness,
   Building2,
   CheckCircle2,
@@ -98,7 +105,8 @@ type AdminTab =
   | "master"
   | "csv"
   | "candidates"
-  | "activity";
+  | "activity"
+  | "profile";
 
 const NAV_ITEMS: Array<{
   id: AdminTab;
@@ -112,7 +120,18 @@ const NAV_ITEMS: Array<{
   { id: "csv", label: "CSV Import", icon: FileSpreadsheet },
   { id: "candidates", label: "Candidates", icon: Users },
   { id: "activity", label: "Activity Logs", icon: Activity },
+  { id: "profile", label: "My Profile", icon: UserCog },
 ];
+
+const PAGE_HEADINGS: Record<Exclude<AdminTab, "overview">, [string, string]> = {
+  jobs: ["Jobs", "Create, publish and manage government IT job listings"],
+  organisations: ["Organisations", "Manage recruiting departments, PSUs and banks"],
+  master: ["Master Data", "Manage the lookup values used across jobs and profiles"],
+  csv: ["CSV Import", "Validate and import jobs in bulk"],
+  candidates: ["Candidates", "View and manage registered users"],
+  activity: ["Activity Logs", "See what admins and users have been doing"],
+  profile: ["My Profile", "Manage your account details and password"],
+};
 
 const VALID_TABS = new Set<AdminTab>([
   "overview",
@@ -122,6 +141,7 @@ const VALID_TABS = new Set<AdminTab>([
   "csv",
   "candidates",
   "activity",
+  "profile",
 ]);
 
 const VALID_ATTENTION = new Set<AdminJobAttentionFilter>([
@@ -185,7 +205,9 @@ export function AdminWorkspace() {
   const [masterResource, setMasterResource] =
     useState<AdminMasterResource>("skills");
   const [masterMenuOpen, setMasterMenuOpen] = useState(false);
+  const [activityMenuOpen, setActivityMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const [dashboard, setDashboard] = useState<AdminDashboardStats | null>(null);
   const [dashboardLoading, setDashboardLoading] = useState(true);
@@ -254,6 +276,9 @@ export function AdminWorkspace() {
   const [activityLoading, setActivityLoading] = useState(false);
   const [activitySearch, setActivitySearch] = useState("");
   const [activityFilter, setActivityFilter] = useState("ALL");
+  const [activityType, setActivityType] = useState<"admin" | "user">("admin");
+  const activityTypeRef = useRef<"admin" | "user">("admin");
+  const activityRequestId = useRef(0);
 
   const handleAuthError = useCallback(
     (err: unknown) => {
@@ -398,10 +423,15 @@ export function AdminWorkspace() {
   );
 
   const loadActivityLogs = useCallback(async () => {
+    const requestId = ++activityRequestId.current;
     setActivityLoading(true);
+    setActivityLogs([]);
     try {
-      const items = await fetchAdminActivityLogs(60);
-      setActivityLogs(items);
+      const items = await fetchAdminActivityLogs(
+        60,
+        activityTypeRef.current,
+      );
+      if (requestId === activityRequestId.current) setActivityLogs(items);
     } catch (err) {
       if (!handleAuthError(err)) {
         setStatusMsg({
@@ -413,7 +443,7 @@ export function AdminWorkspace() {
         });
       }
     } finally {
-      setActivityLoading(false);
+      if (requestId === activityRequestId.current) setActivityLoading(false);
     }
   }, [handleAuthError]);
 
@@ -465,6 +495,10 @@ export function AdminWorkspace() {
       } else if (nextTab === "candidates") {
         void loadCandidates(1, candidateSearch);
       } else if (nextTab === "activity") {
+        const nextType = qs.get("type") === "user" ? "user" : "admin";
+        activityTypeRef.current = nextType;
+        setActivityType(nextType);
+        setActivityMenuOpen(true);
         void loadActivityLogs();
       } else if (nextTab === "overview") {
         void loadOverviewAndMaster();
@@ -525,6 +559,9 @@ export function AdminWorkspace() {
     }
     if (nextTab !== "master") {
       setMasterMenuOpen(false);
+    }
+    if (nextTab !== "activity") {
+      setActivityMenuOpen(false);
     }
     if (nextTab === "overview") {
       applyNavigationFromQuery("", { updateHistory: true });
@@ -868,7 +905,7 @@ export function AdminWorkspace() {
     : "Here\u2019s your platform overview";
 
   const sidebarBody = (
-    <div className="flex h-full flex-col bg-[#0D1F3F] text-white">
+    <div className="flex h-full flex-col bg-gradient-to-b from-[#0D1F3F] to-[#0A1833] text-white">
       <div className="flex items-center justify-between gap-2 px-4 pt-5 pb-5">
         <button
           type="button"
@@ -964,6 +1001,71 @@ export function AdminWorkspace() {
             );
           }
 
+          if (item.id === "activity") {
+            return (
+              <div key={item.id} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => setActivityMenuOpen((prev) => !prev)}
+                  aria-expanded={activityMenuOpen}
+                  className={`w-full flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                    active
+                      ? "bg-[#0866F5] font-semibold text-white shadow-xs"
+                      : "font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  <ChevronRight
+                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out ${
+                      activityMenuOpen ? "rotate-90" : "rotate-0"
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                    activityMenuOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="ml-3.5 space-y-0.5 border-l border-white/20 pl-3 py-1">
+                      {(
+                        [
+                          ["admin", "Admin logs"],
+                          ["user", "User logs"],
+                        ] as const
+                      ).map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          tabIndex={activityMenuOpen ? 0 : -1}
+                          onClick={() =>
+                            applyNavigationFromQuery(`tab=activity&type=${value}`, {
+                              updateHistory: true,
+                            })
+                          }
+                          className={`w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-white ${
+                            active && activityType === value
+                              ? "bg-white/15 font-semibold text-white"
+                              : "text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
           return (
             <button
               key={item.id}
@@ -983,12 +1085,20 @@ export function AdminWorkspace() {
       </nav>
 
       <div className="border-t border-white/15 p-4">
-        <div className="px-1">
-          <div className="truncate text-[13px] font-semibold text-white">
-            {firstName}
-          </div>
-          <div className="truncate text-[11.5px] text-slate-300">
-            {admin?.email}
+        <div className="flex items-center gap-3 px-1">
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0866F5] to-[#56AEF5] text-sm font-bold text-white"
+          >
+            {firstName.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <div className="truncate text-[13px] font-semibold text-white">
+              {firstName}
+            </div>
+            <div className="truncate text-[11.5px] text-slate-300">
+              {admin?.email}
+            </div>
           </div>
         </div>
         <button
@@ -1004,18 +1114,78 @@ export function AdminWorkspace() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F4F7FB] flex flex-col lg:flex-row">
       {/* Desktop Fixed Left Sidebar */}
-      <aside className="hidden lg:block lg:w-64 lg:shrink-0">
-        <div className="sticky top-0 h-screen">{sidebarBody}</div>
+      <aside
+        className={`hidden lg:block lg:shrink-0 transition-[width] duration-300 ease-out ${
+          sidebarCollapsed ? "lg:w-[76px]" : "lg:w-64"
+        }`}
+      >
+        <div className="sticky top-0 h-screen">
+          {sidebarCollapsed ? (
+            <div className="flex h-full flex-col items-center gap-1.5 overflow-y-auto bg-gradient-to-b from-[#0D1F3F] to-[#0A1833] py-5 text-white">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={item.label}
+                    aria-label={item.label}
+                    onClick={() => {
+                      if (item.id === "activity") {
+                        setSidebarCollapsed(false);
+                        setActivityMenuOpen(true);
+                      } else {
+                        if (item.id === "master") setSidebarCollapsed(false);
+                        switchTab(item.id);
+                      }
+                    }}
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-white ${
+                      tab === item.id
+                        ? "bg-[#0866F5] text-white"
+                        : "text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                    }`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="mt-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 text-white transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            sidebarBody
+          )}
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((prev) => !prev)}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!sidebarCollapsed}
+            className="absolute -right-3.5 top-20 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-[#102B55] shadow-md transition hover:bg-[#0866F5] hover:text-white focus-visible:outline-2 focus-visible:outline-[#0866F5]"
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </aside>
 
       {/* Mobile Header + Slide-Over Drawer */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-[#0D1F3F] px-4 py-2.5 text-white shadow-xs">
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur">
         <button
           type="button"
           onClick={() => switchTab("overview")}
-          className="flex items-center rounded-lg bg-white px-2.5 py-1 shadow-xs focus-visible:outline-2 focus-visible:outline-white"
+          className="flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[#0866F5]"
         >
           <Image
             src="/job-setu-logo.png"
@@ -1023,14 +1193,14 @@ export function AdminWorkspace() {
             width={136}
             height={36}
             priority
-            className="h-6 w-auto object-contain"
+            className="h-11 w-auto max-w-[68vw] object-contain"
           />
         </button>
         <button
           type="button"
           onClick={() => setMobileNavOpen(true)}
           aria-label="Open navigation menu"
-          className="rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0D1F3F] text-white transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
         >
           <Menu className="h-4 w-4" />
         </button>
@@ -1050,20 +1220,61 @@ export function AdminWorkspace() {
         </div>
       )}
 
+      <PullToRefresh
+        enabled={
+          !mobileNavOpen &&
+          !jobModalOpen &&
+          !orgFormOpen &&
+          ["overview", "jobs", "organisations", "candidates", "activity"].includes(tab)
+        }
+      />
+
+      {!mobileNavOpen && (
+        <AdminMobileBottomNav
+          activeTab={tab}
+          onSelect={(next) => switchTab(next)}
+        />
+      )}
+
       {/* Main Content Area */}
       <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-[1220px] px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-5 sm:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-10 space-y-5 sm:space-y-6">
           {/* Top Greeting & Action Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div
+            key={`header-${tab}`}
+            className={`animate-rise flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
+              tab === "overview"
+                ? "relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0D1F3F] via-[#102B55] to-[#0B4DAE] p-5 sm:p-7 shadow-sm"
+                : ""
+            }`}
+          >
+            {tab === "overview" && (
+              <span
+                aria-hidden="true"
+                className="animate-glow pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-[#56AEF5]/25 blur-3xl"
+              />
+            )}
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-[26px] font-bold tracking-tight text-[#102B55]">
-                {greetingText}
+              <h1
+                className={`text-xl sm:text-[26px] font-bold tracking-tight ${
+                  tab === "overview" ? "text-white" : "text-[#102B55]"
+                }`}
+              >
+                {tab === "overview" ? greetingText : PAGE_HEADINGS[tab][0]}
               </h1>
-              <p className="mt-1 text-xs sm:text-[13px] text-slate-600">
-                {dateText}
+              <p
+                className={`mt-1 text-xs sm:text-[13px] ${
+                  tab === "overview" ? "text-blue-100" : "text-slate-600"
+                }`}
+              >
+                {tab === "overview" ? dateText : PAGE_HEADINGS[tab][1]}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div
+              className={`flex-wrap items-center gap-2.5 shrink-0 ${
+                tab === "overview" || tab === "jobs" ? "flex" : "hidden"
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => switchTab("csv")}
@@ -1115,6 +1326,15 @@ export function AdminWorkspace() {
           )}
 
           <div key={tab} className="animate-panel-enter">
+          {tab === "profile" && admin && (
+            <AdminProfileSettings
+              admin={admin}
+              onUpdated={(changes) =>
+                setAdmin((prev) => (prev ? { ...prev, ...changes } : prev))
+              }
+            />
+          )}
+
           {/* OVERVIEW TAB */}
           {tab === "overview" && (
             <AdminDashboardOverview
@@ -1320,7 +1540,7 @@ export function AdminWorkspace() {
 
                   {/* Desktop table */}
                   <div className="hidden md:block overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                    <table className="w-full min-w-[680px] text-left text-xs">
                       <thead>
                         <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                           <th className="py-2.5 pr-4">Job Title</th>
@@ -1615,7 +1835,7 @@ export function AdminWorkspace() {
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                    <table className="w-full min-w-[680px] text-left text-xs">
                       <thead>
                         <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                           <th className="py-2.5 pr-4">Organisation</th>
@@ -1965,7 +2185,7 @@ export function AdminWorkspace() {
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[680px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                         <th className="py-2.5 pr-4">Candidate</th>
@@ -2087,11 +2307,14 @@ export function AdminWorkspace() {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-100">
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-[#102B55]">
-                    Admin Activity Audit Logs
+                    {activityType === "admin"
+                      ? "Admin Activity Audit Logs"
+                      : "User Activity Logs"}
                   </h2>
                   <p className="text-xs text-slate-600">
-                    Track authentication, job edits, master data updates, and
-                    bulk CSV imports.
+                    {activityType === "admin"
+                      ? "Track authentication, job edits, master data updates, and bulk CSV imports."
+                      : "Track candidate logins, profile updates, resume uploads, and saved jobs."}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -2165,7 +2388,8 @@ export function AdminWorkspace() {
                                 title={item.actor?.email || undefined}
                               >
                                 <UserCheck className="h-3 w-3 text-slate-500" />
-                                {item.actor?.name || firstName}
+                                {item.actor?.name ||
+                                  (activityType === "user" ? "Deleted user" : firstName)}
                               </span>
                               <span>·</span>
                               <span>{item.subject_type}</span>
