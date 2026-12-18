@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Edit3, Loader2, Plus, Search, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "./ConfirmDialog";
 import type { MasterLookups } from "@/lib/api-client";
 import {
   createAdminMasterItem,
@@ -58,6 +59,10 @@ export function MasterDataManager({
   );
   const [isActive, setIsActive] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<AdminMasterItem | null>(
+    null,
+  );
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const loadItems = useCallback(async () => {
     setIsLoading(true);
@@ -164,6 +169,26 @@ export function MasterDataManager({
       });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    const item = pendingDelete;
+    setIsDeleting(true);
+    try {
+      await deleteAdminMasterItem(resource, item.id);
+      onNotify({ type: "ok", text: `Deleted "${item.name}".` });
+      if (editingId === item.id) resetForm();
+      await Promise.all([loadItems(), onMutated()]);
+    } catch (err) {
+      onNotify({
+        type: "err",
+        text: err instanceof Error ? err.message : "Delete failed.",
+      });
+    } finally {
+      setIsDeleting(false);
+      setPendingDelete(null);
     }
   };
 
@@ -469,25 +494,7 @@ export function MasterDataManager({
                     <button
                       type="button"
                       title="Delete"
-                      onClick={() =>
-                        void deleteAdminMasterItem(resource, item.id)
-                          .then(async () => {
-                            onNotify({
-                              type: "ok",
-                              text: `Deleted "${item.name}".`,
-                            });
-                            await Promise.all([loadItems(), onMutated()]);
-                          })
-                          .catch((err) =>
-                            onNotify({
-                              type: "err",
-                              text:
-                                err instanceof Error
-                                  ? err.message
-                                  : "Delete failed.",
-                            }),
-                          )
-                      }
+                      onClick={() => setPendingDelete(item)}
                       className="rounded-lg border border-slate-200 p-1.5 text-red-600 hover:bg-red-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -502,6 +509,15 @@ export function MasterDataManager({
           )}
         </section>
       </div>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        busy={isDeleting}
+        title={`Delete this ${activeMeta.singular.toLowerCase()}?`}
+        message={`"${pendingDelete?.name ?? ""}" will be permanently deleted from the database. This cannot be undone. You can't delete it while it is still in use.`}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </div>
   );
 }

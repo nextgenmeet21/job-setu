@@ -2,8 +2,12 @@ import crypto from "node:crypto";
 import { Types, type Model } from "mongoose";
 import {
   Admin,
+  CandidateCertification,
+  CandidateEducation,
   CandidateProfile,
+  CandidateSkill,
   Category,
+  CategoryRelaxation,
   Certification,
   City,
   CsvImport,
@@ -13,6 +17,7 @@ import {
   JobCertification,
   JobDegree,
   JobDomicileState,
+  JobMatch,
   JobPost,
   JobRoleLink,
   JobRoleMaster,
@@ -237,6 +242,57 @@ const MASTER_LABELS: Record<string, string> = {
   degrees: "Degree",
   specialisations: "Specialisation",
   "organisation-types": "Organisation Type",
+};
+
+/**
+ * Where each master record can still be referenced. Deleting is blocked while
+ * any live row points at it, so jobs / candidates never end up with dangling ids.
+ * (Pivot rows of deleted jobs are already cleared by deleteJob.)
+ */
+const MASTER_REFERENCES: Record<
+  string,
+  Array<{ model: MasterModel; field: string; label: string }>
+> = {
+  skills: [
+    { model: CandidateSkill as unknown as MasterModel, field: "skill_id", label: "candidate skill(s)" },
+  ],
+  certifications: [
+    { model: CandidateCertification as unknown as MasterModel, field: "certification_id", label: "candidate certification(s)" },
+    { model: JobCertification as unknown as MasterModel, field: "certification_id", label: "job(s)" },
+  ],
+  "job-roles": [
+    { model: JobRoleLink as unknown as MasterModel, field: "job_role_id", label: "job(s)" },
+  ],
+  states: [
+    { model: City as unknown as MasterModel, field: "state_id", label: "city/cities" },
+    { model: Organisation as unknown as MasterModel, field: "state_id", label: "organisation(s)" },
+    { model: JobState as unknown as MasterModel, field: "state_id", label: "job(s)" },
+    { model: JobDomicileState as unknown as MasterModel, field: "state_id", label: "job domicile rule(s)" },
+    { model: CandidateProfile as unknown as MasterModel, field: "domicile_state_id", label: "candidate(s)" },
+  ],
+  cities: [
+    { model: CandidateProfile as unknown as MasterModel, field: "city_id", label: "candidate(s)" },
+  ],
+  categories: [
+    { model: CandidateProfile as unknown as MasterModel, field: "category_id", label: "candidate(s)" },
+    { model: CategoryRelaxation as unknown as MasterModel, field: "category_id", label: "category relaxation(s)" },
+    { model: JobAgeRelaxation as unknown as MasterModel, field: "category_id", label: "job age relaxation(s)" },
+  ],
+  "qualification-levels": [
+    { model: Degree as unknown as MasterModel, field: "qualification_level_id", label: "degree(s)" },
+  ],
+  degrees: [
+    { model: Specialisation as unknown as MasterModel, field: "degree_id", label: "specialisation(s)" },
+    { model: JobDegree as unknown as MasterModel, field: "degree_id", label: "job(s)" },
+    { model: CandidateEducation as unknown as MasterModel, field: "degree_id", label: "candidate education record(s)" },
+  ],
+  specialisations: [
+    { model: JobSpecialisation as unknown as MasterModel, field: "specialisation_id", label: "job(s)" },
+    { model: CandidateEducation as unknown as MasterModel, field: "specialisation_id", label: "candidate education record(s)" },
+  ],
+  "organisation-types": [
+    { model: Organisation as unknown as MasterModel, field: "organisation_type_id", label: "organisation(s)" },
+  ],
 };
 
 function masterExtraFields(
@@ -801,11 +857,8 @@ export class AdminPanelService {
       );
     }
 
-    const deleted = await Organisation.findOneAndUpdate(
-      { _id: oid, deleted_at: null },
-      { $set: { deleted_at: new Date() } },
-      { returnDocument: "after" },
-    );
+    // Hard delete: the row is removed from the database permanently.
+    const deleted = await Organisation.findOneAndDelete({ _id: oid });
     if (!deleted) {
       throw new AdminPanelError("Organisation not found.", 404);
     }
@@ -1459,26 +1512,24 @@ export class AdminPanelService {
 
   public async deleteJob(jobId: string, audit: AuditContext) {
     const jid = new Types.ObjectId(jobId);
-    const now = new Date();
-    const deleted = await Job.findOneAndUpdate(
-      { _id: jid, deleted_at: null },
-      { $set: { deleted_at: now } },
-      { returnDocument: "after" },
-    );
+    // Hard delete: remove the job and everything hanging off it permanently.
+    const deleted = await Job.findOneAndDelete({ _id: jid });
     if (!deleted) {
       throw new AdminPanelError("Job not found.", 404);
     }
 
-    await this.syncJobRelations(jid, {
-      degree_ids: [],
-      specialisation_ids: [],
-      state_ids: [],
-      domicile_state_ids: [],
-      job_role_ids: [],
-      certification_ids: [],
-      posts: [],
-      age_relaxations: [],
-    });
+    await Promise.all([
+      JobDegree.deleteMany({ job_id: jid }),
+      JobSpecialisation.deleteMany({ job_id: jid }),
+      JobState.deleteMany({ job_id: jid }),
+      JobDomicileState.deleteMany({ job_id: jid }),
+      JobRoleLink.deleteMany({ job_id: jid }),
+      JobCertification.deleteMany({ job_id: jid }),
+      JobPost.deleteMany({ job_id: jid }),
+      JobAgeRelaxation.deleteMany({ job_id: jid }),
+      JobMatch.deleteMany({ job_id: jid }),
+      SavedJob.deleteMany({ job_id: jid }),
+    ]);
 
     await activityLogRepository.logActivity({
       admin_id: audit.adminId,
@@ -1490,7 +1541,6 @@ export class AdminPanelService {
       user_agent: audit.userAgent ?? null,
     });
 
-    void recomputeMatchesForJob(jid);
     return { deleted: true, id: jobId };
   }
 
@@ -2030,11 +2080,30 @@ export class AdminPanelService {
     const Model = MASTER_REGISTRY[resource];
     if (!Model) throw new AdminPanelError("Unknown master resource.", 404);
 
-    const deleted = (await Model.findOneAndUpdate(
-      { _id: new Types.ObjectId(itemId), deleted_at: null },
-      { $set: { deleted_at: new Date(), is_active: false } },
-      { returnDocument: "after" },
-    ).lean()) as unknown as { _id: Types.ObjectId; name: string } | null;
+    const itemOid = new Types.ObjectId(itemId);
+    const usage = await Promise.all(
+      (MASTER_REFERENCES[resource] ?? []).map(async (ref) => ({
+        label: ref.label,
+        count: await ref.model.countDocuments({
+          [ref.field]: itemOid,
+          deleted_at: null,
+        }),
+      })),
+    );
+    const inUse = usage.filter((u) => u.count > 0);
+    if (inUse.length > 0) {
+      throw new AdminPanelError(
+        `Cannot delete this ${MASTER_LABELS[resource] ?? "record"}: it is used by ${inUse
+          .map((u) => `${u.count} ${u.label}`)
+          .join(", ")}. Mark it Inactive instead, or remove those first.`,
+        409,
+      );
+    }
+
+    // Hard delete: the record is removed from the database permanently.
+    const deleted = (await Model.findOneAndDelete({
+      _id: itemOid,
+    }).lean()) as unknown as { _id: Types.ObjectId; name: string } | null;
     if (!deleted) throw new AdminPanelError("Record not found.", 404);
 
     await activityLogRepository.logActivity({

@@ -6,7 +6,21 @@ import {
   adminOrganisationBodySchema,
 } from "../../validators/admin-panel.validator.js";
 import { parseCsvText, AdminPanelService } from "./admin-panel.service.js";
-import { Job, Organisation, OrganisationType, User } from "../../models/index.js";
+import {
+  CandidateProfile,
+  City,
+  Job,
+  JobDegree,
+  JobDomicileState,
+  JobMatch,
+  JobPost,
+  JobState,
+  SavedJob,
+  Organisation,
+  OrganisationType,
+  State,
+  User,
+} from "../../models/index.js";
 import { activityLogRepository } from "../../repositories/index.js";
 
 describe("Admin Panel Validators & CSV Parser", () => {
@@ -194,6 +208,83 @@ describe("AdminPanelService", () => {
         adminId: new Types.ObjectId(),
       }),
     ).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it("blocks deleting a master record that is still referenced", async () => {
+    const service = new AdminPanelService();
+    vi.spyOn(City, "countDocuments").mockResolvedValue(3 as never);
+    vi.spyOn(Organisation, "countDocuments").mockResolvedValue(1 as never);
+    vi.spyOn(JobState, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(JobDomicileState, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(CandidateProfile, "countDocuments").mockResolvedValue(0 as never);
+    const updateSpy = vi.spyOn(State, "findOneAndDelete");
+
+    await expect(
+      service.deleteMasterItem("states", new Types.ObjectId().toString(), {
+        adminId: new Types.ObjectId(),
+      }),
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      message: expect.stringContaining("3 city/cities, 1 organisation(s)"),
+    });
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  it("hard-deletes an unreferenced master record and logs it", async () => {
+    const service = new AdminPanelService();
+    const stateId = new Types.ObjectId();
+    vi.spyOn(City, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(Organisation, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(JobState, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(JobDomicileState, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(CandidateProfile, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(State, "findOneAndDelete").mockReturnValue({
+      lean: () => Promise.resolve({ _id: stateId, name: "Goa" }),
+    } as never);
+    const logSpy = vi
+      .spyOn(activityLogRepository, "logActivity")
+      .mockResolvedValue({} as never);
+
+    await service.deleteMasterItem("states", stateId.toString(), {
+      adminId: new Types.ObjectId(),
+    });
+
+    expect(logSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "delete", subject_type: "State" }),
+    );
+  });
+
+  it("hard-deletes a job and all rows that hang off it", async () => {
+    const service = new AdminPanelService();
+    const jobId = new Types.ObjectId();
+    const findDelete = vi
+      .spyOn(Job, "findOneAndDelete")
+      .mockResolvedValue({ _id: jobId, title: "ISRO Scientist" } as never);
+    const pivot = vi.spyOn(JobDegree, "deleteMany").mockResolvedValue({} as never);
+    const posts = vi.spyOn(JobPost, "deleteMany").mockResolvedValue({} as never);
+    const matches = vi.spyOn(JobMatch, "deleteMany").mockResolvedValue({} as never);
+    const saved = vi.spyOn(SavedJob, "deleteMany").mockResolvedValue({} as never);
+    vi.spyOn(activityLogRepository, "logActivity").mockResolvedValue({} as never);
+
+    // Remaining pivot models are covered by the same Promise.all; stub them lazily.
+    const models = await import("../../models/index.js");
+    for (const m of [
+      models.JobSpecialisation,
+      models.JobState,
+      models.JobDomicileState,
+      models.JobRoleLink,
+      models.JobCertification,
+      models.JobAgeRelaxation,
+    ]) {
+      vi.spyOn(m, "deleteMany").mockResolvedValue({} as never);
+    }
+
+    await service.deleteJob(jobId.toString(), { adminId: new Types.ObjectId() });
+
+    expect(findDelete).toHaveBeenCalledWith({ _id: jobId });
+    for (const spy of [pivot, posts, matches, saved]) {
+      expect(spy).toHaveBeenCalledWith({ job_id: jobId });
+    }
   });
 
   it("updates candidate status and logs admin activity", async () => {

@@ -14,6 +14,7 @@ import Image from "next/image";
 import { AdminMobileBottomNav } from "./AdminMobileBottomNav";
 import { AdminProfileSettings } from "./AdminProfileSettings";
 import { PullToRefresh } from "./PullToRefresh";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -278,6 +279,12 @@ export function AdminWorkspace() {
   const [activityFilter, setActivityFilter] = useState("ALL");
   const [activityType, setActivityType] = useState<"admin" | "user">("admin");
   const activityTypeRef = useRef<"admin" | "user">("admin");
+  const [pendingDelete, setPendingDelete] = useState<
+    | { kind: "job"; job: AdminJobListItem }
+    | { kind: "org"; org: AdminOrganisationItem }
+    | null
+  >(null);
+  const [deleting, setDeleting] = useState(false);
   const activityRequestId = useRef(0);
 
   const handleAuthError = useCallback(
@@ -650,7 +657,7 @@ export function AdminWorkspace() {
   async function handleDeleteJob(job: AdminJobListItem) {
     try {
       await deleteAdminJob(job.id);
-      setStatusMsg({ type: "ok", text: `Archived "${job.title}".` });
+      setStatusMsg({ type: "ok", text: `Deleted "${job.title}".` });
       await Promise.all([
         loadJobs(
           jobsMeta.current_page,
@@ -665,6 +672,21 @@ export function AdminWorkspace() {
         type: "err",
         text: err instanceof Error ? err.message : "Failed to delete job.",
       });
+    }
+  }
+
+  async function confirmPendingDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      if (pendingDelete.kind === "job") {
+        await handleDeleteJob(pendingDelete.job);
+      } else {
+        await handleDeleteOrg(pendingDelete.org);
+      }
+    } finally {
+      setDeleting(false);
+      setPendingDelete(null);
     }
   }
 
@@ -1468,7 +1490,7 @@ export function AdminWorkspace() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => void handleDeleteJob(job)}
+                              onClick={() => setPendingDelete({ kind: "job", job })}
                               className="rounded-lg border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-700"
                             >
                               Delete
@@ -1591,8 +1613,8 @@ export function AdminWorkspace() {
                                   </button>
                                   <button
                                     type="button"
-                                    title="Archive job"
-                                    onClick={() => void handleDeleteJob(job)}
+                                    title="Delete job"
+                                    onClick={() => setPendingDelete({ kind: "job", job })}
                                     className="rounded-lg border border-slate-200 p-1.5 text-red-600 hover:bg-red-50"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
@@ -1829,7 +1851,7 @@ export function AdminWorkspace() {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => void handleDeleteOrg(org)}
+                                  onClick={() => setPendingDelete({ kind: "org", org })}
                                   className="rounded-lg border border-slate-200 p-1.5 text-red-600 hover:bg-red-50"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -2434,6 +2456,25 @@ export function AdminWorkspace() {
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        busy={deleting}
+        title={
+          pendingDelete?.kind === "org"
+            ? "Delete this organisation?"
+            : "Delete this job?"
+        }
+        message={
+          pendingDelete?.kind === "org"
+            ? `"${pendingDelete.org.name}" will be permanently deleted from the database. This cannot be undone. You can't delete it while jobs still use it.`
+            : pendingDelete?.kind === "job"
+              ? `"${pendingDelete.job.title}" will be permanently deleted from the database, along with its posts, saved entries and matches. This cannot be undone.`
+              : ""
+        }
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => void confirmPendingDelete()}
+      />
       </div>
     </div>
   );
