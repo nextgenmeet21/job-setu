@@ -15,6 +15,7 @@ import {
   getAuthenticatedCandidate,
   type AuthUser,
 } from "@/features/auth/services/auth.service";
+import { useRouter } from "next/navigation";
 import {
   JOB_CATEGORIES,
   ORGANIZATION_GROUPS,
@@ -38,6 +39,7 @@ const ABOUT_LINKS = [
 ];
 
 export function Navbar() {
+  const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [navSearchQuery, setNavSearchQuery] = useState("");
