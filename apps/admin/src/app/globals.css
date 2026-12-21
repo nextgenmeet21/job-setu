@@ -297,3 +297,22 @@ button.surface:hover {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Visible slim horizontal scrollbar for chip rows that overflow (Master Data tabs) */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 43, 85, 0.35) transparent;
+}
+.thin-scrollbar::-webkit-scrollbar {
+  height: 6px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(16, 43, 85, 0.3);
+  border-radius: 9999px;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(8, 102, 245, 0.6);
+}

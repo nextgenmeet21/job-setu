@@ -286,6 +286,17 @@ export function AdminWorkspace() {
   >(null);
   const [deleting, setDeleting] = useState(false);
   const activityRequestId = useRef(0);
+  // Master Data chip row: keep the selected chip visible inside the scroll row.
+  const masterTabsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (tab !== "master") return;
+    const container = masterTabsRef.current;
+    const active = container?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!container || !active) return;
+    const delta = active.getBoundingClientRect().left - container.getBoundingClientRect().left;
+    const target = container.scrollLeft + delta - (container.clientWidth - active.offsetWidth) / 2;
+    container.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+  }, [tab, masterResource]);
 
   const handleAuthError = useCallback(
     (err: unknown) => {
@@ -1203,7 +1214,7 @@ export function AdminWorkspace() {
               </button>
             )}
             {tab === "master" && (
-              <div className="no-scrollbar -mx-1 flex basis-full gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Master data lists">
+              <div ref={masterTabsRef} className="thin-scrollbar -mx-1 flex basis-full gap-2 overflow-x-auto px-1 pb-2" role="tablist" aria-label="Master data lists">
                 {MASTER_RESOURCES.map((mr) => {
                   const on = masterResource === mr.key;
                   return (
