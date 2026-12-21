@@ -35,6 +35,8 @@ import {
   User,
 } from "../../models/index.js";
 import { activityLogRepository } from "../../repositories/index.js";
+import { authService } from "../auth/auth.service.js";
+import { AuthError } from "../auth/auth.types.js";
 import { recomputeMatchesForJob } from "../jobs/matching.service.js";
 
 const ACTIVE_MASTER_FILTER = { is_active: true, deleted_at: null };
@@ -55,6 +57,18 @@ export interface AuditContext {
   adminId: Types.ObjectId | string;
   ip?: string | null;
   userAgent?: string | null;
+}
+
+
+const CSV_EXPORT_MAX_ROWS = 5000;
+
+/** Quotes a CSV cell and neutralises spreadsheet formula injection (=, +, -, @). */
+function toCsvCell(value: unknown): string {
+  let text = value === null || value === undefined ? "" : String(value);
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
 function escapeRegex(value: string): string {
@@ -2236,6 +2250,112 @@ export class AdminPanelService {
       email: updated.email,
       status: updated.status,
     };
+  }
+
+  /**
+   * Soft-deletes a candidate on behalf of an admin. Reuses the self-service
+   * account deletion flow (30-day grace window, session revoke, resume cleanup).
+   */
+  public async deleteCandidate(userId: string, audit: AuditContext) {
+    const uid = new Types.ObjectId(userId);
+    const existing = await User.findOne({ _id: uid, deleted_at: null })
+      .select("email")
+      .lean();
+    if (!existing) {
+      throw new AdminPanelError("Candidate not found.", 404);
+    }
+
+    let result;
+    try {
+      result = await authService.deleteAccount(uid);
+    } catch (error) {
+      if (error instanceof AuthError) {
+        throw new AdminPanelError("Candidate not found.", 404);
+      }
+      throw error;
+    }
+
+    await activityLogRepository.logActivity({
+      admin_id: audit.adminId,
+      action: "delete",
+      subject_type: "Candidate",
+      subject_id: uid,
+      description: `Deleted candidate "${existing.email}"`,
+      ip_address: audit.ip ?? null,
+      user_agent: audit.userAgent ?? null,
+    });
+
+    return {
+      id: uid.toString(),
+      deleted: true,
+      deletion_scheduled_at: result.deletion_scheduled_at,
+    };
+  }
+
+  /** CSV export of candidates (same filters as the list, capped at 5000 rows). */
+  public async exportCandidatesCsv(query: {
+    search?: string;
+    status?: "active" | "blocked";
+    onboarding_completed?: boolean;
+  }): Promise<string> {
+    const filter: Record<string, unknown> = { deleted_at: null };
+    if (query.search) {
+      const regex = new RegExp(escapeRegex(query.search), "i");
+      filter.$or = [{ email: regex }, { name: regex }];
+    }
+    if (query.status) {
+      filter.status = query.status;
+    }
+    if (query.onboarding_completed !== undefined) {
+      filter.onboarding_completed_at = query.onboarding_completed ? { $ne: null } : null;
+    }
+
+    const users = await User.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(CSV_EXPORT_MAX_ROWS)
+      .lean();
+    const userIds = users.map((u) => u._id);
+
+    const [profiles, states, categories] = await Promise.all([
+      userIds.length > 0
+        ? CandidateProfile.find({ user_id: { $in: userIds }, deleted_at: null }).lean()
+        : Promise.resolve([]),
+      State.find({ deleted_at: null }).select("_id name").lean(),
+      Category.find({ deleted_at: null }).select("_id name").lean(),
+    ]);
+    const profileMap = new Map(profiles.map((p) => [p.user_id.toString(), p]));
+    const stateMap = new Map(states.map((s) => [s._id.toString(), s.name]));
+    const categoryMap = new Map(categories.map((c) => [c._id.toString(), c.name]));
+
+    const header = [
+      "Name",
+      "Email",
+      "Status",
+      "Onboarding completed",
+      "Profile completion %",
+      "Domicile state",
+      "Category",
+      "Signed up",
+      "Last login",
+    ];
+    const rows = users.map((u) => {
+      const prof = profileMap.get(u._id.toString());
+      return [
+        u.name ?? "",
+        u.email,
+        u.status,
+        u.onboarding_completed_at ? "Yes" : "No",
+        prof?.completion_percent ?? 0,
+        prof?.domicile_state_id ? stateMap.get(prof.domicile_state_id.toString()) ?? "" : "",
+        prof?.category_id ? categoryMap.get(prof.category_id.toString()) ?? "" : "",
+        u.createdAt ? u.createdAt.toISOString() : "",
+        u.last_login_at ? u.last_login_at.toISOString() : "",
+      ]
+        .map(toCsvCell)
+        .join(",");
+    });
+
+    return [header.map(toCsvCell).join(","), ...rows].join("\r\n");
   }
 }
 

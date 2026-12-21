@@ -532,19 +532,63 @@ export async function fetchAdminCsvImports(): Promise<CsvImportHistoryItem[]> {
   return res.data.items;
 }
 
+export interface AdminCandidateFilters {
+  search?: string;
+  status?: "active" | "blocked";
+  onboarding_completed?: "true" | "false";
+}
+
 export async function fetchAdminCandidates(params: {
   page?: number;
   per_page?: number;
-  search?: string;
-} = {}): Promise<{ items: AdminCandidateItem[]; meta: PaginationMeta }> {
+} & AdminCandidateFilters = {}): Promise<{ items: AdminCandidateItem[]; meta: PaginationMeta }> {
   const qs = new URLSearchParams();
   if (params.page) qs.set("page", String(params.page));
   if (params.per_page) qs.set("per_page", String(params.per_page));
   if (params.search) qs.set("search", params.search);
+  if (params.status) qs.set("status", params.status);
+  if (params.onboarding_completed) {
+    qs.set("onboarding_completed", params.onboarding_completed);
+  }
   const res = await adminFetchJson<AdminCandidateItem[]>(
     `/api/v1/admin/candidates?${qs.toString()}`,
   );
   return { items: res.data, meta: res.meta };
+}
+
+export async function deleteAdminCandidate(id: string): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/candidates/${id}`, { method: "DELETE" });
+}
+
+/** Downloads the filtered candidate list as a CSV file in the browser. */
+export async function downloadAdminCandidatesCsv(
+  filters: AdminCandidateFilters = {},
+): Promise<void> {
+  const token = getAdminToken();
+  if (!token) {
+    throw new AuthApiError("Admin session missing. Please sign in.", 401);
+  }
+  const qs = new URLSearchParams();
+  if (filters.search) qs.set("search", filters.search);
+  if (filters.status) qs.set("status", filters.status);
+  if (filters.onboarding_completed) {
+    qs.set("onboarding_completed", filters.onboarding_completed);
+  }
+  const res = await fetch(
+    `${getApiBase()}/api/v1/admin/candidates/export?${qs.toString()}`,
+    { cache: "no-store", headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (res.status === 401) clearAdminToken();
+  if (!res.ok) throw await parseAuthErrorResponse(res);
+
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "candidates.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 export async function updateAdminCandidateStatus(
@@ -713,4 +757,68 @@ export async function changeAdminPassword(input: {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+export type AdminUserRole = "super_admin" | "editor";
+
+export interface AdminUserItem {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminUserRole;
+  two_factor_enabled: boolean;
+  last_login_at: string | null;
+  created_at: string | null;
+}
+
+export async function fetchAdminUsers(
+  params: { page?: number; per_page?: number; search?: string; role?: AdminUserRole } = {},
+): Promise<{ items: AdminUserItem[]; meta: PaginationMeta }> {
+  const qs = new URLSearchParams();
+  qs.set("page", String(params.page ?? 1));
+  qs.set("per_page", String(params.per_page ?? 20));
+  if (params.search) qs.set("search", params.search);
+  if (params.role) qs.set("role", params.role);
+  const res = await adminFetchJson<AdminUserItem[]>(
+    `/api/v1/admin/users?${qs.toString()}`,
+  );
+  return { items: res.data, meta: res.meta };
+}
+
+export async function createAdminUser(payload: {
+  name: string;
+  email: string;
+  password: string;
+  role: AdminUserRole;
+}): Promise<AdminUserItem> {
+  const res = await adminFetchJson<AdminUserItem>("/api/v1/admin/users", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function updateAdminUser(
+  id: string,
+  payload: { name?: string; email?: string; role?: AdminUserRole },
+): Promise<AdminUserItem> {
+  const res = await adminFetchJson<AdminUserItem>(`/api/v1/admin/users/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function resetAdminUserPassword(
+  id: string,
+  newPassword: string,
+): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/users/${id}/reset-password`, {
+    method: "POST",
+    body: JSON.stringify({ new_password: newPassword }),
+  });
+}
+
+export async function deleteAdminUser(id: string): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/users/${id}`, { method: "DELETE" });
 }

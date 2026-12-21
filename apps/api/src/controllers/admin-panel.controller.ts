@@ -342,6 +342,39 @@ export class AdminPanelController {
     }
   };
 
+  public deleteCandidate = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const data = await this.service.deleteCandidate(
+        String(req.params.id),
+        getAuditContext(req),
+      );
+      sendSuccess(res, { data, message: "Candidate deleted." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public exportCandidates = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const csv = await this.service.exportCandidatesCsv(
+        req.query as unknown as Parameters<AdminPanelService["exportCandidatesCsv"]>[0],
+      );
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="candidates.csv"');
+      res.status(200).send(`\uFEFF${csv}`);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
   public getCandidateResume = async (
     req: Request,
     res: Response,

@@ -18,10 +18,13 @@ import {
   SavedJob,
   Organisation,
   OrganisationType,
+  Category,
   State,
   User,
 } from "../../models/index.js";
 import { activityLogRepository } from "../../repositories/index.js";
+import { authService } from "../auth/auth.service.js";
+import { AuthError } from "../auth/auth.types.js";
 
 describe("Admin Panel Validators & CSV Parser", () => {
   const validId = new Types.ObjectId().toString();
@@ -309,6 +312,95 @@ describe("AdminPanelService", () => {
 
     expect(res.status).toBe("active");
     expect(logSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("deletes a candidate through the account-deletion flow and logs it", async () => {
+    const service = new AdminPanelService();
+    const userId = new Types.ObjectId();
+    const adminId = new Types.ObjectId();
+    const scheduled = new Date("2027-01-20T00:00:00.000Z");
+
+    vi.spyOn(User, "findOne").mockReturnValue({
+      select: () => ({ lean: async () => ({ _id: userId, email: "gone@example.com" }) }),
+    } as never);
+    const deleteSpy = vi.spyOn(authService, "deleteAccount").mockResolvedValue({
+      deleted: true,
+      deletion_scheduled_at: scheduled,
+    } as never);
+    const logSpy = vi
+      .spyOn(activityLogRepository, "logActivity")
+      .mockResolvedValue({} as never);
+
+    const res = await service.deleteCandidate(userId.toString(), { adminId });
+
+    expect(deleteSpy).toHaveBeenCalledTimes(1);
+    expect(res).toMatchObject({ id: userId.toString(), deleted: true });
+    expect(logSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "delete", subject_type: "Candidate" }),
+    );
+  });
+
+  it("returns 404 when deleting a missing or already deleted candidate", async () => {
+    const service = new AdminPanelService();
+    const userId = new Types.ObjectId();
+
+    vi.spyOn(User, "findOne").mockReturnValue({
+      select: () => ({ lean: async () => null }),
+    } as never);
+    await expect(
+      service.deleteCandidate(userId.toString(), { adminId: new Types.ObjectId() }),
+    ).rejects.toMatchObject({ statusCode: 404 });
+
+    vi.spyOn(User, "findOne").mockReturnValue({
+      select: () => ({ lean: async () => ({ _id: userId, email: "x@example.com" }) }),
+    } as never);
+    vi.spyOn(authService, "deleteAccount").mockRejectedValue(new AuthError("already"));
+    await expect(
+      service.deleteCandidate(userId.toString(), { adminId: new Types.ObjectId() }),
+    ).rejects.toMatchObject({ statusCode: 404 });
+  });
+
+  it("exports candidates as CSV and neutralises formula injection", async () => {
+    const service = new AdminPanelService();
+    const userId = new Types.ObjectId();
+    const stateId = new Types.ObjectId();
+
+    vi.spyOn(User, "find").mockReturnValue({
+      sort: () => ({
+        limit: () => ({
+          lean: async () => [
+            {
+              _id: userId,
+              name: '=HYPERLINK("http://evil")',
+              email: "a@example.com",
+              status: "active",
+              onboarding_completed_at: new Date(),
+              createdAt: new Date("2026-12-01T00:00:00.000Z"),
+              last_login_at: null,
+            },
+          ],
+        }),
+      }),
+    } as never);
+    vi.spyOn(CandidateProfile, "find").mockReturnValue({
+      lean: async () => [
+        { user_id: userId, completion_percent: 80, domicile_state_id: stateId, category_id: null },
+      ],
+    } as never);
+    vi.spyOn(State, "find").mockReturnValue({
+      select: () => ({ lean: async () => [{ _id: stateId, name: "Gujarat" }] }),
+    } as never);
+    vi.spyOn(Category, "find").mockReturnValue({
+      select: () => ({ lean: async () => [] }),
+    } as never);
+
+    const csv = await service.exportCandidatesCsv({});
+    const [header, row] = csv.split("\r\n");
+
+    expect(header).toContain('"Email"');
+    expect(row).toContain("\"'=HYPERLINK(");
+    expect(row).toContain('"Gujarat"');
+    expect(row).toContain('"80"');
   });
 
   it("computes IST window bounds including today start through +7 days end", () => {

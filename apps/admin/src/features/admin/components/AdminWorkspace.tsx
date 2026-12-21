@@ -37,6 +37,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  ShieldCheck,
   Star,
   Trash2,
   Users,
@@ -55,6 +56,8 @@ import {
   downloadAdminCsvTemplate,
   duplicateAdminJob,
   fetchAdminActivityLogs,
+  deleteAdminCandidate,
+  downloadAdminCandidatesCsv,
   fetchAdminCandidateResume,
   fetchAdminCandidates,
   fetchAdminCsvImports,
@@ -84,6 +87,7 @@ import {
 } from "@/features/admin/services/admin.service";
 import { AdminDashboardOverview } from "@/features/admin/components/AdminDashboardOverview";
 import { AdminJobModal } from "@/features/admin/components/AdminJobModal";
+import { AdminUsersManager } from "@/features/admin/components/AdminUsersManager";
 import { AmbientBackground } from "@/features/admin/components/shell/AmbientBackground";
 import { AdminTopBar } from "@/features/admin/components/shell/AdminTopBar";
 import { PillButton } from "@/features/admin/components/shell/PillButton";
@@ -108,6 +112,7 @@ type AdminTab =
   | "master"
   | "csv"
   | "candidates"
+  | "admin-users"
   | "activity"
   | "profile";
 
@@ -122,6 +127,7 @@ const NAV_ITEMS: Array<{
   { id: "master", label: "Master Data", icon: Database },
   { id: "csv", label: "CSV Import", icon: FileSpreadsheet },
   { id: "candidates", label: "Candidates", icon: Users },
+  { id: "admin-users", label: "Admin Users", icon: ShieldCheck },
   { id: "activity", label: "Activity Logs", icon: Activity },
   { id: "profile", label: "My Profile", icon: UserCog },
 ];
@@ -132,6 +138,7 @@ const PAGE_HEADINGS: Record<Exclude<AdminTab, "overview">, [string, string]> = {
   master: ["Master Data", "Manage the lookup values used across jobs and profiles"],
   csv: ["CSV Import", "Validate and import jobs in bulk"],
   candidates: ["Candidates", "View and manage registered users"],
+  "admin-users": ["Admin Users", "Create and manage admin accounts and roles"],
   activity: ["Activity Logs", "See what admins and users have been doing"],
   profile: ["My Profile", "Manage your account details and password"],
 };
@@ -143,6 +150,7 @@ const VALID_TABS = new Set<AdminTab>([
   "master",
   "csv",
   "candidates",
+  "admin-users",
   "activity",
   "profile",
 ]);
@@ -204,6 +212,10 @@ export function AdminWorkspace() {
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
+  // Admin Users management is Super Admin only (the API enforces it too).
+  const visibleNavItems = NAV_ITEMS.filter(
+    (item) => item.id !== "admin-users" || admin?.role === "super_admin",
+  );
   const [tab, setTab] = useState<AdminTab>("overview");
   const [masterResource, setMasterResource] =
     useState<AdminMasterResource>("skills");
@@ -271,6 +283,9 @@ export function AdminWorkspace() {
     useState<PaginationMeta>(EMPTY_META);
   const [candidateSearch, setCandidateSearch] = useState("");
   const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [candidateStatus, setCandidateStatus] = useState<"" | "active" | "blocked">("");
+  const [candidateOnboarding, setCandidateOnboarding] = useState<"" | "true" | "false">("");
+  const [candidateExporting, setCandidateExporting] = useState(false);
 
   // Activity Logs tab state
   const [activityLogs, setActivityLogs] = useState<AdminActivityLogItem[]>([]);
@@ -282,6 +297,7 @@ export function AdminWorkspace() {
   const [pendingDelete, setPendingDelete] = useState<
     | { kind: "job"; job: AdminJobListItem }
     | { kind: "org"; org: AdminOrganisationItem }
+    | { kind: "candidate"; candidate: AdminCandidateItem }
     | null
   >(null);
   const [deleting, setDeleting] = useState(false);
@@ -413,13 +429,20 @@ export function AdminWorkspace() {
   }, [handleAuthError]);
 
   const loadCandidates = useCallback(
-    async (page = 1, searchVal = candidateSearch) => {
+    async (
+      page = 1,
+      searchVal = candidateSearch,
+      statusVal: "" | "active" | "blocked" = candidateStatus,
+      onboardingVal: "" | "true" | "false" = candidateOnboarding,
+    ) => {
       setCandidatesLoading(true);
       try {
         const res = await fetchAdminCandidates({
           page,
           per_page: 20,
           search: searchVal || undefined,
+          status: statusVal || undefined,
+          onboarding_completed: onboardingVal || undefined,
         });
         setCandidates(res.items);
         setCandidateMeta(res.meta);
@@ -437,7 +460,7 @@ export function AdminWorkspace() {
         setCandidatesLoading(false);
       }
     },
-    [candidateSearch, handleAuthError],
+    [candidateSearch, candidateStatus, candidateOnboarding, handleAuthError],
   );
 
   const loadActivityLogs = useCallback(async () => {
@@ -692,6 +715,8 @@ export function AdminWorkspace() {
     try {
       if (pendingDelete.kind === "job") {
         await handleDeleteJob(pendingDelete.job);
+      } else if (pendingDelete.kind === "candidate") {
+        await handleDeleteCandidate(pendingDelete.candidate);
       } else {
         await handleDeleteOrg(pendingDelete.org);
       }
@@ -853,6 +878,37 @@ export function AdminWorkspace() {
     }
   }
 
+  async function handleDeleteCandidate(c: AdminCandidateItem) {
+    try {
+      await deleteAdminCandidate(c.id);
+      setStatusMsg({ type: "ok", text: `Deleted candidate ${c.email}.` });
+      await loadCandidates(candidateMeta.current_page, candidateSearch);
+    } catch (err) {
+      setStatusMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Failed to delete candidate.",
+      });
+    }
+  }
+
+  async function handleExportCandidates() {
+    setCandidateExporting(true);
+    try {
+      await downloadAdminCandidatesCsv({
+        search: candidateSearch || undefined,
+        status: candidateStatus || undefined,
+        onboarding_completed: candidateOnboarding || undefined,
+      });
+    } catch (err) {
+      setStatusMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Failed to export candidates.",
+      });
+    } finally {
+      setCandidateExporting(false);
+    }
+  }
+
   async function handleDownloadCandidateResume(candidateId: string) {
     try {
       const { download_url } = await fetchAdminCandidateResume(candidateId);
@@ -962,7 +1018,7 @@ export function AdminWorkspace() {
         aria-label="Admin sidebar navigation"
         className="no-scrollbar flex-1 space-y-1 px-3 overflow-y-auto pb-4"
       >
-        {NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
 
@@ -1030,7 +1086,7 @@ export function AdminWorkspace() {
         <div className="relative h-full">
           {sidebarCollapsed ? (
             <div className="flex h-full flex-col items-center gap-1.5 overflow-y-auto bg-gradient-to-b from-[#0D1F3F] to-[#0A1833] py-5 text-white">
-              {NAV_ITEMS.map((item) => {
+              {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
@@ -2155,6 +2211,47 @@ export function AdminWorkspace() {
                 >
                   Search
                 </button>
+                <select
+                  aria-label="Filter by status"
+                  value={candidateStatus}
+                  onChange={(e) => {
+                    const next = e.target.value as "" | "active" | "blocked";
+                    setCandidateStatus(next);
+                    void loadCandidates(1, candidateSearch, next, candidateOnboarding);
+                  }}
+                  className="min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700"
+                >
+                  <option value="">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="blocked">Blocked</option>
+                </select>
+                <select
+                  aria-label="Filter by onboarding"
+                  value={candidateOnboarding}
+                  onChange={(e) => {
+                    const next = e.target.value as "" | "true" | "false";
+                    setCandidateOnboarding(next);
+                    void loadCandidates(1, candidateSearch, candidateStatus, next);
+                  }}
+                  className="min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700"
+                >
+                  <option value="">All onboarding</option>
+                  <option value="true">Onboarded</option>
+                  <option value="false">Incomplete</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={candidateExporting}
+                  onClick={() => void handleExportCandidates()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-4 py-2.5 text-xs font-bold text-[#102B55] hover:bg-white disabled:opacity-60"
+                >
+                  {candidateExporting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  Export CSV
+                </button>
                 <span className="ml-auto rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 tabular-nums">
                   Total {candidateMeta.total.toLocaleString("en-IN")} registered
                 </span>
@@ -2271,6 +2368,17 @@ export function AdminWorkspace() {
                               >
                                 {c.status === "active" ? "Block" : "Unblock"}
                               </button>
+                              <button
+                                type="button"
+                                title="Delete candidate"
+                                aria-label={`Delete candidate ${c.email}`}
+                                onClick={() =>
+                                  setPendingDelete({ kind: "candidate", candidate: c })
+                                }
+                                className="rounded-full border border-slate-300 bg-white/80 p-1.5 text-red-600 hover:bg-red-50"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -2319,6 +2427,11 @@ export function AdminWorkspace() {
                 </div>
               )}
             </div>
+          )}
+
+          {/* ADMIN USERS TAB (super admin only) */}
+          {tab === "admin-users" && admin?.role === "super_admin" && (
+            <AdminUsersManager currentAdminId={admin.id} onNotify={setStatusMsg} />
           )}
 
           {/* ACTIVITY LOGS TAB */}
@@ -2474,10 +2587,14 @@ export function AdminWorkspace() {
         title={
           pendingDelete?.kind === "org"
             ? "Delete this organisation?"
-            : "Delete this job?"
+            : pendingDelete?.kind === "candidate"
+              ? "Delete this candidate?"
+              : "Delete this job?"
         }
         message={
-          pendingDelete?.kind === "org"
+          pendingDelete?.kind === "candidate"
+            ? `${pendingDelete.candidate.email} will be signed out everywhere and their account scheduled for permanent deletion in 30 days. Their resume file is removed.`
+            : pendingDelete?.kind === "org"
             ? `"${pendingDelete.org.name}" will be permanently deleted from the database. This cannot be undone. You can't delete it while jobs still use it.`
             : pendingDelete?.kind === "job"
               ? `"${pendingDelete.job.title}" will be permanently deleted from the database, along with its posts, saved entries and matches. This cannot be undone.`
