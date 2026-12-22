@@ -17,6 +17,20 @@ export interface CandidateProfileSummary {
   completion_percent: number;
 }
 
+/** Checks whether a candidate account has verified its email and is active. */
+export function isCandidateVerified(user: AuthUser | null | undefined): boolean {
+  return Boolean(
+    user?.email_verified_at && (!user.status || user.status === "active"),
+  );
+}
+
+/** Checks whether the candidate has finished onboarding. */
+export function isCandidateOnboardingCompleted(
+  user: AuthUser | null | undefined,
+): boolean {
+  return Boolean(user?.onboarding_completed_at);
+}
+
 export interface RequestOtpResult {
   success: boolean;
   message: string;

@@ -4,18 +4,17 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Search,
   Menu,
   X,
   ChevronDown,
   ChevronRight,
-  ArrowUpRight,
+  ArrowRight,
 } from "lucide-react";
 import {
   getAuthenticatedCandidate,
+  isCandidateVerified,
   type AuthUser,
 } from "@/features/auth/services/auth.service";
-import { useRouter } from "next/navigation";
 import {
   JOB_CATEGORIES,
   ORGANIZATION_GROUPS,
@@ -39,10 +38,7 @@ const ABOUT_LINKS = [
 ];
 
 export function Navbar() {
-  const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [navSearchQuery, setNavSearchQuery] = useState("");
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const [activeNav, setActiveNav] = useState<ActiveNavKey>("home");
   const [isScrolled, setIsScrolled] = useState(false);
@@ -53,7 +49,7 @@ export function Navbar() {
     let mounted = true;
     getAuthenticatedCandidate()
       .then((me) => {
-        if (mounted && me?.user) {
+        if (mounted && me?.user && isCandidateVerified(me.user)) {
           setAuthUser(me.user);
         }
       })
@@ -103,7 +99,6 @@ export function Navbar() {
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === "Escape") {
       setIsMobileMenuOpen(false);
-      setIsSearchOpen(false);
       setOpenDropdown(null);
     }
   }, []);
@@ -129,12 +124,6 @@ export function Navbar() {
     setOpenDropdown(null);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSearchOpen(false);
-    dispatchJobFilter({ search: navSearchQuery });
-  };
-
   return (
     <header
       ref={navRef}
@@ -151,36 +140,36 @@ export function Navbar() {
       />
 
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
-        <div className="flex h-[82px] items-center justify-between gap-4 lg:h-[88px]">
+        <div className="flex h-[82px] items-center justify-between gap-4 lg:h-[92px]">
           {/* Job Setu Logo */}
           <Link
             href="/"
             aria-label="Job Setu Home"
-            className="flex shrink-0 items-center rounded-xl py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]"
+            className="flex shrink-0 items-center rounded-2xl py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]"
           >
             <Image
               src="/job-setu-logo.png"
               alt="Job Setu - Government IT Jobs Platform"
-              width={260}
-              height={72}
+              width={360}
+              height={100}
               priority
-              className="h-12 w-auto object-contain transition-transform duration-200 hover:scale-[1.02] sm:h-14 lg:h-[60px]"
+              className="h-[58px] w-auto object-contain transition-transform duration-200 hover:scale-[1.02] sm:h-[66px] lg:h-[74px]"
             />
           </Link>
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden items-center gap-1.5 rounded-full border border-slate-200/80 bg-[#F5F7FA]/90 p-1.5 xl:flex"
+            className="hidden items-center gap-1.5 rounded-full border border-[#DCE6F5] bg-[#F4F8FF]/90 px-2 py-1.5 shadow-[0_4px_16px_-6px_rgba(16,43,85,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] lg:flex xl:gap-3 xl:px-2.5"
             aria-label="Main navigation"
           >
             <Link
               href="/"
               onClick={() => setActiveNav("home")}
               aria-current={activeNav === "home" ? "page" : undefined}
-              className={`rounded-full px-4 py-2 text-sm font-bold transition-all duration-200 ${
+              className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-sm transition-all duration-200 xl:px-6 ${
                 activeNav === "home"
-                  ? "bg-white text-[#0866F5] shadow-xs"
-                  : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                  ? "bg-white font-bold text-[#0866F5] shadow-[0_2px_10px_-2px_rgba(8,102,245,0.2)] ring-1 ring-[#0866F5]/12"
+                  : "font-semibold text-[#102B55] hover:bg-white/80 hover:text-[#0866F5]"
               }`}
             >
               Home
@@ -196,10 +185,10 @@ export function Navbar() {
                   )
                 }
                 aria-expanded={openDropdown === "organizations"}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm transition-all duration-200 xl:px-6 ${
                   activeNav === "organizations" || openDropdown === "organizations"
-                    ? "bg-white font-bold text-[#0866F5] shadow-xs"
-                    : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                    ? "bg-white font-bold text-[#0866F5] shadow-[0_2px_10px_-2px_rgba(8,102,245,0.2)] ring-1 ring-[#0866F5]/12"
+                    : "font-semibold text-[#102B55] hover:bg-white/80 hover:text-[#0866F5]"
                 }`}
               >
                 <span>Organizations</span>
@@ -212,7 +201,7 @@ export function Navbar() {
               </button>
 
               {openDropdown === "organizations" && (
-                <div className="absolute left-0 top-full mt-2.5 w-80 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_24px_48px_-20px_rgba(16,43,85,0.28)] animate-fade-in">
+                <div className="absolute left-0 top-full mt-3 w-80 rounded-2xl border border-[#DCE6F5] bg-white p-2 shadow-[0_24px_48px_-18px_rgba(16,43,85,0.22)] animate-fade-in">
                   {ORGANIZATION_GROUPS.map((org) => (
                     <button
                       key={org.id}
@@ -246,10 +235,10 @@ export function Navbar() {
                   )
                 }
                 aria-expanded={openDropdown === "categories"}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm transition-all duration-200 xl:px-6 ${
                   activeNav === "categories" || openDropdown === "categories"
-                    ? "bg-white font-bold text-[#0866F5] shadow-xs"
-                    : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                    ? "bg-white font-bold text-[#0866F5] shadow-[0_2px_10px_-2px_rgba(8,102,245,0.2)] ring-1 ring-[#0866F5]/12"
+                    : "font-semibold text-[#102B55] hover:bg-white/80 hover:text-[#0866F5]"
                 }`}
               >
                 <span>Job Categories</span>
@@ -262,7 +251,7 @@ export function Navbar() {
               </button>
 
               {openDropdown === "categories" && (
-                <div className="absolute left-0 top-full mt-2.5 grid w-[440px] grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-[0_24px_48px_-20px_rgba(16,43,85,0.28)] animate-fade-in">
+                <div className="absolute left-0 top-full mt-3 grid w-[440px] grid-cols-2 gap-1 rounded-2xl border border-[#DCE6F5] bg-white p-2.5 shadow-[0_24px_48px_-18px_rgba(16,43,85,0.22)] animate-fade-in">
                   {JOB_CATEGORIES.map((cat) => (
                     <button
                       key={cat.id}
@@ -293,10 +282,10 @@ export function Navbar() {
                   )
                 }
                 aria-expanded={openDropdown === "resources"}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm transition-all duration-200 xl:px-6 ${
                   activeNav === "resources" || openDropdown === "resources"
-                    ? "bg-white font-bold text-[#0866F5] shadow-xs"
-                    : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                    ? "bg-white font-bold text-[#0866F5] shadow-[0_2px_10px_-2px_rgba(8,102,245,0.2)] ring-1 ring-[#0866F5]/12"
+                    : "font-semibold text-[#102B55] hover:bg-white/80 hover:text-[#0866F5]"
                 }`}
               >
                 <span>Resources</span>
@@ -309,7 +298,7 @@ export function Navbar() {
               </button>
 
               {openDropdown === "resources" && (
-                <div className="absolute left-0 top-full mt-2.5 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_24px_48px_-20px_rgba(16,43,85,0.28)] animate-fade-in">
+                <div className="absolute left-0 top-full mt-3 w-60 rounded-2xl border border-[#DCE6F5] bg-white p-2 shadow-[0_24px_48px_-18px_rgba(16,43,85,0.22)] animate-fade-in">
                   {RESOURCE_LINKS.map((item) => (
                     <a
                       key={item.label}
@@ -335,10 +324,10 @@ export function Navbar() {
                   setOpenDropdown((prev) => (prev === "about" ? null : "about"))
                 }
                 aria-expanded={openDropdown === "about"}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm transition-all duration-200 xl:px-6 ${
                   activeNav === "about" || openDropdown === "about"
-                    ? "bg-white font-bold text-[#0866F5] shadow-xs"
-                    : "text-[#102B55] hover:bg-white hover:text-[#0866F5]"
+                    ? "bg-white font-bold text-[#0866F5] shadow-[0_2px_10px_-2px_rgba(8,102,245,0.2)] ring-1 ring-[#0866F5]/12"
+                    : "font-semibold text-[#102B55] hover:bg-white/80 hover:text-[#0866F5]"
                 }`}
               >
                 <span>About</span>
@@ -351,7 +340,7 @@ export function Navbar() {
               </button>
 
               {openDropdown === "about" && (
-                <div className="absolute right-0 top-full mt-2.5 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_24px_48px_-20px_rgba(16,43,85,0.28)] animate-fade-in">
+                <div className="absolute right-0 top-full mt-3 w-64 rounded-2xl border border-[#DCE6F5] bg-white p-2 shadow-[0_24px_48px_-18px_rgba(16,43,85,0.22)] animate-fade-in">
                   {ABOUT_LINKS.map((item) => (
                     <a
                       key={item.label}
@@ -371,82 +360,51 @@ export function Navbar() {
           </nav>
 
           {/* Desktop Right Actions */}
-          <div className="hidden shrink-0 items-center gap-3 xl:flex">
-            <button
-              type="button"
-              onClick={() => setIsSearchOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
-              aria-label="Toggle job search"
-              aria-expanded={isSearchOpen}
-            >
-              <Search className="h-4 w-4" strokeWidth={2.2} />
-            </button>
-
+          <div className="hidden shrink-0 items-center gap-3 lg:flex">
             {authUser ? (
               <>
                 <Link
                   href={authUser.onboarding_completed_at ? "/profile" : "/onboarding"}
-                  className="inline-flex h-10 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white px-5 text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
+                  className="inline-flex h-11 items-center justify-center rounded-full border border-[#DCE6F5] bg-white px-5 text-sm font-bold text-[#102B55] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
                 >
                   {authUser.onboarding_completed_at ? "My Profile" : "Setup Profile"}
                 </Link>
 
                 <Link
                   href={authUser.onboarding_completed_at ? "/dashboard" : "/onboarding"}
-                  className="group/btn inline-flex h-10 items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold whitespace-nowrap text-white shadow-sm transition-colors duration-300 hover:bg-[#0866F5]"
+                  className="group/btn inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_12px_24px_-6px_rgba(8,102,245,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
                 >
                   <span>
                     {authUser.onboarding_completed_at ? "Dashboard" : "Continue Setup"}
                   </span>
-                  <span
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                    strokeWidth={2.3}
                     aria-hidden="true"
-                    className="grid h-7 w-7 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
-                  >
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
+                  />
                 </Link>
               </>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="inline-flex h-10 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white px-5 text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
-                >
-                  Login
-                </Link>
-
-                <Link
-                  href="/login"
-                  className="group/btn inline-flex h-10 items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold whitespace-nowrap text-white shadow-sm transition-colors duration-300 hover:bg-[#0866F5]"
-                >
-                  <span>Create Free Account</span>
-                  <span
-                    aria-hidden="true"
-                    className="grid h-7 w-7 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
-                  >
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </Link>
-              </>
+              <Link
+                href="/login"
+                className="group/btn inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_12px_24px_-6px_rgba(8,102,245,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
+              >
+                <span>Get Started</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                  strokeWidth={2.3}
+                  aria-hidden="true"
+                />
+              </Link>
             )}
           </div>
 
-          {/* Mobile & Tablet Action Buttons */}
-          <div className="flex items-center gap-2 xl:hidden">
-            <button
-              type="button"
-              onClick={() => setIsSearchOpen((prev) => !prev)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-[#102B55] transition-colors hover:bg-[#EFF7FF] hover:text-[#0866F5]"
-              aria-label="Toggle search"
-              aria-expanded={isSearchOpen}
-            >
-              <Search className="h-4 w-4" />
-            </button>
-
+          {/* Mobile & Tablet Menu Button */}
+          <div className="flex items-center lg:hidden">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-[#102B55] transition-colors hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DCE6F5] bg-[#F8FAFF] text-[#102B55] shadow-xs transition-colors hover:border-[#0866F5]/40 hover:bg-[#EFF7FF] hover:text-[#0866F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]"
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMobileMenuOpen}
             >
@@ -455,47 +413,9 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Expandable Search Bar */}
-        {isSearchOpen && (
-          <div className="border-t border-slate-100 py-3.5 animate-fade-in">
-            <form
-              onSubmit={handleSearchSubmit}
-              className="mx-auto flex max-w-2xl items-center gap-2"
-            >
-              <div className="flex flex-1 items-center gap-2.5 rounded-full border border-slate-200 bg-[#F5F7FA] px-4 py-2.5 focus-within:border-[#0866F5] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0866F5]/15">
-                <Search className="h-4 w-4 shrink-0 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Search government IT jobs by role, organization, or city..."
-                  value={navSearchQuery}
-                  onChange={(e) => setNavSearchQuery(e.target.value)}
-                  autoFocus
-                  className="w-full min-w-0 bg-transparent text-sm text-[#102B55] outline-none placeholder:text-slate-400"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[#0866F5] px-5 text-sm font-bold text-white transition-colors hover:bg-[#0654cc]"
-              >
-                Search
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(false)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100"
-                aria-label="Close search"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </form>
-          </div>
-        )}
-
         {/* Mobile Navigation Drawer */}
         <div
-          className={`overflow-hidden transition-all duration-300 ease-in-out xl:hidden ${
+          className={`overflow-hidden transition-all duration-300 ease-in-out lg:hidden ${
             isMobileMenuOpen
               ? "max-h-[600px] border-t border-slate-200 py-4 opacity-100"
               : "pointer-events-none max-h-0 py-0 opacity-0"
@@ -510,7 +430,6 @@ export function Navbar() {
               { label: "How Job Setu Works", href: "#how-it-works" },
               { label: "Why Choose Job Setu", href: "#why-choose" },
               { label: "Email Job Alerts", href: "#job-alerts" },
-              { label: "Get Started", href: "#create-account" },
             ].map((link) => (
               <Link
                 key={link.label}
@@ -530,7 +449,7 @@ export function Navbar() {
                 <Link
                   href={authUser.onboarding_completed_at ? "/profile" : "/onboarding"}
                   onClick={closeAllMenus}
-                  className="inline-flex h-11 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
+                  className="inline-flex h-11.5 items-center justify-center rounded-full border border-[#DCE6F5] bg-white text-sm font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
                 >
                   {authUser.onboarding_completed_at ? "My Profile" : "Setup Profile"}
                 </Link>
@@ -538,33 +457,23 @@ export function Navbar() {
                 <Link
                   href={authUser.onboarding_completed_at ? "/dashboard" : "/onboarding"}
                   onClick={closeAllMenus}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#102B55] text-sm font-bold text-white transition-colors hover:bg-[#0866F5]"
+                  className="group/btn inline-flex h-11.5 items-center justify-center gap-2 rounded-full bg-[#0866F5] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.45)] transition-all hover:bg-[#0654CC]"
                 >
                   <span>
                     {authUser.onboarding_completed_at ? "Go to Dashboard" : "Continue Setup"}
                   </span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" strokeWidth={2.3} />
                 </Link>
               </>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  onClick={closeAllMenus}
-                  className="inline-flex h-11 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF]"
-                >
-                  Login
-                </Link>
-
-                <Link
-                  href="/login"
-                  onClick={closeAllMenus}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#102B55] text-sm font-bold text-white transition-colors hover:bg-[#0866F5]"
-                >
-                  <span>Create Free Account</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </>
+              <Link
+                href="/login"
+                onClick={closeAllMenus}
+                className="group/btn inline-flex h-11.5 items-center justify-center gap-2 rounded-full bg-[#0866F5] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.45)] transition-all hover:bg-[#0654CC]"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="h-4 w-4" strokeWidth={2.3} />
+              </Link>
             )}
           </div>
         </div>

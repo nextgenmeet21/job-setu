@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowUpRight,
+  ArrowRight,
   Compass,
   ShieldCheck,
   CheckCircle2,
@@ -55,20 +55,19 @@ export function CtaSection() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   href="/login"
-                  className="group/btn inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-2 pl-6 text-sm font-bold text-white shadow-[0_18px_35px_-16px_rgba(16,43,85,0.45)] transition-colors duration-300 hover:bg-[#0866F5] sm:text-base"
+                  className="group/btn inline-flex h-12.5 items-center justify-center gap-2.5 rounded-full bg-[#0866F5] px-7 text-sm font-bold text-white shadow-[0_12px_26px_-8px_rgba(8,102,245,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_16px_30px_-8px_rgba(8,102,245,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2 sm:text-base"
                 >
-                  <span>Create Free Account</span>
-                  <span
+                  <span>Get Started</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                    strokeWidth={2.3}
                     aria-hidden="true"
-                    className="grid h-9 w-9 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
+                  />
                 </Link>
 
                 <a
                   href="#latest-jobs"
-                  className="inline-flex h-13 items-center justify-center gap-2 rounded-full border-[1.5px] border-[#0866F5] bg-white px-7 text-sm font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF] sm:text-base"
+                  className="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-[#D4E4FA] bg-white px-7 text-sm font-bold text-[#102B55] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2 sm:text-base"
                 >
                   <Compass className="h-4 w-4" aria-hidden="true" />
                   <span>Explore All Jobs</span>

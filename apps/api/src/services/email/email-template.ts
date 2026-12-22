@@ -60,49 +60,88 @@ This is an automated system notification. Please do not reply directly to this e
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>JOB SETU Verification Code</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;">
-  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f8fafc; padding: 40px 16px;">
+<body style="margin: 0; padding: 0; background-color: #EFF7FF; font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;">
+  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #EFF7FF; background-image: linear-gradient(180deg, #EFF7FF 0%, #F5F7FA 100%); padding: 36px 16px;">
     <tr>
       <td align="center">
         <!-- Main Card Container -->
-        <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width: 580px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+        <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color: #ffffff; border: 1px solid #DCE6F5; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 44px -20px rgba(16, 43, 85, 0.16);">
+          <!-- Civic Brand Top Accent Strip -->
+          <tr>
+            <td style="height: 4px; background-color: #0866F5; background-image: linear-gradient(90deg, #FF8A00 0%, #0866F5 50%, #12B76A 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+          </tr>
+
           <!-- Header -->
           <tr>
-            <td style="background-color: #0f172a; padding: 28px 32px; text-align: left;">
-              <h1 style="margin: 0; color: #ffffff; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">JOB SETU</h1>
-              <p style="margin: 6px 0 0; color: #94a3b8; font-size: 13px; font-weight: 400; line-height: 18px;">Government &amp; Public Sector Career Opportunities</p>
+            <td style="background-color: #F8FBFF; background-image: linear-gradient(180deg, #FFFFFF 0%, #F4F8FF 100%); border-bottom: 1px solid #E5EEF9; padding: 24px 32px;">
+              <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="left" valign="middle">
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td valign="middle" style="padding-right: 12px;">
+                          <div style="width: 40px; height: 40px; border-radius: 11px; background-color: #0866F5; background-image: linear-gradient(135deg, #102B55 0%, #0866F5 100%); color: #ffffff; font-size: 16px; font-weight: 800; line-height: 40px; text-align: center; letter-spacing: -0.5px;">JS</div>
+                        </td>
+                        <td valign="middle">
+                          <div style="margin: 0; color: #102B55; font-size: 20px; font-weight: 800; letter-spacing: -0.4px; line-height: 24px;">Job Setu</div>
+                          <div style="margin: 2px 0 0; color: #0866F5; font-size: 12px; font-weight: 600; line-height: 16px;">Government IT Jobs Platform</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" valign="middle">
+                    <span style="display: inline-block; background-color: #ECFDF3; border: 1px solid #A7F3D0; color: #047857; border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 700; white-space: nowrap;">
+                      <span style="display: inline-block; width: 6px; height: 6px; border-radius: 999px; background-color: #12B76A; vertical-align: middle; margin-right: 5px;"></span>
+                      <span style="vertical-align: middle;">Secure Login</span>
+                    </span>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
+
           <!-- Content Body -->
           <tr>
-            <td style="padding: 32px 32px 24px; text-align: left;">
-              <p style="margin: 0 0 16px; color: #1e293b; font-size: 15px; line-height: 24px;">Hello,</p>
-              <p style="margin: 0 0 24px; color: #334155; font-size: 15px; line-height: 24px;">You requested a one-time verification code to sign in to your JOB SETU account. Use the code below to complete your verification:</p>
-              
-              <!-- OTP Box -->
-              <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin: 24px 0;">
+            <td style="padding: 32px 32px 28px; text-align: left;">
+              <h1 style="margin: 0 0 10px; color: #102B55; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; line-height: 28px;">Verify Your Email Address</h1>
+              <p style="margin: 0 0 24px; color: #475569; font-size: 15px; line-height: 24px;">Hello, use the 6-digit one-time verification code below to sign in securely to your <strong style="color: #102B55;">Job Setu</strong> candidate account:</p>
+
+              <!-- Branded OTP Highlight Card -->
+              <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin: 0 0 24px;">
                 <tr>
-                  <td align="center" style="background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 22px 16px;">
-                    <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 8px;">One-Time Password (OTP)</div>
-                    <div style="font-family: 'Courier New', Courier, monospace; font-size: 34px; font-weight: 700; letter-spacing: 8px; color: #0f172a; line-height: 1.2; user-select: all; -webkit-user-select: all;">${cleanOtp}</div>
-                    <div style="margin-top: 12px; font-size: 13px; color: #475569; font-weight: 500; line-height: 18px;">Select and copy the OTP to complete your verification.</div>
+                  <td align="center" style="background-color: #EFF7FF; border: 1.5px solid #BFDBFE; border-radius: 16px; padding: 24px 18px;">
+                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; color: #0866F5; margin-bottom: 14px;">One-Time Password (OTP)</div>
+                    <div style="display: inline-block; background-color: #ffffff; border: 1px solid #DCE6F5; border-radius: 12px; padding: 14px 24px 14px 32px; box-shadow: 0 6px 16px -6px rgba(8, 102, 245, 0.16);">
+                      <span style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 34px; font-weight: 800; letter-spacing: 10px; color: #102B55; line-height: 1.2; user-select: all; -webkit-user-select: all;">${cleanOtp}</span>
+                    </div>
+                    <div style="margin-top: 14px; font-size: 12.5px; color: #475569; font-weight: 600; line-height: 18px;">Valid for <strong style="color: #102B55;">10 minutes</strong> &bull; Select and copy the code to verify</div>
                   </td>
                 </tr>
               </table>
 
-              <!-- Expiry & Security Notice -->
-              <p style="margin: 0 0 12px; color: #334155; font-size: 14px; line-height: 22px;"><strong>Important:</strong> This code is valid for <strong>10 minutes</strong>. For your security, never share this code or your account details with anyone. JOB SETU staff will never ask for your verification code.</p>
-              <p style="margin: 0 0 24px; color: #64748b; font-size: 13px; line-height: 20px;">If you did not request this verification code, you can safely ignore this email. No changes have been made to your account.</p>
-              
+              <!-- Security Notice Box -->
+              <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin: 0 0 20px;">
+                <tr>
+                  <td style="background-color: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #FF8A00; border-radius: 10px; padding: 14px 16px;">
+                    <p style="margin: 0; color: #92400E; font-size: 13.5px; line-height: 20px;">
+                      <strong style="color: #78350F;">Security Notice:</strong> This code expires in <strong>10 minutes</strong>. Never share this code or your account details with anyone. Job Setu staff will never ask for your verification code.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 0 22px; color: #64748B; font-size: 13px; line-height: 20px;">If you did not request this verification code, you can safely ignore this email. No changes have been made to your account.</p>
+
               <!-- Delivery Disclaimer -->
-              <p style="margin: 0; color: #94a3b8; font-size: 12px; line-height: 18px; border-top: 1px solid #f1f5f9; padding-top: 16px;"><em>Note: Email transmission is subject to mail server processing. Delivery dispatch does not guarantee immediate inbox arrival.</em></p>
+              <p style="margin: 0; color: #94A3B8; font-size: 12px; line-height: 18px; border-top: 1px solid #E5EEF9; padding-top: 16px;"><em>Note: Email transmission is subject to mail server processing. Delivery dispatch does not guarantee immediate inbox arrival.</em></p>
             </td>
           </tr>
+
           <!-- Footer -->
           <tr>
-            <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 32px; text-align: center;">
-              <p style="margin: 0 0 6px; color: #64748b; font-size: 12px; line-height: 18px;">&copy; ${currentYear} JOB SETU. Official Government &amp; Public Sector Employment Platform.</p>
-              <p style="margin: 0; color: #94a3b8; font-size: 11px; line-height: 16px;">This is an automated system notification. Please do not reply directly to this email.</p>
+            <td style="background-color: #F8FAFF; border-top: 1px solid #E5EEF9; padding: 20px 32px; text-align: center;">
+              <p style="margin: 0 0 5px; color: #475569; font-size: 12px; font-weight: 600; line-height: 18px;">&copy; ${currentYear} Job Setu &bull; Official Government &amp; Public Sector Employment Platform</p>
+              <p style="margin: 0; color: #94A3B8; font-size: 11px; line-height: 16px;">This is an automated system notification. Please do not reply directly to this email.</p>
             </td>
           </tr>
         </table>
