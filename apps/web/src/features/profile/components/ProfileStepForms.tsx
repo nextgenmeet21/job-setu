@@ -4,7 +4,6 @@ import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "reac
 import {
   AlertCircle,
   ArrowRight,
-  ArrowUpRight,
   Award,
   BriefcaseBusiness,
   Check,
@@ -115,33 +114,36 @@ export function PrimaryActionPill({
   loadingLabel,
   isLoading,
   disabled,
+  type = "submit",
+  onClick,
 }: {
   label: string;
   loadingLabel: string;
   isLoading: boolean;
   disabled?: boolean;
+  type?: "submit" | "button";
+  onClick?: () => void;
 }) {
   return (
     <button
-      type="submit"
+      type={type}
+      onClick={onClick}
       disabled={isLoading || disabled}
-      className="group/btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-6 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#0866F5] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+      className="group/btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_12px_24px_-6px_rgba(8,102,245,0.5)] active:translate-y-0 active:scale-[0.98] disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
     >
       {isLoading ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           <span>{loadingLabel}</span>
-          <span className="h-2 w-4" aria-hidden="true" />
         </>
       ) : (
         <>
           <span>{label}</span>
-          <span
+          <ArrowRight
+            className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5"
+            strokeWidth={2.3}
             aria-hidden="true"
-            className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5] group-disabled/btn:bg-slate-300 group-disabled/btn:text-slate-500"
-          >
-            <ArrowUpRight className="h-4 w-4" />
-          </span>
+          />
         </>
       )}
     </button>
@@ -887,26 +889,51 @@ export function EducationStepForm({
           <span />
         )}
         {mode === "onboarding" && onNext && (
-          <button
+          <PrimaryActionPill
             type="button"
-            disabled={profile.educations.length === 0}
+            label="Save & Continue"
+            loadingLabel="Saving..."
+            isLoading={isSaving}
             onClick={() => {
-              if (profile.educations.length === 0) {
-                setError("Please add at least one qualification before continuing.");
-                return;
-              }
-              onNext();
+              void (async () => {
+                setError(null);
+                setSuccess(null);
+
+                if (institution.trim()) {
+                  setIsSaving(true);
+                  try {
+                    const updated = await addEducation({
+                      level,
+                      degree_id: degreeId || null,
+                      specialisation_id: specialisationId || null,
+                      institution: institution.trim(),
+                      passing_year: Number.parseInt(passingYear, 10),
+                      status,
+                      score_type: status === "completed" ? scoreType : null,
+                      score:
+                        status === "completed" && score !== "" ? Number(score) : null,
+                    });
+                    onUpdated(updated);
+                    setInstitution("");
+                    setScore("");
+                    onNext();
+                  } catch (err) {
+                    setError(getErrorMessage(err));
+                  } finally {
+                    setIsSaving(false);
+                  }
+                  return;
+                }
+
+                if (profile.educations.length === 0) {
+                  setError("Please add at least one qualification before continuing.");
+                  return;
+                }
+
+                onNext();
+              })();
             }}
-            className="group/btn inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#0866F5] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-          >
-            <span>Continue to Skills</span>
-            <span
-              aria-hidden="true"
-              className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5] group-disabled/btn:bg-slate-300"
-            >
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </button>
+          />
         )}
       </div>
     </div>
@@ -1149,9 +1176,9 @@ export function SkillsStepForm({
             <button
               type="button"
               onClick={onNext}
-              className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+              className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#102B55]"
             >
-              Skip for now
+              Skip
             </button>
           )}
           <PrimaryActionPill
@@ -1234,10 +1261,36 @@ export function ExperienceStepForm({
     }
   };
 
-  const handleContinue = async () => {
+  const handleContinue = async (skipNewEntry = false) => {
+    setError(null);
+    setSuccess(null);
+
+    const hasDraftEntry =
+      !skipNewEntry && Boolean(organisation.trim() || title.trim() || from);
+
+    if (hasDraftEntry && (!organisation.trim() || !title.trim() || !from)) {
+      setError("Enter organisation, job title, and start date, or click Skip.");
+      return;
+    }
+
     setIsConfirming(true);
     try {
-      const updated = await confirmExperienceStep();
+      let updated: HydratedCandidateProfile | null = null;
+      if (hasDraftEntry) {
+        updated = await addExperience({
+          organisation: organisation.trim(),
+          title: title.trim(),
+          from,
+          to: isCurrent ? null : to || null,
+          is_current: isCurrent,
+        });
+        setOrganisation("");
+        setTitle("");
+        setFrom("");
+        setTo("");
+        setIsCurrent(false);
+      }
+      updated = await confirmExperienceStep();
       onUpdated(updated);
       if (onNext) onNext();
     } catch (err) {
@@ -1400,24 +1453,24 @@ export function ExperienceStepForm({
           <span />
         )}
         {mode === "onboarding" && onNext && (
-          <button
-            type="button"
-            disabled={isConfirming}
-            onClick={() => void handleContinue()}
-            className="group/btn inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#0866F5]"
-          >
-            <span>
-              {profile.experiences.length === 0
-                ? "Fresher / Continue"
-                : "Continue to Preferences"}
-            </span>
-            <span
-              aria-hidden="true"
-              className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={isConfirming || isSaving}
+              onClick={() => void handleContinue(true)}
+              className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#102B55] disabled:opacity-60"
             >
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </button>
+              Skip
+            </button>
+            <PrimaryActionPill
+              type="button"
+              label="Save & Continue"
+              loadingLabel="Saving..."
+              isLoading={isConfirming}
+              disabled={isSaving}
+              onClick={() => void handleContinue(false)}
+            />
+          </div>
         )}
       </div>
     </div>
@@ -1814,29 +1867,14 @@ export function ResumeStepForm({
         )}
 
         {mode === "onboarding" && onFinishOnboarding && (
-          <button
+          <PrimaryActionPill
             type="button"
-            disabled={missingSteps.length > 0 || isFinishing || isUploading}
+            label="Save & Continue"
+            loadingLabel="Opening Dashboard..."
+            isLoading={Boolean(isFinishing)}
+            disabled={missingSteps.length > 0 || isUploading}
             onClick={onFinishOnboarding}
-            className="group/btn inline-flex min-h-[50px] items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-6 text-sm font-bold text-white shadow-md transition-colors duration-300 hover:bg-[#0866F5] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-          >
-            {isFinishing ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Opening Dashboard...</span>
-              </>
-            ) : (
-              <>
-                <span>Complete Setup & Go to Dashboard</span>
-                <span
-                  aria-hidden="true"
-                  className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5] group-disabled/btn:bg-slate-300"
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              </>
-            )}
-          </button>
+          />
         )}
       </div>
     </div>

@@ -31,6 +31,59 @@ export function isCandidateOnboardingCompleted(
   return Boolean(user?.onboarding_completed_at);
 }
 
+const ACTIVE_PORTAL_STORAGE_KEY = "jobsetu_active_portal";
+const PORTAL_STATE_EVENT = "jobsetu:portal-state";
+
+/** Marks that an onboarded candidate session is active in this browser. */
+export function markCandidatePortalActive(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(ACTIVE_PORTAL_STORAGE_KEY, "1");
+    window.dispatchEvent(new Event(PORTAL_STATE_EVENT));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/** Clears the local active candidate portal marker on sign-out or session loss. */
+export function clearCandidatePortalActive(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(ACTIVE_PORTAL_STORAGE_KEY);
+    window.dispatchEvent(new Event(PORTAL_STATE_EVENT));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/** Checks whether the browser has an active candidate portal session hint. */
+export function isCandidatePortalHintActive(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(ACTIVE_PORTAL_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Subscribes to changes in the local active candidate portal session marker. */
+export function subscribeCandidatePortalState(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === ACTIVE_PORTAL_STORAGE_KEY) {
+      onStoreChange();
+    }
+  };
+  window.addEventListener(PORTAL_STATE_EVENT, onStoreChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(PORTAL_STATE_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
 export interface RequestOtpResult {
   success: boolean;
   message: string;
@@ -258,35 +311,82 @@ export async function verifyEmailOtp(
   };
 }
 
+let inFlightMePromise: Promise<MeResult | null> | null = null;
+let cachedMeResult: { data: MeResult | null; expiresAt: number } | null = null;
+const ME_CACHE_TTL_MS = 10_000;
+
+export function invalidateAuthSessionCache(): void {
+  inFlightMePromise = null;
+  cachedMeResult = null;
+}
+
 export async function getAuthenticatedCandidate(): Promise<MeResult | null> {
   const baseUrl = getAuthApiBaseUrl();
   if (!baseUrl) return null;
 
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/me`, {
-      method: "GET",
-      credentials: "include",
-      cache: "no-store",
-      headers: {
-        Accept: "application/json",
-      },
-    });
-
-    if (res.status === 401 || !res.ok) {
-      return null;
-    }
-
-    const payload = (await res.json()) as {
-      data?: MeResult;
-    };
-
-    return payload?.data?.user ? payload.data : null;
-  } catch {
-    return null;
+  const now = Date.now();
+  if (cachedMeResult && cachedMeResult.expiresAt > now) {
+    return cachedMeResult.data;
   }
+
+  if (inFlightMePromise) {
+    return inFlightMePromise;
+  }
+
+  inFlightMePromise = (async () => {
+    try {
+      const res = await fetch(`${baseUrl}/api/v1/me`, {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      if (res.status === 401 || !res.ok) {
+        clearCandidatePortalActive();
+        cachedMeResult = { data: null, expiresAt: Date.now() + 3_000 };
+        return null;
+      }
+
+      const payload = (await res.json()) as {
+        data?: MeResult;
+      };
+
+      if (!payload?.data?.user) {
+        clearCandidatePortalActive();
+        cachedMeResult = { data: null, expiresAt: Date.now() + 3_000 };
+        return null;
+      }
+
+      if (
+        isCandidateVerified(payload.data.user) &&
+        isCandidateOnboardingCompleted(payload.data.user)
+      ) {
+        markCandidatePortalActive();
+      } else {
+        clearCandidatePortalActive();
+      }
+
+      cachedMeResult = {
+        data: payload.data,
+        expiresAt: Date.now() + ME_CACHE_TTL_MS,
+      };
+      return payload.data;
+    } catch {
+      return null;
+    } finally {
+      inFlightMePromise = null;
+    }
+  })();
+
+  return inFlightMePromise;
 }
 
 export async function logoutCandidate(): Promise<void> {
+  invalidateAuthSessionCache();
+  clearCandidatePortalActive();
   const baseUrl = requireApiBaseUrl();
 
   const res = await fetch(`${baseUrl}/api/v1/auth/logout`, {

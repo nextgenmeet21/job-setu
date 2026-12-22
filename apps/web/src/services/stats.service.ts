@@ -439,30 +439,83 @@ export async function fetchRelatedJobs(slug: string): Promise<JobListing[]> {
   return Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
 }
 
+let inFlightRecommendedPromise: Promise<JobListing[]> | null = null;
+let cachedRecommended: { data: JobListing[]; expiresAt: number } | null = null;
+
+let inFlightSavedPromise: Promise<JobListing[]> | null = null;
+let cachedSaved: { data: JobListing[]; expiresAt: number } | null = null;
+
+let inFlightPublicJobsPromise: Promise<PublicJobsResult> | null = null;
+let cachedPublicJobs: { data: PublicJobsResult; expiresAt: number } | null = null;
+
+const JOBS_CACHE_TTL_MS = 15_000;
+
+export function invalidateJobsCaches(): void {
+  cachedRecommended = null;
+  cachedSaved = null;
+  cachedPublicJobs = null;
+}
+
 export async function fetchRecommendedJobs(): Promise<JobListing[]> {
+  const now = Date.now();
+  if (cachedRecommended && cachedRecommended.expiresAt > now) {
+    return cachedRecommended.data;
+  }
+  if (inFlightRecommendedPromise) {
+    return inFlightRecommendedPromise;
+  }
+
   const apiUrl = requireStatsApiUrl();
-  const res = await fetch(`${apiUrl}/api/v1/me/recommended-jobs?per_page=20`, {
-    method: "GET",
-    credentials: "include",
-    cache: "no-store",
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) throw await parseAuthErrorResponse(res);
-  const body = (await res.json()) as { data?: Record<string, unknown>[] };
-  return Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+  inFlightRecommendedPromise = (async () => {
+    try {
+      const res = await fetch(`${apiUrl}/api/v1/me/recommended-jobs?per_page=20`, {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw await parseAuthErrorResponse(res);
+      const body = (await res.json()) as { data?: Record<string, unknown>[] };
+      const list = Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+      cachedRecommended = { data: list, expiresAt: Date.now() + JOBS_CACHE_TTL_MS };
+      return list;
+    } finally {
+      inFlightRecommendedPromise = null;
+    }
+  })();
+
+  return inFlightRecommendedPromise;
 }
 
 export async function fetchSavedJobs(): Promise<JobListing[]> {
+  const now = Date.now();
+  if (cachedSaved && cachedSaved.expiresAt > now) {
+    return cachedSaved.data;
+  }
+  if (inFlightSavedPromise) {
+    return inFlightSavedPromise;
+  }
+
   const apiUrl = requireStatsApiUrl();
-  const res = await fetch(`${apiUrl}/api/v1/me/saved-jobs?per_page=50`, {
-    method: "GET",
-    credentials: "include",
-    cache: "no-store",
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) throw await parseAuthErrorResponse(res);
-  const body = (await res.json()) as { data?: Record<string, unknown>[] };
-  return Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+  inFlightSavedPromise = (async () => {
+    try {
+      const res = await fetch(`${apiUrl}/api/v1/me/saved-jobs?per_page=50`, {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw await parseAuthErrorResponse(res);
+      const body = (await res.json()) as { data?: Record<string, unknown>[] };
+      const list = Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+      cachedSaved = { data: list, expiresAt: Date.now() + JOBS_CACHE_TTL_MS };
+      return list;
+    } finally {
+      inFlightSavedPromise = null;
+    }
+  })();
+
+  return inFlightSavedPromise;
 }
 
 export async function saveJobById(jobId: string): Promise<void> {
@@ -473,6 +526,7 @@ export async function saveJobById(jobId: string): Promise<void> {
     headers: { Accept: "application/json" },
   });
   if (!res.ok) throw await parseAuthErrorResponse(res);
+  cachedSaved = null;
 }
 
 export async function unsaveJobById(jobId: string): Promise<void> {
@@ -483,4 +537,29 @@ export async function unsaveJobById(jobId: string): Promise<void> {
     headers: { Accept: "application/json" },
   });
   if (!res.ok) throw await parseAuthErrorResponse(res);
+  cachedSaved = null;
+}
+
+/** Cached default-query wrapper for unfiltered public job reads (used by dashboard). */
+export async function fetchCachedDefaultPublicJobs(): Promise<PublicJobsResult> {
+  const now = Date.now();
+  if (cachedPublicJobs && cachedPublicJobs.expiresAt > now) {
+    return cachedPublicJobs.data;
+  }
+  if (inFlightPublicJobsPromise) {
+    return inFlightPublicJobsPromise;
+  }
+
+  inFlightPublicJobsPromise = fetchPublicJobs()
+    .then((result) => {
+      if (result.status !== "error") {
+        cachedPublicJobs = { data: result, expiresAt: Date.now() + JOBS_CACHE_TTL_MS };
+      }
+      return result;
+    })
+    .finally(() => {
+      inFlightPublicJobsPromise = null;
+    });
+
+  return inFlightPublicJobsPromise;
 }

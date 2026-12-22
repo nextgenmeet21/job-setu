@@ -1,6 +1,7 @@
 import {
   getAuthApiBaseUrl,
   AuthApiError,
+  invalidateAuthSessionCache,
   parseAuthErrorResponse,
 } from "@/features/auth/services/auth.service";
 
@@ -212,12 +213,70 @@ async function apiJson<T>(
   return body.data;
 }
 
+let inFlightLookupsPromise: Promise<MasterLookups> | null = null;
+let cachedLookups: { data: MasterLookups; expiresAt: number } | null = null;
+const LOOKUPS_TTL_MS = 5 * 60_000;
+
+let inFlightProfilePromise: Promise<HydratedCandidateProfile> | null = null;
+let cachedProfile: { data: HydratedCandidateProfile; expiresAt: number } | null =
+  null;
+const PROFILE_TTL_MS = 20_000;
+
+function updateProfileCache(data: HydratedCandidateProfile): HydratedCandidateProfile {
+  cachedProfile = { data, expiresAt: Date.now() + PROFILE_TTL_MS };
+  invalidateAuthSessionCache();
+  return data;
+}
+
+export function clearCandidateProfileCache(): void {
+  inFlightProfilePromise = null;
+  cachedProfile = null;
+}
+
 export async function fetchLookups(): Promise<MasterLookups> {
-  return apiJson<MasterLookups>("/api/v1/lookups", { method: "GET" });
+  const now = Date.now();
+  if (cachedLookups && cachedLookups.expiresAt > now) {
+    return cachedLookups.data;
+  }
+  if (inFlightLookupsPromise) {
+    return inFlightLookupsPromise;
+  }
+
+  inFlightLookupsPromise = apiJson<MasterLookups>("/api/v1/lookups", {
+    method: "GET",
+  })
+    .then((data) => {
+      cachedLookups = { data, expiresAt: Date.now() + LOOKUPS_TTL_MS };
+      return data;
+    })
+    .finally(() => {
+      inFlightLookupsPromise = null;
+    });
+
+  return inFlightLookupsPromise;
 }
 
 export async function fetchCandidateProfile(): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile", { method: "GET" });
+  const now = Date.now();
+  if (cachedProfile && cachedProfile.expiresAt > now) {
+    return cachedProfile.data;
+  }
+  if (inFlightProfilePromise) {
+    return inFlightProfilePromise;
+  }
+
+  inFlightProfilePromise = apiJson<HydratedCandidateProfile>("/api/v1/profile", {
+    method: "GET",
+  })
+    .then((data) => {
+      cachedProfile = { data, expiresAt: Date.now() + PROFILE_TTL_MS };
+      return data;
+    })
+    .finally(() => {
+      inFlightProfilePromise = null;
+    });
+
+  return inFlightProfilePromise;
 }
 
 export async function saveBasicDetails(payload: {
@@ -228,10 +287,12 @@ export async function saveBasicDetails(payload: {
   domicile_state_id: string;
   city_id: string | null;
 }): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile/basic", {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>("/api/v1/profile/basic", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function saveCategoryDetails(payload: {
@@ -240,10 +301,12 @@ export async function saveCategoryDetails(payload: {
   pwbd_type: string | null;
   is_ex_serviceman: boolean;
 }): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile/category", {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>("/api/v1/profile/category", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function addEducation(payload: {
@@ -256,10 +319,12 @@ export async function addEducation(payload: {
   score: number | null;
   score_type: "percent" | "cgpa" | null;
 }): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile/educations", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>("/api/v1/profile/educations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function updateEducation(
@@ -275,16 +340,20 @@ export async function updateEducation(
     score_type: "percent" | "cgpa" | null;
   },
 ): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>(`/api/v1/profile/educations/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>(`/api/v1/profile/educations/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function deleteEducation(id: string): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>(`/api/v1/profile/educations/${id}`, {
-    method: "DELETE",
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>(`/api/v1/profile/educations/${id}`, {
+      method: "DELETE",
+    }),
+  );
 }
 
 export async function saveSkillsAndCertifications(payload: {
@@ -294,10 +363,12 @@ export async function saveSkillsAndCertifications(payload: {
   typing_speed_en: number | null;
   typing_speed_hi: number | null;
 }): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile/skills", {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>("/api/v1/profile/skills", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function addExperience(payload: {
@@ -307,23 +378,29 @@ export async function addExperience(payload: {
   to: string | null;
   is_current: boolean;
 }): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile/experiences", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>("/api/v1/profile/experiences", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function deleteExperience(id: string): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>(`/api/v1/profile/experiences/${id}`, {
-    method: "DELETE",
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>(`/api/v1/profile/experiences/${id}`, {
+      method: "DELETE",
+    }),
+  );
 }
 
 export async function confirmExperienceStep(): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile/experiences/confirm", {
-    method: "POST",
-    body: JSON.stringify({}),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>("/api/v1/profile/experiences/confirm", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  );
 }
 
 export async function saveJobPreferences(payload: {
@@ -332,10 +409,12 @@ export async function saveJobPreferences(payload: {
   org_type_ids: string[];
   job_role_ids: string[];
 }): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile/preferences", {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>("/api/v1/profile/preferences", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function uploadCandidateResume(
@@ -362,7 +441,7 @@ export async function uploadCandidateResume(
   if (!body?.data) {
     throw new AuthApiError("Invalid response after resume upload.", res.status);
   }
-  return body.data;
+  return updateProfileCache(body.data);
 }
 
 export async function getResumeDownloadLink(): Promise<{
@@ -376,8 +455,10 @@ export async function getResumeDownloadLink(): Promise<{
 }
 
 export async function completeCandidateOnboarding(): Promise<HydratedCandidateProfile> {
-  return apiJson<HydratedCandidateProfile>("/api/v1/profile/complete-onboarding", {
-    method: "POST",
-    body: JSON.stringify({}),
-  });
+  return updateProfileCache(
+    await apiJson<HydratedCandidateProfile>("/api/v1/profile/complete-onboarding", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  );
 }

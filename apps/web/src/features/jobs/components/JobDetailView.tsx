@@ -26,7 +26,14 @@ import { Navbar } from "@/components/common/Navbar";
 import { Footer } from "@/components/common/Footer";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
-import { AuthApiError } from "@/features/auth/services/auth.service";
+import {
+  AuthApiError,
+  getAuthenticatedCandidate,
+  isCandidateOnboardingCompleted,
+  isCandidateVerified,
+  type AuthUser,
+} from "@/features/auth/services/auth.service";
+import { CandidatePortalShell } from "@/features/profile/components/CandidatePortalShell";
 import {
   fetchJobDetailBySlug,
   fetchRelatedJobs,
@@ -44,12 +51,24 @@ export default function JobDetailView({ slug }: { slug: string }) {
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [portalUser, setPortalUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([fetchJobDetailBySlug(slug), fetchRelatedJobs(slug)])
-      .then(([detail, relList]) => {
+    Promise.all([
+      fetchJobDetailBySlug(slug),
+      fetchRelatedJobs(slug),
+      getAuthenticatedCandidate().catch(() => null),
+    ])
+      .then(([detail, relList, me]) => {
         if (!mounted) return;
+        if (
+          me?.user &&
+          isCandidateVerified(me.user) &&
+          isCandidateOnboardingCompleted(me.user)
+        ) {
+          setPortalUser(me.user);
+        }
         if (!detail) {
           setNotFound(true);
         } else {
@@ -108,75 +127,76 @@ export default function JobDetailView({ slug }: { slug: string }) {
   };
 
   const applyTarget = job?.apply_url || job?.notification_url || job?.official_website;
+  const backHref = portalUser ? "/dashboard#jobs" : "/#latest-jobs";
+  const backLabel = portalUser
+    ? "Back to Candidate Dashboard"
+    : "Back to Latest Government IT Jobs";
 
-  return (
-    <div className="min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <Navbar />
+  const detailContent = (
+    <>
+      {isLoading ? (
+        <div className="rounded-[26px] border border-slate-200 bg-white p-14 text-center shadow-xs">
+          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
+          <p className="mt-4 text-sm font-bold text-[#102B55]">
+            Loading official recruitment notification...
+          </p>
+        </div>
+      ) : notFound || !job ? (
+        <div className="rounded-[26px] border border-slate-200 bg-white p-10 text-center shadow-xs">
+          <AlertCircle className="mx-auto h-10 w-10 text-[#FF8A00]" />
+          <h1 className="font-display mt-3 text-2xl font-extrabold text-[#102B55]">
+            Notification Not Found
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            This recruitment drive may have been removed or unpublished.
+          </p>
+          <Link
+            href={backHref}
+            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
+          >
+            {portalUser ? "Back to Dashboard" : "Browse Latest Government IT Jobs"}
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* Structured Data JSON-LD (PRD Section 9) */}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "JobPosting",
+                title: job.title,
+                description: job.eligibility_html || job.title,
+                datePosted: job.published_at || undefined,
+                validThrough: job.last_date || undefined,
+                hiringOrganization: {
+                  "@type": "Organization",
+                  name: job.organization,
+                  sameAs: job.official_website || undefined,
+                },
+                jobLocation: {
+                  "@type": "Place",
+                  address: {
+                    "@type": "PostalAddress",
+                    addressCountry: "IN",
+                    addressRegion:
+                      job.locations.length > 0 ? job.locations.join(", ") : "All India",
+                  },
+                },
+              }),
+            }}
+          />
 
-      <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-10">
-        {isLoading ? (
-          <div className="rounded-[26px] border border-slate-200 bg-white p-14 text-center shadow-xs">
-            <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
-            <p className="mt-4 text-sm font-bold text-[#102B55]">
-              Loading official recruitment notification...
-            </p>
-          </div>
-        ) : notFound || !job ? (
-          <div className="rounded-[26px] border border-slate-200 bg-white p-10 text-center shadow-xs">
-            <AlertCircle className="mx-auto h-10 w-10 text-[#FF8A00]" />
-            <h1 className="font-display mt-3 text-2xl font-extrabold text-[#102B55]">
-              Notification Not Found
-            </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              This recruitment drive may have been removed or unpublished.
-            </p>
+          <div>
             <Link
-              href="/#latest-jobs"
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
+              href={backHref}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0866F5] hover:underline"
             >
-              Browse Latest Government IT Jobs
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>{backLabel}</span>
             </Link>
           </div>
-        ) : (
-          <div className="space-y-6">
-            {/* Structured Data JSON-LD (PRD Section 9) */}
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{
-                __html: JSON.stringify({
-                  "@context": "https://schema.org",
-                  "@type": "JobPosting",
-                  title: job.title,
-                  description: job.eligibility_html || job.title,
-                  datePosted: job.published_at || undefined,
-                  validThrough: job.last_date || undefined,
-                  hiringOrganization: {
-                    "@type": "Organization",
-                    name: job.organization,
-                    sameAs: job.official_website || undefined,
-                  },
-                  jobLocation: {
-                    "@type": "Place",
-                    address: {
-                      "@type": "PostalAddress",
-                      addressCountry: "IN",
-                      addressRegion:
-                        job.locations.length > 0 ? job.locations.join(", ") : "All India",
-                    },
-                  },
-                }),
-              }}
-            />
-
-            <div>
-              <Link
-                href="/#latest-jobs"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0866F5] hover:underline"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Back to Latest Government IT Jobs</span>
-              </Link>
-            </div>
 
             {/* Hero Notification Card */}
             <section className="relative overflow-hidden rounded-[28px] border border-[#0866F5]/15 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(16,43,85,0.28)] sm:p-8">
@@ -510,6 +530,27 @@ export default function JobDetailView({ slug }: { slug: string }) {
             )}
           </div>
         )}
+    </>
+  );
+
+  if (portalUser) {
+    return (
+      <CandidatePortalShell
+        activeNav="jobs"
+        userName={portalUser.name}
+        subtitleLabel={portalUser.email}
+      >
+        {detailContent}
+      </CandidatePortalShell>
+    );
+  }
+
+  return (
+    <div className="min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <Navbar />
+
+      <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-10">
+        {detailContent}
       </main>
 
       <Footer />

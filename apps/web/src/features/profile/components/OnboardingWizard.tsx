@@ -11,7 +11,11 @@ import {
   LogOut,
   ShieldCheck,
 } from "lucide-react";
-import { AuthApiError, logoutCandidate } from "@/features/auth/services/auth.service";
+import {
+  AuthApiError,
+  logoutCandidate,
+  markCandidatePortalActive,
+} from "@/features/auth/services/auth.service";
 import {
   completeCandidateOnboarding,
   fetchCandidateProfile,
@@ -91,6 +95,7 @@ export default function OnboardingWizard() {
     setIsFinishing(true);
     try {
       await completeCandidateOnboarding();
+      markCandidatePortalActive();
       router.replace("/dashboard");
     } catch (error) {
       setFinishError(getErrorMessage(error));

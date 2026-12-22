@@ -3,27 +3,40 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bookmark, Loader2 } from "lucide-react";
-import { Navbar } from "@/components/common/Navbar";
-import { Footer } from "@/components/common/Footer";
+import { ArrowLeft, Bookmark, Loader2 } from "lucide-react";
+import { AmbientBackground } from "@/components/common/AmbientBackground";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
-import { AuthApiError } from "@/features/auth/services/auth.service";
+import {
+  AuthApiError,
+  markCandidatePortalActive,
+} from "@/features/auth/services/auth.service";
+import { CandidatePortalShell } from "@/features/profile/components/CandidatePortalShell";
+import {
+  fetchCandidateProfile,
+  type HydratedCandidateProfile,
+} from "@/features/profile/services/profile.service";
 import { fetchSavedJobs } from "@/services/stats.service";
 
 export default function SavedJobsView() {
   const router = useRouter();
   const [jobs, setJobs] = useState<JobListing[]>([]);
+  const [profile, setProfile] = useState<HydratedCandidateProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
-    fetchSavedJobs()
-      .then((list) => {
-        if (mounted) {
-          setJobs(list);
-          setIsLoading(false);
+    Promise.all([fetchCandidateProfile(), fetchSavedJobs()])
+      .then(([profileData, list]) => {
+        if (!mounted) return;
+        if (!profileData.user.onboarding_completed) {
+          router.replace("/onboarding");
+          return;
         }
+        markCandidatePortalActive();
+        setProfile(profileData);
+        setJobs(list);
+        setIsLoading(false);
       })
       .catch((err) => {
         if (!mounted) return;
@@ -39,34 +52,58 @@ export default function SavedJobsView() {
     };
   }, [router]);
 
-  return (
-    <div className="min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <Navbar />
-
-      <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-10">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-2xl font-extrabold text-[#102B55] sm:text-3xl">
-              Saved Government IT Jobs
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Track deadlines on bookmarked notifications before closing dates.
-            </p>
-          </div>
-          <Link
-            href="/dashboard"
-            className="text-xs font-bold text-[#0866F5] hover:underline sm:text-sm"
-          >
-            Back to Dashboard →
-          </Link>
+  if (isLoading) {
+    return (
+      <div className="relative flex min-h-dvh items-center justify-center px-4">
+        <AmbientBackground />
+        <div className="surface w-full max-w-md p-14 text-center">
+          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
+          <p className="mt-4 text-sm font-bold text-[#102B55]">
+            Loading your saved jobs...
+          </p>
         </div>
+      </div>
+    );
+  }
 
-        {isLoading ? (
-          <div className="rounded-[26px] border border-slate-200 bg-white p-14 text-center">
-            <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
+  return (
+    <CandidatePortalShell
+      activeNav="saved"
+      userName={profile?.user.name}
+      subtitleLabel={profile?.user.email}
+      counts={{ saved: jobs.length }}
+    >
+      <div className="space-y-6">
+        <section className="animate-rise surface relative isolate overflow-hidden p-4 sm:p-6">
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0866F5]">
+                Job Setu Candidate
+              </p>
+              <h1 className="text-xl font-extrabold tracking-tight text-[#102B55] sm:text-[26px]">
+                Saved Government IT Jobs
+              </h1>
+              <p className="mt-1.5 text-xs text-slate-600 sm:text-[13px]">
+                Track deadlines on bookmarked notifications before closing dates.
+              </p>
+            </div>
+
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Dashboard</span>
+            </Link>
           </div>
-        ) : jobs.length === 0 ? (
-          <div className="rounded-[26px] border border-dashed border-slate-200 bg-white p-12 text-center">
+        </section>
+
+        {jobs.length === 0 ? (
+          <div className="rounded-[26px] border border-dashed border-slate-200 bg-white p-12 text-center shadow-xs">
             <Bookmark className="mx-auto h-10 w-10 text-[#0866F5]" />
             <h2 className="font-display mt-3 text-xl font-extrabold text-[#102B55]">
               No Saved Jobs Yet
@@ -75,7 +112,7 @@ export default function SavedJobsView() {
               Tap the bookmark icon on any Government IT notification to save it here.
             </p>
             <Link
-              href="/#latest-jobs"
+              href="/dashboard#jobs"
               className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
             >
               Browse Latest Jobs
@@ -96,9 +133,7 @@ export default function SavedJobsView() {
             ))}
           </div>
         )}
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </CandidatePortalShell>
   );
 }

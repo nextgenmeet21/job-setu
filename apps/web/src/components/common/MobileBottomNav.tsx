@@ -1,18 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Home,
+  LayoutDashboard,
   BriefcaseBusiness,
   LayoutGrid,
+  Bell,
   Bookmark,
   User,
   type LucideIcon,
 } from "lucide-react";
+import {
+  getAuthenticatedCandidate,
+  isCandidateOnboardingCompleted,
+  isCandidatePortalHintActive,
+  isCandidateVerified,
+  subscribeCandidatePortalState,
+} from "@/features/auth/services/auth.service";
 
-type NavKey = "home" | "jobs" | "categories" | "saved" | "profile";
+type NavKey = "home" | "jobs" | "categories" | "alerts" | "saved" | "profile";
 
 interface BottomNavItem {
   key: NavKey;
@@ -21,7 +30,7 @@ interface BottomNavItem {
   icon: LucideIcon;
 }
 
-const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
+const GUEST_NAV_ITEMS: BottomNavItem[] = [
   {
     key: "home",
     label: "Home",
@@ -54,10 +63,76 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
 ];
 
+const PORTAL_NAV_ITEMS: BottomNavItem[] = [
+  {
+    key: "home",
+    label: "Dashboard",
+    href: "/dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    key: "jobs",
+    label: "Jobs",
+    href: "/dashboard#jobs",
+    icon: BriefcaseBusiness,
+  },
+  {
+    key: "alerts",
+    label: "Alerts",
+    href: "/dashboard#alerts",
+    icon: Bell,
+  },
+  {
+    key: "saved",
+    label: "Saved",
+    href: "/saved",
+    icon: Bookmark,
+  },
+  {
+    key: "profile",
+    label: "Profile",
+    href: "/profile",
+    icon: User,
+  },
+];
+
 export function MobileBottomNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [homeSection, setHomeSection] = useState<"home" | "categories" | "jobs">("home");
+  const [verifiedPortal, setVerifiedPortal] = useState(false);
+  const portalHint = useSyncExternalStore(
+    subscribeCandidatePortalState,
+    isCandidatePortalHintActive,
+    () => false,
+  );
+  const isPortalRoute =
+    pathname === "/dashboard" || pathname === "/profile" || pathname === "/saved";
+  const isPortalSession = isPortalRoute || portalHint || verifiedPortal;
+
+  useEffect(() => {
+    if (isPortalRoute || portalHint) {
+      return;
+    }
+
+    let active = true;
+
+    getAuthenticatedCandidate()
+      .then((me) => {
+        if (!active) return;
+        const activePortal = Boolean(
+          me?.user &&
+            isCandidateVerified(me.user) &&
+            isCandidateOnboardingCompleted(me.user),
+        );
+        setVerifiedPortal(activePortal);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [isPortalRoute, portalHint]);
 
   // Track active homepage section cleanly on scroll & hash change
   useEffect(() => {
@@ -114,11 +189,10 @@ export function MobileBottomNav() {
     if (pathname?.startsWith("/jobs")) {
       return "jobs";
     }
-    if (
-      pathname === "/profile" ||
-      pathname === "/dashboard" ||
-      pathname === "/onboarding"
-    ) {
+    if (pathname === "/dashboard") {
+      return isPortalSession ? "home" : "profile";
+    }
+    if (pathname === "/profile" || pathname === "/onboarding") {
       return "profile";
     }
     if (pathname === "/login") {
@@ -130,6 +204,7 @@ export function MobileBottomNav() {
     return "home";
   };
 
+  const navItems = isPortalSession ? PORTAL_NAV_ITEMS : GUEST_NAV_ITEMS;
   const activeKey = getActiveKey();
 
   const handleItemClick = (item: BottomNavItem) => {
@@ -144,10 +219,14 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-10px_rgba(16,43,85,0.14)] backdrop-blur-md lg:hidden"
+      className={`fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] lg:hidden ${
+        isPortalSession
+          ? "border-white/70 bg-white/80 px-1 shadow-[0_-4px_20px_rgba(16,43,85,0.06)] backdrop-blur-xl"
+          : "border-slate-200/90 bg-white/95 shadow-[0_-8px_28px_-10px_rgba(16,43,85,0.14)] backdrop-blur-md"
+      }`}
     >
       <ul className="mx-auto grid h-[64px] max-w-xl grid-cols-5 items-center px-1.5 sm:px-4">
-        {BOTTOM_NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeKey === item.key;
 
@@ -163,12 +242,20 @@ export function MobileBottomNav() {
                     : "text-[#102B55]/70 hover:text-[#0866F5]"
                 }`}
               >
+                {isPortalSession && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-0 h-[3px] w-10 rounded-b-full bg-[#0866F5] transition-opacity duration-200 ${
+                      isActive ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                )}
                 {/* Rounded Active Indicator Pill */}
                 <span
                   aria-hidden="true"
-                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-all duration-200 ${
+                  className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-200 ${
                     isActive
-                      ? "bg-[#EFF7FF] text-[#0866F5] scale-100"
+                      ? `${isPortalSession ? "animate-nav-pop bg-[#E5F0FF]" : "bg-[#EFF7FF]"} text-[#0866F5] scale-100`
                       : "bg-transparent text-[#102B55]/70 group-hover:bg-slate-100/80 group-hover:text-[#0866F5]"
                   }`}
                 >

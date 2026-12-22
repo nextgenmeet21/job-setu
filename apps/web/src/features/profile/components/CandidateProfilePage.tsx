@@ -11,14 +11,16 @@ import {
   FileText,
   GraduationCap,
   Loader2,
-  LogOut,
   MapPin,
   ShieldCheck,
   User,
 } from "lucide-react";
-import { Navbar } from "@/components/common/Navbar";
-import { Footer } from "@/components/common/Footer";
-import { AuthApiError, logoutCandidate } from "@/features/auth/services/auth.service";
+import { AmbientBackground } from "@/components/common/AmbientBackground";
+import {
+  AuthApiError,
+  markCandidatePortalActive,
+} from "@/features/auth/services/auth.service";
+import { CandidatePortalShell } from "@/features/profile/components/CandidatePortalShell";
 import {
   fetchCandidateProfile,
   fetchLookups,
@@ -66,7 +68,7 @@ export default function CandidateProfilePage() {
   const [activeTab, setActiveTab] = useState<ProfileSectionKey>("basic");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -78,8 +80,10 @@ export default function CandidateProfilePage() {
           router.replace("/onboarding");
           return;
         }
+        markCandidatePortalActive();
         setProfile(profileData);
         setLookups(lookupData);
+        setError(null);
         setIsLoading(false);
       })
       .catch((err: unknown) => {
@@ -95,110 +99,124 @@ export default function CandidateProfilePage() {
     return () => {
       mounted = false;
     };
-  }, [router]);
+  }, [router, reloadNonce]);
 
-  const handleSignOut = async () => {
-    setIsSigningOut(true);
-    try {
-      await logoutCandidate();
-      router.replace("/login");
-    } catch {
-      setIsSigningOut(false);
-    }
-  };
-
-  return (
-    <div className="min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <Navbar />
-
-      <main className="mx-auto max-w-[1200px] px-4 py-6 sm:px-8 sm:py-10">
+  if (isLoading || error || !profile || !lookups) {
+    return (
+      <div className="relative flex min-h-dvh items-center justify-center px-4">
+        <AmbientBackground />
         {isLoading ? (
-          <div className="rounded-[26px] border border-slate-200 bg-white p-14 text-center shadow-sm">
+          <div className="surface w-full max-w-md p-14 text-center">
             <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
             <p className="mt-4 text-sm font-bold text-[#102B55]">
               Loading your candidate profile...
             </p>
           </div>
-        ) : error || !profile || !lookups ? (
-          <div className="rounded-[26px] border border-red-200 bg-white p-8 text-center shadow-sm">
+        ) : (
+          <div className="surface w-full max-w-md p-8 text-center">
             <AlertCircle className="mx-auto h-9 w-9 text-red-500" />
             <h1 className="font-display mt-3 text-xl font-extrabold text-[#102B55]">
               Unable to Load Profile
             </h1>
             <p className="mt-2 text-sm text-slate-600">{error}</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setIsLoading(true);
+                  setReloadNonce((n) => n + 1);
+                }}
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white transition hover:bg-[#0654CC]"
+              >
+                Retry
+              </button>
+              <Link
+                href="/login?next=profile"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+              >
+                Sign In
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <CandidatePortalShell
+      activeNav="profile"
+      userName={profile.user.name}
+      subtitleLabel={profile.user.email}
+    >
+      <div className="space-y-6">
+        {/* Profile Top Header matching Admin sub-page header */}
+        <section className="animate-rise surface relative isolate overflow-hidden p-4 sm:p-6">
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]"
+          />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0866F5]">
+                Job Setu Candidate
+              </p>
+              <h1 className="text-xl font-extrabold tracking-tight text-[#102B55] sm:text-[26px]">
+                Manage Candidate Profile
+              </h1>
+              <p className="mt-1.5 text-xs text-slate-600 sm:text-[13px]">
+                {profile.user.email} · Profile Completion:{" "}
+                <span className="font-bold text-[#0866F5]">
+                  {profile.completion.percent}%
+                </span>
+              </p>
+            </div>
+
             <Link
-              href="/login?next=profile"
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white"
             >
-              Sign In
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Dashboard</span>
             </Link>
           </div>
-        ) : (
-          <div className="space-y-6">
-            {/* Profile Top Header */}
-            <section className="relative overflow-hidden rounded-[26px] border border-[#0866F5]/15 bg-white p-5 shadow-xs sm:p-7">
-              <div
-                aria-hidden="true"
-                className="grid-bg pointer-events-none absolute inset-0"
-              />
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <Link
-                    href="/dashboard"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0866F5] hover:underline"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    <span>Back to Dashboard</span>
-                  </Link>
-                  <h1 className="font-display mt-2 text-2xl font-extrabold text-[#102B55] sm:text-3xl">
-                    Manage Candidate Profile
-                  </h1>
-                  <p className="mt-1 text-xs font-semibold text-slate-500 sm:text-sm">
-                    {profile.user.email} • Profile Completion:{" "}
-                    <span className="text-[#0866F5]">{profile.completion.percent}%</span>
-                  </p>
-                </div>
+        </section>
 
+        {/* Responsive Tabbed Editor matching Admin sub-tabs & glass surface */}
+        <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
+          <nav
+            aria-label="Profile sections"
+            className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
+          >
+            {SECTION_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.key;
+              return (
                 <button
+                  key={tab.key}
                   type="button"
-                  onClick={() => void handleSignOut()}
-                  disabled={isSigningOut}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 active:scale-[0.98] ${
+                    active
+                      ? "bg-[#102B55] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(16,43,85,0.6)]"
+                      : "surface-sm font-medium text-slate-600 hover:bg-[#0866F5]/10 hover:text-[#0866F5]"
+                  }`}
                 >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Sign Out</span>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{tab.label}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="ml-auto hidden h-2 w-2 rounded-full bg-[#56AEF5] lg:block"
+                    />
+                  )}
                 </button>
-              </div>
-            </section>
+              );
+            })}
+          </nav>
 
-            {/* Responsive Tabbed Editor */}
-            <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-              <nav
-                aria-label="Profile sections"
-                className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
-              >
-                {SECTION_TABS.map((tab) => {
-                  const Icon = tab.icon;
-                  const active = activeTab === tab.key;
-                  return (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setActiveTab(tab.key)}
-                      className={`inline-flex min-h-[46px] shrink-0 items-center gap-2.5 rounded-2xl border px-4 text-left text-xs font-bold transition sm:text-sm ${
-                        active
-                          ? "border-[#0866F5] bg-[#0866F5] text-white shadow-sm"
-                          : "border-slate-200 bg-white text-[#102B55] hover:bg-[#EFF7FF]"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-
-              <section className="rounded-[26px] border border-slate-200/90 bg-white p-5 shadow-xs sm:p-8">
+          <section className="surface p-5 shadow-xs sm:p-8">
                 {activeTab === "basic" && (
                   <BasicStepForm
                     profile={profile}
@@ -257,10 +275,6 @@ export default function CandidateProfilePage() {
               </section>
             </div>
           </div>
-        )}
-      </main>
-
-      <Footer />
-    </div>
+    </CandidatePortalShell>
   );
 }
