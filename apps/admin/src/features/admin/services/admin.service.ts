@@ -1012,6 +1012,51 @@ export async function fetchAdminBroadcasts(page = 1): Promise<{
   };
 }
 
+export async function createAdminCandidate(payload: {
+  name: string;
+  email: string;
+  phone?: string | null;
+  domicile_state_id?: string | null;
+  category_id?: string | null;
+  gender?: "male" | "female" | "other" | null;
+  status: "active" | "blocked";
+}): Promise<{ id: string; name: string | null; email: string; status: string }> {
+  const res = await adminFetchJson<{
+    id: string;
+    name: string | null;
+    email: string;
+    status: string;
+  }>("/api/v1/admin/candidates", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function updateAdminCandidate(
+  id: string,
+  payload: {
+    name: string;
+    email: string;
+    phone?: string | null;
+    domicile_state_id?: string | null;
+    category_id?: string | null;
+    gender?: "male" | "female" | "other" | null;
+    status: "active" | "blocked";
+  },
+): Promise<{ id: string; name: string | null; email: string; status: string }> {
+  const res = await adminFetchJson<{
+    id: string;
+    name: string | null;
+    email: string;
+    status: string;
+  }>(`/api/v1/admin/candidates/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
 export async function createAdminBroadcast(payload: {
   title: string;
   message: string;
@@ -1031,6 +1076,36 @@ export async function createAdminBroadcast(payload: {
   return res.data;
 }
 
+export async function deleteAdminBroadcast(id: string): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/notifications/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export interface AdminSitePagesCopy {
+  home: {
+    hero_badge: string;
+    hero_subtitle: string;
+    hero_primary_cta: string;
+    hero_secondary_cta: string;
+    alerts_heading: string;
+    alerts_subtitle: string;
+    cta_heading: string;
+    cta_subtitle: string;
+  };
+  jobs: {
+    heading: string;
+    subtitle: string;
+  };
+  login: {
+    badge: string;
+    heading: string;
+    subtitle: string;
+    security_title: string;
+    security_description: string;
+  };
+}
+
 export interface AdminSiteSettings {
   site_name: string;
   logo_url: string;
@@ -1045,6 +1120,7 @@ export interface AdminSiteSettings {
     instagram: string;
     youtube: string;
   };
+  pages_copy?: AdminSitePagesCopy;
 }
 
 export type AdminStaticPageSlug =
@@ -1054,12 +1130,22 @@ export type AdminStaticPageSlug =
   | "disclaimer"
   | "contact";
 
+export interface AdminStaticPageContactDetails {
+  email: string;
+  phone: string;
+  address: string;
+  response_time: string;
+}
+
 export interface AdminStaticPage {
   slug: AdminStaticPageSlug;
   title: string;
+  badge_label: string | null;
+  subtitle: string | null;
   content: string;
   meta_title: string | null;
   meta_description: string | null;
+  contact_details: AdminStaticPageContactDetails;
   status: "draft" | "published";
   updated_at: string | null;
 }
@@ -1096,15 +1182,27 @@ export async function updateAdminStaticPage(
   slug: AdminStaticPageSlug,
   payload: {
     title: string;
+    badge_label?: string | null;
+    subtitle?: string | null;
     content: string;
     meta_title?: string | null;
     meta_description?: string | null;
+    contact_details?: Partial<AdminStaticPageContactDetails> | null;
     status: "draft" | "published";
   },
 ): Promise<AdminStaticPage> {
   const res = await adminFetchJson<AdminStaticPage>(`/api/v1/admin/pages/${slug}`, {
     method: "PUT",
     body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function resetAdminStaticPage(
+  slug: AdminStaticPageSlug,
+): Promise<AdminStaticPage> {
+  const res = await adminFetchJson<AdminStaticPage>(`/api/v1/admin/pages/${slug}`, {
+    method: "DELETE",
   });
   return res.data;
 }

@@ -5,6 +5,30 @@ import { mailerService } from "../email/mailer.service.js";
 import { renderNotificationEmail } from "../email/email-template.js";
 import { revalidateWebCache } from "../jobs/revalidate-web.js";
 
+export interface SitePagesCopy {
+  home: {
+    hero_badge: string;
+    hero_subtitle: string;
+    hero_primary_cta: string;
+    hero_secondary_cta: string;
+    alerts_heading: string;
+    alerts_subtitle: string;
+    cta_heading: string;
+    cta_subtitle: string;
+  };
+  jobs: {
+    heading: string;
+    subtitle: string;
+  };
+  login: {
+    badge: string;
+    heading: string;
+    subtitle: string;
+    security_title: string;
+    security_description: string;
+  };
+}
+
 export interface SiteSettingsData {
   site_name: string;
   logo_url: string;
@@ -19,6 +43,7 @@ export interface SiteSettingsData {
     instagram: string;
     youtube: string;
   };
+  pages_copy: SitePagesCopy;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
@@ -36,6 +61,34 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
     instagram: "",
     youtube: "",
   },
+  pages_copy: {
+    home: {
+      hero_badge: "Government IT Job Opportunities • Official Sources Only",
+      hero_subtitle:
+        "Find and apply for the latest IT job opportunities in Central and State Government, PSUs, Banks and other Government organizations.",
+      hero_primary_cta: "Explore Jobs",
+      hero_secondary_cta: "Create Free Account",
+      alerts_heading: "Never Miss a Sarkari IT Opportunity",
+      alerts_subtitle:
+        "Get timely email alerts whenever a verified Central, State, PSU, or Bank IT recruitment matching your chosen category is officially announced.",
+      cta_heading: "Ready to Build Your Career in Public Sector IT?",
+      cta_subtitle:
+        "Create your profile on Job Setu, discover verified opportunities and take the next step towards a government IT career.",
+    },
+    jobs: {
+      heading: "All IT Jobs",
+      subtitle:
+        "Search verified Central, State, PSU, and Public Sector Bank IT recruitment notifications across India.",
+    },
+    login: {
+      badge: "Official Government Jobs Platform",
+      heading: "Welcome to Job Setu",
+      subtitle: "Login or create your account to get started",
+      security_title: "Your account is protected",
+      security_description:
+        "We use secure passwordless OTP authentication and httpOnly session cookies.",
+    },
+  },
 };
 
 export const STATIC_PAGE_SLUGS = [
@@ -48,22 +101,41 @@ export const STATIC_PAGE_SLUGS = [
 
 export type StaticPageSlug = (typeof STATIC_PAGE_SLUGS)[number];
 
+export interface StaticPageContactDetails {
+  email: string;
+  phone: string;
+  address: string;
+  response_time: string;
+}
+
 export interface StaticPageRecord {
   slug: StaticPageSlug;
   title: string;
+  badge_label: string | null;
+  subtitle: string | null;
   content: string;
   meta_title: string | null;
   meta_description: string | null;
+  contact_details: StaticPageContactDetails;
   status: "draft" | "published";
   updated_at: string | null;
 }
 
 const DEFAULT_STATIC_PAGES: Record<
   StaticPageSlug,
-  { title: string; content: string; meta_description: string }
+  {
+    title: string;
+    badge_label: string;
+    subtitle: string;
+    content: string;
+    meta_description: string;
+  }
 > = {
   about: {
     title: "About Job Setu",
+    badge_label: "About Platform",
+    subtitle:
+      "Connecting software developers, cybersecurity analysts, and IT engineers with verified public-sector tech roles across India.",
     meta_description:
       "Learn how Job Setu helps IT candidates discover verified Government, PSU, and Public Sector Bank jobs across India.",
     content:
@@ -71,6 +143,9 @@ const DEFAULT_STATIC_PAGES: Record<
   },
   privacy: {
     title: "Privacy Policy",
+    badge_label: "DPDP Act 2023 Compliant",
+    subtitle:
+      "How candidate personal details, educational qualifications, and resumes are protected and managed.",
     meta_description:
       "How Job Setu collects, stores, protects, and deletes candidate personal data in compliance with the DPDP Act 2023.",
     content:
@@ -78,12 +153,19 @@ const DEFAULT_STATIC_PAGES: Record<
   },
   terms: {
     title: "Terms of Service",
-    meta_description: "Terms of using the Job Setu Government IT job discovery platform.",
+    badge_label: "Platform Terms",
+    subtitle:
+      "Rules and candidate responsibilities when discovering public-sector IT notifications on Job Setu.",
+    meta_description:
+      "Terms of using the Job Setu Government IT job discovery platform.",
     content:
       "<p>By creating an account or browsing Job Setu, you agree to provide accurate academic and eligibility details and to verify every recruitment deadline and instruction directly on the official hiring department website before applying.</p><p>Job Setu does not charge any fee to browse notifications or apply on official portals.</p>",
   },
   disclaimer: {
     title: "Official Sources & Disclaimer",
+    badge_label: "Independence Notice",
+    subtitle:
+      "Clear disclosure of non-affiliation with government agencies and verification guidance.",
     meta_description:
       "Important independence disclaimer: Job Setu is not affiliated with any government department.",
     content:
@@ -91,12 +173,19 @@ const DEFAULT_STATIC_PAGES: Record<
   },
   contact: {
     title: "Contact Us",
+    badge_label: "Support & Corrections Desk",
+    subtitle:
+      "Report broken official links, request DPDP data actions, or reach the Job Setu support team.",
     meta_description:
       "Reach the Job Setu support team for notification corrections, data privacy requests, or technical feedback.",
     content:
-      "<p>Have a correction for an official notification, feedback on eligibility matching, or a DPDP privacy inquiry?</p><p>Write to our support desk at <strong>support@jobsetu.in</strong>. We review reported links and candidate support requests every business day.</p>",
+      "<p>Have a correction for an official notification, feedback on eligibility matching, or a DPDP privacy inquiry?</p><p>Write to our support desk using the details below. We review reported links and candidate support requests every business day.</p>",
   },
 };
+
+function strOrFallback(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() ? value.trim() : fallback;
+}
 
 export class SettingsService {
   public async getPublicConfig(): Promise<SiteSettingsData> {
@@ -110,30 +199,89 @@ export class SettingsService {
         ? (row.value as Partial<SiteSettingsData>)
         : {};
 
+    const storedPages = stored.pages_copy;
+    const defPages = DEFAULT_SITE_SETTINGS.pages_copy;
+
     return {
-      site_name:
-        typeof stored.site_name === "string" && stored.site_name.trim()
-          ? stored.site_name
-          : DEFAULT_SITE_SETTINGS.site_name,
-      logo_url:
-        typeof stored.logo_url === "string" && stored.logo_url.trim()
-          ? stored.logo_url
-          : DEFAULT_SITE_SETTINGS.logo_url,
-      tagline:
-        typeof stored.tagline === "string" && stored.tagline.trim()
-          ? stored.tagline
-          : DEFAULT_SITE_SETTINGS.tagline,
-      support_email:
-        typeof stored.support_email === "string" && stored.support_email.trim()
-          ? stored.support_email
-          : DEFAULT_SITE_SETTINGS.support_email,
-      disclaimer_text:
-        typeof stored.disclaimer_text === "string" && stored.disclaimer_text.trim()
-          ? stored.disclaimer_text
-          : DEFAULT_SITE_SETTINGS.disclaimer_text,
+      site_name: strOrFallback(stored.site_name, DEFAULT_SITE_SETTINGS.site_name),
+      logo_url: strOrFallback(stored.logo_url, DEFAULT_SITE_SETTINGS.logo_url),
+      tagline: strOrFallback(stored.tagline, DEFAULT_SITE_SETTINGS.tagline),
+      support_email: strOrFallback(
+        stored.support_email,
+        DEFAULT_SITE_SETTINGS.support_email,
+      ),
+      disclaimer_text: strOrFallback(
+        stored.disclaimer_text,
+        DEFAULT_SITE_SETTINGS.disclaimer_text,
+      ),
       social_links: {
         ...DEFAULT_SITE_SETTINGS.social_links,
         ...(stored.social_links ?? {}),
+      },
+      pages_copy: {
+        home: {
+          hero_badge: strOrFallback(
+            storedPages?.home?.hero_badge,
+            defPages.home.hero_badge,
+          ),
+          hero_subtitle: strOrFallback(
+            storedPages?.home?.hero_subtitle,
+            defPages.home.hero_subtitle,
+          ),
+          hero_primary_cta: strOrFallback(
+            storedPages?.home?.hero_primary_cta,
+            defPages.home.hero_primary_cta,
+          ),
+          hero_secondary_cta: strOrFallback(
+            storedPages?.home?.hero_secondary_cta,
+            defPages.home.hero_secondary_cta,
+          ),
+          alerts_heading: strOrFallback(
+            storedPages?.home?.alerts_heading,
+            defPages.home.alerts_heading,
+          ),
+          alerts_subtitle: strOrFallback(
+            storedPages?.home?.alerts_subtitle,
+            defPages.home.alerts_subtitle,
+          ),
+          cta_heading: strOrFallback(
+            storedPages?.home?.cta_heading,
+            defPages.home.cta_heading,
+          ),
+          cta_subtitle: strOrFallback(
+            storedPages?.home?.cta_subtitle,
+            defPages.home.cta_subtitle,
+          ),
+        },
+        jobs: {
+          heading: strOrFallback(
+            storedPages?.jobs?.heading,
+            defPages.jobs.heading,
+          ),
+          subtitle: strOrFallback(
+            storedPages?.jobs?.subtitle,
+            defPages.jobs.subtitle,
+          ),
+        },
+        login: {
+          badge: strOrFallback(storedPages?.login?.badge, defPages.login.badge),
+          heading: strOrFallback(
+            storedPages?.login?.heading,
+            defPages.login.heading,
+          ),
+          subtitle: strOrFallback(
+            storedPages?.login?.subtitle,
+            defPages.login.subtitle,
+          ),
+          security_title: strOrFallback(
+            storedPages?.login?.security_title,
+            defPages.login.security_title,
+          ),
+          security_description: strOrFallback(
+            storedPages?.login?.security_description,
+            defPages.login.security_description,
+          ),
+        },
       },
     };
   }
@@ -148,7 +296,8 @@ export class SettingsService {
         $set: {
           key: "site_config",
           group: "general",
-          description: "Global site branding, contact email, social URLs, and disclaimer",
+          description:
+            "Global site branding, contact email, social URLs, disclaimer, and page copy",
           value: payload,
           deleted_at: null,
         },
@@ -194,6 +343,46 @@ export class SettingsService {
     return { messageId: result.messageId };
   }
 
+  private mapPageRecord(
+    slug: StaticPageSlug,
+    saved: {
+      title?: string;
+      badge_label?: string | null;
+      subtitle?: string | null;
+      content?: string;
+      meta_title?: string | null;
+      meta_description?: string | null;
+      contact_details?: {
+        email?: string | null;
+        phone?: string | null;
+        address?: string | null;
+        response_time?: string | null;
+      } | null;
+      status?: string;
+      updatedAt?: Date;
+    } | null,
+  ): StaticPageRecord {
+    const fallback = DEFAULT_STATIC_PAGES[slug];
+    return {
+      slug,
+      title: saved?.title ?? fallback.title,
+      badge_label: saved?.badge_label ?? fallback.badge_label,
+      subtitle: saved?.subtitle ?? fallback.subtitle,
+      content: saved?.content ?? fallback.content,
+      meta_title: saved?.meta_title ?? fallback.title,
+      meta_description: saved?.meta_description ?? fallback.meta_description,
+      contact_details: {
+        email: saved?.contact_details?.email?.trim() ?? "",
+        phone: saved?.contact_details?.phone?.trim() ?? "",
+        address: saved?.contact_details?.address?.trim() ?? "",
+        response_time:
+          saved?.contact_details?.response_time?.trim() || "1–2 business days",
+      },
+      status: saved ? (saved.status as "draft" | "published") : "published",
+      updated_at: saved?.updatedAt ? saved.updatedAt.toISOString() : null,
+    };
+  }
+
   public async listAdminPages(): Promise<StaticPageRecord[]> {
     const rows = await Page.find({
       slug: { $in: [...STATIC_PAGE_SLUGS] },
@@ -201,19 +390,9 @@ export class SettingsService {
     }).lean();
 
     const bySlug = new Map(rows.map((r) => [r.slug, r]));
-    return STATIC_PAGE_SLUGS.map((slug) => {
-      const saved = bySlug.get(slug);
-      const fallback = DEFAULT_STATIC_PAGES[slug];
-      return {
-        slug,
-        title: saved?.title ?? fallback.title,
-        content: saved?.content ?? fallback.content,
-        meta_title: saved?.meta_title ?? fallback.title,
-        meta_description: saved?.meta_description ?? fallback.meta_description,
-        status: saved ? (saved.status as "draft" | "published") : "published",
-        updated_at: saved?.updatedAt ? saved.updatedAt.toISOString() : null,
-      };
-    });
+    return STATIC_PAGE_SLUGS.map((slug) =>
+      this.mapPageRecord(slug, bySlug.get(slug) ?? null),
+    );
   }
 
   public async getPublicPageBySlug(slug: string): Promise<StaticPageRecord | null> {
@@ -225,20 +404,11 @@ export class SettingsService {
       deleted_at: null,
     }).lean();
 
-    const fallback = DEFAULT_STATIC_PAGES[normalized];
     if (saved && saved.status === "draft") {
       return null;
     }
 
-    return {
-      slug: normalized,
-      title: saved?.title ?? fallback.title,
-      content: saved?.content ?? fallback.content,
-      meta_title: saved?.meta_title ?? fallback.title,
-      meta_description: saved?.meta_description ?? fallback.meta_description,
-      status: "published",
-      updated_at: saved?.updatedAt ? saved.updatedAt.toISOString() : null,
-    };
+    return this.mapPageRecord(normalized, saved ?? null);
   }
 
   public async updateAdminPage(
@@ -246,22 +416,33 @@ export class SettingsService {
     slug: StaticPageSlug,
     input: {
       title: string;
+      badge_label?: string | null;
+      subtitle?: string | null;
       content: string;
       meta_title?: string | null;
       meta_description?: string | null;
+      contact_details?: Partial<StaticPageContactDetails> | null;
       status: "draft" | "published";
     },
   ): Promise<StaticPageRecord> {
-    const cleanHtml = sanitizeJobHtml(input.content);
+    const cleanHtml = sanitizeJobHtml(input.content) ?? "";
     const updated = await Page.findOneAndUpdate(
       { slug, deleted_at: null },
       {
         $set: {
           slug,
           title: input.title.trim(),
+          badge_label: input.badge_label?.trim() || null,
+          subtitle: input.subtitle?.trim() || null,
           content: cleanHtml,
           meta_title: input.meta_title?.trim() || null,
           meta_description: input.meta_description?.trim() || null,
+          contact_details: {
+            email: input.contact_details?.email?.trim() || null,
+            phone: input.contact_details?.phone?.trim() || null,
+            address: input.contact_details?.address?.trim() || null,
+            response_time: input.contact_details?.response_time?.trim() || null,
+          },
           status: input.status,
           published_at: input.status === "published" ? new Date() : null,
           deleted_at: null,
@@ -279,15 +460,25 @@ export class SettingsService {
     });
 
     void revalidateWebCache();
-    return {
-      slug,
-      title: updated.title,
-      content: updated.content,
-      meta_title: updated.meta_title ?? null,
-      meta_description: updated.meta_description ?? null,
-      status: updated.status as "draft" | "published",
-      updated_at: updated.updatedAt ? updated.updatedAt.toISOString() : null,
-    };
+    return this.mapPageRecord(slug, updated);
+  }
+
+  public async resetAdminPage(
+    adminId: Types.ObjectId | string,
+    slug: StaticPageSlug,
+  ): Promise<StaticPageRecord> {
+    const deleted = await Page.findOneAndDelete({ slug }).lean();
+
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "delete",
+      subject_type: "Page",
+      subject_id: deleted?._id ?? null,
+      description: `Reset static page "/${slug}" to default`,
+    });
+
+    void revalidateWebCache();
+    return this.mapPageRecord(slug, null);
   }
 }
 

@@ -274,7 +274,7 @@ export default function LoginPage() {
       ? "Sign in to view and manage your saved government IT jobs"
       : nextIntent === "profile"
         ? "Sign in to manage your candidate profile & eligibility matches"
-        : "Login or create your account to get started";
+        : siteConfig.pages_copy.login.subtitle;
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-x-hidden bg-gradient-to-br from-[#f9f8ff] via-[#f5f8ff] to-[#e8f3ff] pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-slate-900 lg:h-dvh lg:overflow-hidden lg:pb-0">
@@ -316,7 +316,7 @@ export default function LoginPage() {
           <div className="flex justify-center">
             <div className="inline-flex items-center gap-2 rounded-full bg-blue-100/80 px-4 py-2 text-xs font-semibold text-blue-700 sm:text-sm">
               <ShieldCheck size={17} />
-              Official Government Jobs Platform
+              {siteConfig.pages_copy.login.badge}
             </div>
           </div>
 
@@ -405,7 +405,7 @@ export default function LoginPage() {
               {/* Heading */}
               <div className="mt-5 text-center">
                 <h1 className="text-[27px] font-extrabold tracking-tight text-[#10264d] sm:text-3xl lg:text-[34px]">
-                  Welcome to <span className="text-blue-600">Job Setu</span>
+                  {siteConfig.pages_copy.login.heading}
                 </h1>
 
                 <p className="mt-2 text-sm text-slate-600 sm:text-base">
@@ -654,12 +654,11 @@ export default function LoginPage() {
 
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
-                    Your account is protected
+                    {siteConfig.pages_copy.login.security_title}
                   </h3>
 
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    We use secure passwordless OTP authentication and httpOnly
-                    session cookies.
+                    {siteConfig.pages_copy.login.security_description}
                   </p>
                 </div>
               </div>

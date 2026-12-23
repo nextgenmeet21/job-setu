@@ -41,7 +41,8 @@ export function createAdminAuthRouter(
 
   const controller = dependencies.controller ?? adminAuthController;
   const authMiddleware = dependencies.authMiddleware ?? authenticateAdmin;
-  const roleMiddleware = dependencies.roleMiddleware ?? requireAdminRole("super_admin");
+  const roleMiddleware =
+    dependencies.roleMiddleware ?? requireAdminRole("super_admin", "editor");
   const loginLimiter = dependencies.loginLimiter ?? adminLoginLimiter;
   const changePasswordLimiter =
     dependencies.changePasswordLimiter ?? adminChangePasswordLimiter;

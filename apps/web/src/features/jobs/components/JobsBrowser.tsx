@@ -5,6 +5,7 @@ import Link from "next/link";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
 import { normalizeJobRecord } from "@/services/stats.service";
+import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/[/]+$/, "");
 const FIELD = "min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
@@ -27,6 +28,7 @@ const INITIAL = {
 };
 
 export default function JobsBrowser() {
+  const { pages_copy } = useSiteConfig();
   const [filters, setFilters] = useState(INITIAL);
   const [lookups, setLookups] = useState<Lookups>({ states: [], degrees: [], job_roles: [] });
   const [result, setResult] = useState<Result | null>(null);
@@ -85,7 +87,16 @@ export default function JobsBrowser() {
       <Link href="/" className="text-sm font-bold text-[#0866F5]">
         Home
       </Link>
-      <h1 className="text-2xl font-extrabold text-[#102B55]">All IT Jobs</h1>
+      <div>
+        <h1 className="text-2xl font-extrabold text-[#102B55]">
+          {pages_copy.jobs.heading}
+        </h1>
+        {pages_copy.jobs.subtitle && (
+          <p className="mt-1 text-sm text-slate-600">
+            {pages_copy.jobs.subtitle}
+          </p>
+        )}
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input
           type="search"

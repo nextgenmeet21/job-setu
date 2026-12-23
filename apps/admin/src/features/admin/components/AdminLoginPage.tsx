@@ -20,6 +20,7 @@ import { RotatingWord } from "@/features/admin/components/shell/RotatingWord";
 import { AuthApiError } from "@/lib/api-client";
 import {
   adminLogin,
+  clearAdminToken,
   fetchAdminProfile,
   getAdminToken,
 } from "@/features/admin/services/admin.service";
@@ -89,7 +90,9 @@ export default function AdminLoginPage() {
       .then(() => {
         router.replace("/");
       })
-      .catch(() => {});
+      .catch(() => {
+        clearAdminToken();
+      });
   }, [router]);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -97,7 +100,7 @@ export default function AdminLoginPage() {
     setError(null);
 
     if (!email.trim() || !password) {
-      setError("Enter your Super Admin email and password.");
+      setError("Enter your admin email and password.");
       return;
     }
 

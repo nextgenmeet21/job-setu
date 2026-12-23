@@ -1,3 +1,5 @@
+import { extraOpenApiPaths } from "./openapi-modules.js";
+
 export const openApiDocument = {
   openapi: "3.0.3",
   info: {
@@ -50,7 +52,35 @@ The Job Setu API provides a secure, versioned, and resilient backend for candida
     },
     {
       name: "Internal Maintenance",
-      description: "Scheduled cron routines for account purges and Blob storage cleanup",
+      description: "Scheduled cron routines for account purges, background queue, deadline reminders, and Blob storage cleanup",
+    },
+    {
+      name: "Lookups & Master Data",
+      description: "Master lookup endpoints for states, degrees, specialisations, roles, skills, certifications, and categories",
+    },
+    {
+      name: "Jobs & Matching",
+      description: "Public Government IT job search, details, related jobs, candidate eligibility matching, and bookmarks",
+    },
+    {
+      name: "Candidate Profile & Onboarding",
+      description: "7-step candidate onboarding, education, experience, skills, preferences, and signed resume storage",
+    },
+    {
+      name: "Job Alerts & Notifications",
+      description: "Guest job alert subscriptions, candidate push/email preferences, FCM device registration, and notifications inbox",
+    },
+    {
+      name: "Site Settings & Pages",
+      description: "Public site branding, social links, customizable page copy, and static CMS pages",
+    },
+    {
+      name: "Admin Panel",
+      description: "Admin Console CRUD endpoints for dashboard, jobs, organisations, master data, CSV imports, candidates, notifications, and site settings",
+    },
+    {
+      name: "Admin Users",
+      description: "Super Admin management of administrative accounts, roles, and password resets",
     },
   ],
   paths: {
@@ -1857,6 +1887,7 @@ The Job Setu API provides a secure, versioned, and resilient backend for candida
         },
       },
     },
+    ...extraOpenApiPaths,
   },
   components: {
     securitySchemes: {

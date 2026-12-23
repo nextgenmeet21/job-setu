@@ -13,10 +13,13 @@ import {
 } from "lucide-react";
 import { JOB_CATEGORIES } from "@/data/home-data";
 import { subscribeToJobAlerts } from "@/services/stats.service";
+import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function JobAlertsBanner() {
+  const { pages_copy } = useSiteConfig();
+  const homeCopy = pages_copy.home;
   const [email, setEmail] = useState("");
   const [category, setCategory] = useState(JOB_CATEGORIES[0].title);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,13 +91,11 @@ export function JobAlertsBanner() {
               </div>
 
               <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#102B55] sm:text-3xl lg:text-4xl">
-                Never Miss a Sarkari IT Opportunity
+                {homeCopy.alerts_heading}
               </h2>
 
               <p className="mt-3 text-sm font-medium leading-relaxed text-slate-600 sm:text-base">
-                Get timely email alerts whenever a verified Central, State, PSU,
-                or Bank IT recruitment matching your chosen category is
-                officially announced.
+                {homeCopy.alerts_subtitle}
               </p>
 
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-xs font-bold text-[#102B55] lg:justify-start">

@@ -437,6 +437,36 @@ export class AdminPanelController {
     }
   };
 
+  public createCandidate = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const data = await this.service.createCandidate(req.body, getAuditContext(req));
+      sendCreated(res, { data, message: "Candidate created successfully." });
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public updateCandidate = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const data = await this.service.updateCandidate(
+        String(req.params.id),
+        req.body,
+        getAuditContext(req),
+      );
+      sendSuccess(res, { data, message: "Candidate updated successfully." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
   public getCandidateResume = async (
     req: Request,
     res: Response,
@@ -582,6 +612,27 @@ export class AdminPanelController {
     }
   };
 
+  public deleteNotification = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const data = await notificationsService.deleteBroadcast(
+        authReq.admin._id,
+        String(req.params.id),
+      );
+      sendSuccess(res, { data, message: "Broadcast deleted." }, 200);
+    } catch (error) {
+      if (error instanceof Error && error.message === "Broadcast not found.") {
+        sendError(res, error.message, [], 404);
+        return;
+      }
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
   // =========================================================================
   // AD8 Site Settings & Static Pages
   // =========================================================================
@@ -661,6 +712,25 @@ export class AdminPanelController {
         req.body,
       );
       sendSuccess(res, { data, message: `Static page "/${slug}" updated.` }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public resetPage = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const slug = String(req.params.slug).toLowerCase() as StaticPageSlug;
+      if (!STATIC_PAGE_SLUGS.includes(slug)) {
+        sendError(res, "Invalid static page slug.", [], 404);
+        return;
+      }
+      const authReq = req as AuthenticatedAdminRequest;
+      const data = await settingsService.resetAdminPage(authReq.admin._id, slug);
+      sendSuccess(res, { data, message: `Static page "/${slug}" reset to default.` }, 200);
     } catch (error) {
       handleAdminPanelError(error, res, next);
     }

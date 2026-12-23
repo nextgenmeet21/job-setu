@@ -74,7 +74,7 @@ export async function getPlatformStatistics(): Promise<PlatformStatistics> {
 
   try {
     const res = await fetch(`${apiUrl}/api/v1/statistics`, {
-      next: { revalidate: 300 },
+      next: { revalidate: 10, tags: ["jobs"] },
       headers: {
         Accept: "application/json",
       },
@@ -448,7 +448,7 @@ let cachedSaved: { data: JobListing[]; expiresAt: number } | null = null;
 let inFlightPublicJobsPromise: Promise<PublicJobsResult> | null = null;
 let cachedPublicJobs: { data: PublicJobsResult; expiresAt: number } | null = null;
 
-const JOBS_CACHE_TTL_MS = 15_000;
+const JOBS_CACHE_TTL_MS = 0;
 
 export function invalidateJobsCaches(): void {
   cachedRecommended = null;

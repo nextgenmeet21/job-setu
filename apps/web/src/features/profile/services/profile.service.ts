@@ -215,12 +215,12 @@ async function apiJson<T>(
 
 let inFlightLookupsPromise: Promise<MasterLookups> | null = null;
 let cachedLookups: { data: MasterLookups; expiresAt: number } | null = null;
-const LOOKUPS_TTL_MS = 5 * 60_000;
+const LOOKUPS_TTL_MS = 0;
 
 let inFlightProfilePromise: Promise<HydratedCandidateProfile> | null = null;
 let cachedProfile: { data: HydratedCandidateProfile; expiresAt: number } | null =
   null;
-const PROFILE_TTL_MS = 20_000;
+const PROFILE_TTL_MS = 5_000;
 
 function updateProfileCache(data: HydratedCandidateProfile): HydratedCandidateProfile {
   cachedProfile = { data, expiresAt: Date.now() + PROFILE_TTL_MS };

@@ -6,5 +6,8 @@ export async function POST(request: Request) {
     return Response.json({ revalidated: false }, { status: 401 });
   }
   revalidateTag("jobs", { expire: 0 });
+  revalidateTag("lookups", { expire: 0 });
+  revalidateTag("settings", { expire: 0 });
+  revalidateTag("pages", { expire: 0 });
   return Response.json({ revalidated: true });
 }

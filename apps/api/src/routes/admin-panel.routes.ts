@@ -40,7 +40,8 @@ export function createAdminPanelRouter(
 
   const controller = dependencies.controller ?? adminPanelController;
   const authMiddleware = dependencies.authMiddleware ?? authenticateAdmin;
-  const roleMiddleware = dependencies.roleMiddleware ?? requireAdminRole("super_admin");
+  const roleMiddleware =
+    dependencies.roleMiddleware ?? requireAdminRole("super_admin", "editor");
   const protectedMiddlewares: RequestHandler[] = [
     (_req, res, next) => {
       res.setHeader(
@@ -171,6 +172,39 @@ export function createAdminPanelRouter(
     controller.exportCandidates,
   );
   router.get("/admin/candidates/:id", ...protectedMiddlewares, controller.getCandidateDetail);
+  router.post(
+    "/admin/candidates",
+    ...protectedMiddlewares,
+    validate({
+      body: z.object({
+        name: z.string().trim().min(2).max(120),
+        email: z.email().max(180),
+        phone: z.string().trim().max(25).nullable().optional(),
+        domicile_state_id: z.string().trim().nullable().optional(),
+        category_id: z.string().trim().nullable().optional(),
+        gender: z.enum(["male", "female", "other"]).nullable().optional(),
+        status: z.enum(["active", "blocked"]).default("active"),
+      }),
+    }),
+    controller.createCandidate,
+  );
+  router.put(
+    "/admin/candidates/:id",
+    ...protectedMiddlewares,
+    validate({
+      params: adminIdParamSchema,
+      body: z.object({
+        name: z.string().trim().min(2).max(120),
+        email: z.email().max(180),
+        phone: z.string().trim().max(25).nullable().optional(),
+        domicile_state_id: z.string().trim().nullable().optional(),
+        category_id: z.string().trim().nullable().optional(),
+        gender: z.enum(["male", "female", "other"]).nullable().optional(),
+        status: z.enum(["active", "blocked"]).default("active"),
+      }),
+    }),
+    controller.updateCandidate,
+  );
   router.delete(
     "/admin/candidates/:id",
     ...protectedMiddlewares,
@@ -249,6 +283,12 @@ export function createAdminPanelRouter(
     }),
     controller.createBroadcast,
   );
+  router.delete(
+    "/admin/notifications/:id",
+    ...protectedMiddlewares,
+    validate({ params: adminIdParamSchema }),
+    controller.deleteNotification,
+  );
 
   // Site Settings & Static Pages (AD8)
   router.get("/admin/settings", ...protectedMiddlewares, controller.getSettings);
@@ -270,6 +310,37 @@ export function createAdminPanelRouter(
           instagram: z.string().trim().max(300).default(""),
           youtube: z.string().trim().max(300).default(""),
         }),
+        pages_copy: z
+          .object({
+            home: z
+              .object({
+                hero_badge: z.string().trim().max(160).default(""),
+                hero_subtitle: z.string().trim().max(500).default(""),
+                hero_primary_cta: z.string().trim().max(60).default(""),
+                hero_secondary_cta: z.string().trim().max(60).default(""),
+                alerts_heading: z.string().trim().max(160).default(""),
+                alerts_subtitle: z.string().trim().max(400).default(""),
+                cta_heading: z.string().trim().max(160).default(""),
+                cta_subtitle: z.string().trim().max(400).default(""),
+              })
+              .optional(),
+            jobs: z
+              .object({
+                heading: z.string().trim().max(120).default(""),
+                subtitle: z.string().trim().max(300).default(""),
+              })
+              .optional(),
+            login: z
+              .object({
+                badge: z.string().trim().max(120).default(""),
+                heading: z.string().trim().max(120).default(""),
+                subtitle: z.string().trim().max(240).default(""),
+                security_title: z.string().trim().max(120).default(""),
+                security_description: z.string().trim().max(300).default(""),
+              })
+              .optional(),
+          })
+          .optional(),
       }),
     }),
     controller.updateSettings,
@@ -287,13 +358,29 @@ export function createAdminPanelRouter(
     validate({
       body: z.object({
         title: z.string().trim().min(2).max(160),
+        badge_label: z.string().trim().max(120).nullable().optional(),
+        subtitle: z.string().trim().max(300).nullable().optional(),
         content: z.string().max(40000),
         meta_title: z.string().trim().max(180).nullable().optional(),
         meta_description: z.string().trim().max(350).nullable().optional(),
+        contact_details: z
+          .object({
+            email: z.string().trim().max(160).optional(),
+            phone: z.string().trim().max(60).optional(),
+            address: z.string().trim().max(300).optional(),
+            response_time: z.string().trim().max(120).optional(),
+          })
+          .nullable()
+          .optional(),
         status: z.enum(["draft", "published"]).default("published"),
       }),
     }),
     controller.updatePage,
+  );
+  router.delete(
+    "/admin/pages/:slug",
+    ...protectedMiddlewares,
+    controller.resetPage,
   );
 
   return router;

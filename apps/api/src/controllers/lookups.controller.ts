@@ -131,7 +131,7 @@ export class LookupsController {
         .digest("hex")
         .slice(0, 12);
 
-      res.setHeader("Cache-Control", "public, max-age=300");
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
       sendSuccess(
         res,
         {
@@ -175,6 +175,7 @@ const toPublicOrg = (o: OrgRow) => ({
 /** GET /api/v1/states */
 export async function getStates(_req: Request, res: Response, next: NextFunction) {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     const states = await State.find(ACTIVE_FILTER)
       .select("_id name slug code")
       .sort({ name: 1 })
@@ -200,6 +201,7 @@ export async function getStates(_req: Request, res: Response, next: NextFunction
 /** GET /api/v1/organisations */
 export async function getOrganisations(_req: Request, res: Response, next: NextFunction) {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     const orgs = await Organisation.find(PUBLIC_ORG_FILTER)
       .select(PUBLIC_ORG_FIELDS)
       .sort({ name: 1 })
@@ -217,6 +219,7 @@ export async function getOrganisations(_req: Request, res: Response, next: NextF
 /** GET /api/v1/organisations/:slug : profile with active and past jobs */
 export async function getOrganisation(req: Request, res: Response, next: NextFunction) {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     // A deactivated organisation keeps its page so existing links keep working
     const org = await Organisation.findOne({
       slug: String(req.params.slug).toLowerCase(),

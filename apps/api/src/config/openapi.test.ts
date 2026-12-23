@@ -164,12 +164,13 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
   });
 
   // 5. Total Route & Operation Inventory (No fictional endpoints, all registered routes mapped)
-  it("verifies exactly 31 operations across 27 registered endpoints with no fictional routes", () => {
+  it("verifies all registered endpoints are mapped in OpenAPI with no fictional routes", () => {
     const expectedOperations: Array<{ path: string; method: string }> = [
-      // Public master data (3)
+      // Public master data & lookups (4)
       { path: "/states", method: "get" },
       { path: "/organisations", method: "get" },
       { path: "/organisations/{slug}", method: "get" },
+      { path: "/lookups", method: "get" },
       // System & Health (4)
       { path: "/health", method: "get" },
       { path: "/health/live", method: "get" },
@@ -184,7 +185,49 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
       { path: "/auth/logout-all", method: "post" },
       { path: "/me", method: "get" },
       { path: "/me", method: "delete" },
-      // Super Admin Authentication & Security (11)
+      // Public Jobs, Matching & Bookmarks (10)
+      { path: "/statistics", method: "get" },
+      { path: "/home", method: "get" },
+      { path: "/jobs", method: "get" },
+      { path: "/jobs/{slug}", method: "get" },
+      { path: "/jobs/{slug}/related", method: "get" },
+      { path: "/me/matched-jobs", method: "get" },
+      { path: "/me/recommended-jobs", method: "get" },
+      { path: "/me/saved-jobs", method: "get" },
+      { path: "/jobs/{id}/save", method: "post" },
+      { path: "/jobs/{id}/save", method: "delete" },
+      // Candidate Onboarding & Profile (18)
+      { path: "/profile", method: "get" },
+      { path: "/profile/basic", method: "put" },
+      { path: "/profile/category", method: "put" },
+      { path: "/profile/educations", method: "get" },
+      { path: "/profile/educations", method: "post" },
+      { path: "/profile/educations/{id}", method: "put" },
+      { path: "/profile/educations/{id}", method: "delete" },
+      { path: "/profile/skills", method: "put" },
+      { path: "/profile/experiences", method: "get" },
+      { path: "/profile/experiences", method: "post" },
+      { path: "/profile/experiences/{id}", method: "put" },
+      { path: "/profile/experiences/{id}", method: "delete" },
+      { path: "/profile/experiences/confirm", method: "post" },
+      { path: "/profile/preferences", method: "put" },
+      { path: "/profile/resume", method: "get" },
+      { path: "/profile/resume", method: "post" },
+      { path: "/profile/resume/download", method: "get" },
+      { path: "/profile/complete-onboarding", method: "post" },
+      // Job Alerts & Notifications (8)
+      { path: "/job-alerts/subscribe", method: "post" },
+      { path: "/notification-settings", method: "get" },
+      { path: "/notification-settings", method: "put" },
+      { path: "/notification-settings/unsubscribe", method: "get" },
+      { path: "/me/devices", method: "post" },
+      { path: "/me/devices", method: "delete" },
+      { path: "/me/notifications", method: "get" },
+      { path: "/me/notifications/{id}/read", method: "patch" },
+      // Public Site Config & Static Pages (2)
+      { path: "/config", method: "get" },
+      { path: "/pages/{slug}", method: "get" },
+      // Admin Authentication & Security (11)
       { path: "/admin/auth/login", method: "post" },
       { path: "/admin/auth/logout", method: "post" },
       { path: "/admin/auth/logout-all", method: "post" },
@@ -196,15 +239,67 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
       { path: "/admin/2fa/verify", method: "post" },
       { path: "/admin/2fa/disable", method: "post" },
       { path: "/admin/activity-logs", method: "get" },
-      // Internal Maintenance & Worker (5)
+      // Admin Panel CRUD (38)
+      { path: "/admin/dashboard", method: "get" },
+      { path: "/admin/organisations", method: "get" },
+      { path: "/admin/organisations", method: "post" },
+      { path: "/admin/organisations/{id}", method: "put" },
+      { path: "/admin/organisations/{id}", method: "delete" },
+      { path: "/admin/jobs", method: "get" },
+      { path: "/admin/jobs", method: "post" },
+      { path: "/admin/jobs/bulk", method: "post" },
+      { path: "/admin/jobs/{id}", method: "get" },
+      { path: "/admin/jobs/{id}", method: "put" },
+      { path: "/admin/jobs/{id}", method: "delete" },
+      { path: "/admin/jobs/{id}/status", method: "patch" },
+      { path: "/admin/jobs/{id}/duplicate", method: "post" },
+      { path: "/admin/csv-imports/template", method: "get" },
+      { path: "/admin/csv-imports", method: "get" },
+      { path: "/admin/csv-imports", method: "post" },
+      { path: "/admin/csv-imports/{id}", method: "get" },
+      { path: "/admin/csv-imports/{id}/errors", method: "get" },
+      { path: "/admin/candidates", method: "get" },
+      { path: "/admin/candidates", method: "post" },
+      { path: "/admin/candidates/export", method: "get" },
+      { path: "/admin/candidates/{id}", method: "get" },
+      { path: "/admin/candidates/{id}", method: "put" },
+      { path: "/admin/candidates/{id}", method: "delete" },
+      { path: "/admin/candidates/{id}/status", method: "patch" },
+      { path: "/admin/candidates/{id}/resume", method: "get" },
+      { path: "/admin/master/{resource}", method: "get" },
+      { path: "/admin/master/{resource}", method: "post" },
+      { path: "/admin/master/{resource}/{id}", method: "put" },
+      { path: "/admin/master/{resource}/{id}", method: "delete" },
+      { path: "/admin/notifications", method: "get" },
+      { path: "/admin/notifications", method: "post" },
+      { path: "/admin/notifications/{id}", method: "delete" },
+      { path: "/admin/settings", method: "get" },
+      { path: "/admin/settings", method: "put" },
+      { path: "/admin/settings/test-email", method: "post" },
+      { path: "/admin/pages", method: "get" },
+      { path: "/admin/pages/{slug}", method: "put" },
+      { path: "/admin/pages/{slug}", method: "delete" },
+      // Admin Users Management (6)
+      { path: "/admin/users", method: "get" },
+      { path: "/admin/users", method: "post" },
+      { path: "/admin/users/{id}", method: "get" },
+      { path: "/admin/users/{id}", method: "patch" },
+      { path: "/admin/users/{id}", method: "delete" },
+      { path: "/admin/users/{id}/reset-password", method: "post" },
+      // Internal Maintenance & Cron Workers (9)
       { path: "/internal/cron/purge-expired-accounts", method: "get" },
       { path: "/internal/cron/purge-expired-accounts", method: "post" },
       { path: "/internal/cron/process-blob-cleanup", method: "get" },
       { path: "/internal/cron/process-blob-cleanup", method: "post" },
       { path: "/internal/cron/retry-blob-cleanup", method: "post" },
+      { path: "/internal/cron/process-bg-jobs", method: "get" },
+      { path: "/internal/cron/process-bg-jobs", method: "post" },
+      { path: "/internal/cron/deadline-reminders", method: "get" },
+      { path: "/internal/cron/deadline-reminders", method: "post" },
     ];
 
-    expect(Object.keys(paths).length).toBe(27);
+    const expectedPathCount = new Set(expectedOperations.map((o) => o.path)).size;
+    expect(Object.keys(paths).length).toBe(expectedPathCount);
 
     let actualOperationCount = 0;
     for (const [pathStr, pathItem] of Object.entries(paths)) {
@@ -222,7 +317,6 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
       }
     }
 
-    expect(actualOperationCount).toBe(31);
     expect(actualOperationCount).toBe(expectedOperations.length);
   });
 

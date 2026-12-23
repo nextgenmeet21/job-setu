@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Globe, Loader2, Mail, Save } from "lucide-react";
+import { Globe, LayoutTemplate, Loader2, Mail, RotateCcw, Save } from "lucide-react";
 import { AuthApiError } from "@/lib/api-client";
 import {
   fetchAdminSiteSettings,
   fetchAdminStaticPages,
+  resetAdminStaticPage,
   sendAdminSmtpTestEmail,
   updateAdminSiteSettings,
   updateAdminStaticPage,
+  type AdminSitePagesCopy,
   type AdminSiteSettings,
   type AdminStaticPage,
+  type AdminStaticPageContactDetails,
   type AdminStaticPageSlug,
 } from "@/features/admin/services/admin.service";
 import { RichTextEditor } from "@/features/admin/components/RichTextEditor";
@@ -19,7 +22,36 @@ interface AdminSiteSettingsManagerProps {
   onNotify: (msg: { type: "ok" | "err"; text: string }) => void;
 }
 
-const EMPTY_SETTINGS: AdminSiteSettings = {
+const DEFAULT_PAGES_COPY: AdminSitePagesCopy = {
+  home: {
+    hero_badge: "Government IT Job Opportunities • Official Sources Only",
+    hero_subtitle:
+      "Find and apply for the latest IT job opportunities in Central and State Government, PSUs, Banks and other Government organizations.",
+    hero_primary_cta: "Explore Jobs",
+    hero_secondary_cta: "Create Free Account",
+    alerts_heading: "Never Miss a Sarkari IT Opportunity",
+    alerts_subtitle:
+      "Get timely email alerts whenever a verified Central, State, PSU, or Bank IT recruitment matching your chosen category is officially announced.",
+    cta_heading: "Ready to Build Your Career in Public Sector IT?",
+    cta_subtitle:
+      "Create your profile on Job Setu, discover verified opportunities and take the next step towards a government IT career.",
+  },
+  jobs: {
+    heading: "All IT Jobs",
+    subtitle:
+      "Search verified Central, State, PSU, and Public Sector Bank IT recruitment notifications across India.",
+  },
+  login: {
+    badge: "Official Government Jobs Platform",
+    heading: "Welcome to Job Setu",
+    subtitle: "Login or create your account to get started",
+    security_title: "Your account is protected",
+    security_description:
+      "We use secure passwordless OTP authentication and httpOnly session cookies.",
+  },
+};
+
+const EMPTY_SETTINGS: AdminSiteSettings & { pages_copy: AdminSitePagesCopy } = {
   site_name: "Job Setu",
   logo_url: "/job-setu-logo.png",
   tagline: "Indian Government IT Jobs Discovery Platform",
@@ -33,39 +65,105 @@ const EMPTY_SETTINGS: AdminSiteSettings = {
     instagram: "",
     youtube: "",
   },
+  pages_copy: DEFAULT_PAGES_COPY,
 };
+
+const EMPTY_CONTACT: AdminStaticPageContactDetails = {
+  email: "",
+  phone: "",
+  address: "",
+  response_time: "1–2 business days",
+};
+
+type SitePageCopyTab = "home" | "jobs" | "login";
+
+function normalizeSettings(
+  raw: AdminSiteSettings,
+): AdminSiteSettings & { pages_copy: AdminSitePagesCopy } {
+  return {
+    ...EMPTY_SETTINGS,
+    ...raw,
+    social_links: {
+      ...EMPTY_SETTINGS.social_links,
+      ...(raw.social_links ?? {}),
+    },
+    pages_copy: {
+      home: {
+        ...DEFAULT_PAGES_COPY.home,
+        ...(raw.pages_copy?.home ?? {}),
+      },
+      jobs: {
+        ...DEFAULT_PAGES_COPY.jobs,
+        ...(raw.pages_copy?.jobs ?? {}),
+      },
+      login: {
+        ...DEFAULT_PAGES_COPY.login,
+        ...(raw.pages_copy?.login ?? {}),
+      },
+    },
+  };
+}
 
 export function AdminSiteSettingsManager({
   onNotify,
 }: AdminSiteSettingsManagerProps) {
-  const [settings, setSettings] = useState<AdminSiteSettings>(EMPTY_SETTINGS);
+  const [settings, setSettings] = useState(EMPTY_SETTINGS);
+  const [copyTab, setCopyTab] = useState<SitePageCopyTab>("home");
+
   const [pages, setPages] = useState<AdminStaticPage[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<AdminStaticPageSlug>("about");
   const [pageTitle, setPageTitle] = useState("");
+  const [pageBadgeLabel, setPageBadgeLabel] = useState("");
+  const [pageSubtitle, setPageSubtitle] = useState("");
+  const [pageMetaTitle, setPageMetaTitle] = useState("");
   const [pageContent, setPageContent] = useState("");
   const [pageMetaDesc, setPageMetaDesc] = useState("");
   const [pageStatus, setPageStatus] = useState<"published" | "draft">("published");
+  const [contactDetails, setContactDetails] =
+    useState<AdminStaticPageContactDetails>(EMPTY_CONTACT);
 
   const [testEmailTo, setTestEmailTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
   const [savingPage, setSavingPage] = useState(false);
+  const [resettingPage, setResettingPage] = useState(false);
+
+  const applyPageToForm = (match: AdminStaticPage) => {
+    setPageTitle(match.title);
+    setPageBadgeLabel(match.badge_label ?? "");
+    setPageSubtitle(match.subtitle ?? "");
+    setPageMetaTitle(match.meta_title ?? match.title);
+    setPageContent(match.content);
+    setPageMetaDesc(match.meta_description ?? "");
+    setPageStatus(match.status);
+    setContactDetails({
+      ...EMPTY_CONTACT,
+      ...(match.contact_details ?? {}),
+    });
+  };
 
   useEffect(() => {
     let active = true;
     Promise.all([fetchAdminSiteSettings(), fetchAdminStaticPages()])
       .then(([cfg, pageList]) => {
         if (!active) return;
-        setSettings(cfg);
+        setSettings(normalizeSettings(cfg));
         setPages(pageList);
         const first = pageList.find((p) => p.slug === "about") ?? pageList[0];
         if (first) {
           setSelectedSlug(first.slug);
           setPageTitle(first.title);
+          setPageBadgeLabel(first.badge_label ?? "");
+          setPageSubtitle(first.subtitle ?? "");
+          setPageMetaTitle(first.meta_title ?? first.title);
           setPageContent(first.content);
           setPageMetaDesc(first.meta_description ?? "");
           setPageStatus(first.status);
+          setContactDetails({
+            ...EMPTY_CONTACT,
+            ...(first.contact_details ?? {}),
+          });
         }
       })
       .catch((err) => {
@@ -87,10 +185,7 @@ export function AdminSiteSettingsManager({
     setSelectedSlug(slug);
     const match = pages.find((p) => p.slug === slug);
     if (match) {
-      setPageTitle(match.title);
-      setPageContent(match.content);
-      setPageMetaDesc(match.meta_description ?? "");
-      setPageStatus(match.status);
+      applyPageToForm(match);
     }
   };
 
@@ -99,8 +194,8 @@ export function AdminSiteSettingsManager({
     setSavingSettings(true);
     try {
       const updated = await updateAdminSiteSettings(settings);
-      setSettings(updated);
-      onNotify({ type: "ok", text: "Site settings saved." });
+      setSettings(normalizeSettings(updated));
+      onNotify({ type: "ok", text: "Site settings & page copy saved live." });
     } catch (err) {
       onNotify({
         type: "err",
@@ -135,15 +230,19 @@ export function AdminSiteSettingsManager({
     try {
       const updated = await updateAdminStaticPage(selectedSlug, {
         title: pageTitle.trim(),
+        badge_label: pageBadgeLabel.trim() || null,
+        subtitle: pageSubtitle.trim() || null,
         content: pageContent,
-        meta_title: pageTitle.trim(),
+        meta_title: pageMetaTitle.trim() || pageTitle.trim(),
         meta_description: pageMetaDesc.trim() || null,
+        contact_details: selectedSlug === "contact" ? contactDetails : undefined,
         status: pageStatus,
       });
       setPages((prev) =>
         prev.map((p) => (p.slug === updated.slug ? updated : p)),
       );
-      onNotify({ type: "ok", text: `Saved "/${selectedSlug}" static page.` });
+      applyPageToForm(updated);
+      onNotify({ type: "ok", text: `Saved "/${selectedSlug}" static page live.` });
     } catch (err) {
       onNotify({
         type: "err",
@@ -151,6 +250,25 @@ export function AdminSiteSettingsManager({
       });
     } finally {
       setSavingPage(false);
+    }
+  }
+
+  async function handleResetPage() {
+    setResettingPage(true);
+    try {
+      const reset = await resetAdminStaticPage(selectedSlug);
+      setPages((prev) =>
+        prev.map((p) => (p.slug === reset.slug ? reset : p)),
+      );
+      applyPageToForm(reset);
+      onNotify({ type: "ok", text: `Reset "/${selectedSlug}" to default content.` });
+    } catch (err) {
+      onNotify({
+        type: "err",
+        text: err instanceof AuthApiError ? err.message : "Failed to reset page.",
+      });
+    } finally {
+      setResettingPage(false);
     }
   }
 
@@ -255,6 +373,8 @@ export function AdminSiteSettingsManager({
                 ["linkedin", "LinkedIn URL"],
                 ["twitter", "X (Twitter) URL"],
                 ["youtube", "YouTube URL"],
+                ["instagram", "Instagram URL"],
+                ["facebook", "Facebook URL"],
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="block space-y-1">
@@ -290,40 +410,418 @@ export function AdminSiteSettingsManager({
             ) : (
               <Save className="h-3.5 w-3.5" />
             )}
-            <span>Save Site Settings</span>
+            <span>Save Branding &amp; Page Copy</span>
           </button>
         </form>
 
-        {/* SMTP Test Email */}
-        <form onSubmit={handleSendTestEmail} className="surface space-y-4 p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <Mail className="h-4 w-4 text-[#0866F5]" />
-            <h2 className="text-base font-extrabold text-[#102B55]">
-              SMTP Test Email
-            </h2>
-          </div>
-          <p className="text-xs text-slate-600">
-            Verify your production SMTP credentials by dispatching a sample system email.
-          </p>
-          <div className="flex flex-wrap gap-2.5">
-            <input
-              type="email"
-              required
-              value={testEmailTo}
-              onChange={(e) => setTestEmailTo(e.target.value)}
-              placeholder="admin@jobsetu.in"
-              className="min-h-[42px] flex-1 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
-            />
+        {/* Core Site Pages Exact Fields (Home /, Jobs /jobs, Login /login) + SMTP Test */}
+        <div className="space-y-5">
+          <form onSubmit={handleSaveSettings} className="surface space-y-4 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <LayoutTemplate className="h-4 w-4 text-[#0866F5]" />
+                <h2 className="text-base font-extrabold text-[#102B55]">
+                  Core Site Pages Copy
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ["home", "Home (/)"],
+                    ["jobs", "Jobs (/jobs)"],
+                    ["login", "Login (/login)"],
+                  ] as const
+                ).map(([tabKey, label]) => (
+                  <button
+                    key={tabKey}
+                    type="button"
+                    onClick={() => setCopyTab(tabKey)}
+                    className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                      copyTab === tabKey
+                        ? "bg-[#102B55] text-white"
+                        : "border border-slate-200 bg-white text-[#102B55] hover:bg-[#EFF7FF]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {copyTab === "home" && (
+              <div className="space-y-3">
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Hero Eyebrow Badge
+                  </span>
+                  <input
+                    type="text"
+                    value={settings.pages_copy.home.hero_badge}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          home: { ...s.pages_copy.home, hero_badge: e.target.value },
+                        },
+                      }))
+                    }
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Hero Supporting Subtitle
+                  </span>
+                  <textarea
+                    rows={2}
+                    value={settings.pages_copy.home.hero_subtitle}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          home: { ...s.pages_copy.home, hero_subtitle: e.target.value },
+                        },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#102B55]"
+                  />
+                </label>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                      Primary CTA Button
+                    </span>
+                    <input
+                      type="text"
+                      value={settings.pages_copy.home.hero_primary_cta}
+                      onChange={(e) =>
+                        setSettings((s) => ({
+                          ...s,
+                          pages_copy: {
+                            ...s.pages_copy,
+                            home: {
+                              ...s.pages_copy.home,
+                              hero_primary_cta: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                      Secondary CTA Button
+                    </span>
+                    <input
+                      type="text"
+                      value={settings.pages_copy.home.hero_secondary_cta}
+                      onChange={(e) =>
+                        setSettings((s) => ({
+                          ...s,
+                          pages_copy: {
+                            ...s.pages_copy,
+                            home: {
+                              ...s.pages_copy.home,
+                              hero_secondary_cta: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                    />
+                  </label>
+                </div>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Job Alerts Section Heading
+                  </span>
+                  <input
+                    type="text"
+                    value={settings.pages_copy.home.alerts_heading}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          home: { ...s.pages_copy.home, alerts_heading: e.target.value },
+                        },
+                      }))
+                    }
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Job Alerts Subtitle
+                  </span>
+                  <textarea
+                    rows={2}
+                    value={settings.pages_copy.home.alerts_subtitle}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          home: {
+                            ...s.pages_copy.home,
+                            alerts_subtitle: e.target.value,
+                          },
+                        },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#102B55]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Bottom CTA Heading
+                  </span>
+                  <input
+                    type="text"
+                    value={settings.pages_copy.home.cta_heading}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          home: { ...s.pages_copy.home, cta_heading: e.target.value },
+                        },
+                      }))
+                    }
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Bottom CTA Subtitle
+                  </span>
+                  <textarea
+                    rows={2}
+                    value={settings.pages_copy.home.cta_subtitle}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          home: { ...s.pages_copy.home, cta_subtitle: e.target.value },
+                        },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#102B55]"
+                  />
+                </label>
+              </div>
+            )}
+
+            {copyTab === "jobs" && (
+              <div className="space-y-3">
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    /jobs Page Heading
+                  </span>
+                  <input
+                    type="text"
+                    value={settings.pages_copy.jobs.heading}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          jobs: { ...s.pages_copy.jobs, heading: e.target.value },
+                        },
+                      }))
+                    }
+                    className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    /jobs Page Subtitle
+                  </span>
+                  <textarea
+                    rows={3}
+                    value={settings.pages_copy.jobs.subtitle}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          jobs: { ...s.pages_copy.jobs, subtitle: e.target.value },
+                        },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-[#102B55]"
+                  />
+                </label>
+              </div>
+            )}
+
+            {copyTab === "login" && (
+              <div className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                      Login Badge
+                    </span>
+                    <input
+                      type="text"
+                      value={settings.pages_copy.login.badge}
+                      onChange={(e) =>
+                        setSettings((s) => ({
+                          ...s,
+                          pages_copy: {
+                            ...s.pages_copy,
+                            login: { ...s.pages_copy.login, badge: e.target.value },
+                          },
+                        }))
+                      }
+                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                      Login Card Heading
+                    </span>
+                    <input
+                      type="text"
+                      value={settings.pages_copy.login.heading}
+                      onChange={(e) =>
+                        setSettings((s) => ({
+                          ...s,
+                          pages_copy: {
+                            ...s.pages_copy,
+                            login: { ...s.pages_copy.login, heading: e.target.value },
+                          },
+                        }))
+                      }
+                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                    />
+                  </label>
+                </div>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Login Subtitle
+                  </span>
+                  <input
+                    type="text"
+                    value={settings.pages_copy.login.subtitle}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          login: { ...s.pages_copy.login, subtitle: e.target.value },
+                        },
+                      }))
+                    }
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Security Box Title
+                  </span>
+                  <input
+                    type="text"
+                    value={settings.pages_copy.login.security_title}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          login: {
+                            ...s.pages_copy.login,
+                            security_title: e.target.value,
+                          },
+                        },
+                      }))
+                    }
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    Security Box Description
+                  </span>
+                  <textarea
+                    rows={2}
+                    value={settings.pages_copy.login.security_description}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        pages_copy: {
+                          ...s.pages_copy,
+                          login: {
+                            ...s.pages_copy.login,
+                            security_description: e.target.value,
+                          },
+                        },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#102B55]"
+                  />
+                </label>
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={sendingTest}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-xs font-bold text-white transition hover:bg-[#0654CC] disabled:opacity-60"
+              disabled={savingSettings}
+              className="inline-flex items-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60"
             >
-              {sendingTest && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>Send Test Email</span>
+              {savingSettings ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Save className="h-3.5 w-3.5" />
+              )}
+              <span>Save Page Copy</span>
             </button>
-          </div>
-        </form>
+          </form>
+
+          {/* SMTP Test Email */}
+          <form onSubmit={handleSendTestEmail} className="surface space-y-4 p-5 sm:p-6">
+            <div className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-[#0866F5]" />
+              <h2 className="text-base font-extrabold text-[#102B55]">
+                SMTP Test Email
+              </h2>
+            </div>
+            <p className="text-xs text-slate-600">
+              Verify your production SMTP credentials by dispatching a sample system email.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <input
+                type="email"
+                required
+                value={testEmailTo}
+                onChange={(e) => setTestEmailTo(e.target.value)}
+                placeholder="admin@jobsetu.in"
+                className="min-h-[42px] flex-1 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+              />
+              <button
+                type="submit"
+                disabled={sendingTest}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-xs font-bold text-white transition hover:bg-[#0654CC] disabled:opacity-60"
+              >
+                {sendingTest && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <span>Send Test Email</span>
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
 
       {/* Static Pages Editor */}
@@ -331,10 +829,10 @@ export function AdminSiteSettingsManager({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h2 className="text-base font-extrabold text-[#102B55]">
-              Static Pages Editor (About, Privacy, Terms, Disclaimer, Contact)
+              Static Pages Editor (/about, /privacy, /terms, /disclaimer, /contact)
             </h2>
             <p className="text-xs text-slate-600">
-              Select a public page below to customize its content on the candidate website.
+              Customize every page&apos;s exact fields and content. Updates appear live on the next page refresh.
             </p>
           </div>
 
@@ -356,16 +854,40 @@ export function AdminSiteSettingsManager({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block space-y-1">
             <span className="text-[11px] font-bold uppercase text-[#102B55]">
-              Page Title *
+              Page Heading (H1) *
             </span>
             <input
               type="text"
               required
               value={pageTitle}
               onChange={(e) => setPageTitle(e.target.value)}
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+              Eyebrow Badge Label
+            </span>
+            <input
+              type="text"
+              value={pageBadgeLabel}
+              onChange={(e) => setPageBadgeLabel(e.target.value)}
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+              Browser Meta Title
+            </span>
+            <input
+              type="text"
+              value={pageMetaTitle}
+              onChange={(e) => setPageMetaTitle(e.target.value)}
               className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
             />
           </label>
@@ -387,17 +909,101 @@ export function AdminSiteSettingsManager({
           </label>
         </div>
 
-        <label className="block space-y-1">
-          <span className="text-[11px] font-bold uppercase text-[#102B55]">
-            Summary / Meta Description
-          </span>
-          <input
-            type="text"
-            value={pageMetaDesc}
-            onChange={(e) => setPageMetaDesc(e.target.value)}
-            className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
-          />
-        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block space-y-1">
+            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+              Intro Subtitle
+            </span>
+            <input
+              type="text"
+              value={pageSubtitle}
+              onChange={(e) => setPageSubtitle(e.target.value)}
+              placeholder="Displayed directly under the page heading"
+              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+              SEO Meta Description
+            </span>
+            <input
+              type="text"
+              value={pageMetaDesc}
+              onChange={(e) => setPageMetaDesc(e.target.value)}
+              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+            />
+          </label>
+        </div>
+
+        {selectedSlug === "contact" && (
+          <div className="rounded-2xl border border-[#DCE6F5] bg-[#EFF7FF]/60 p-4 space-y-3">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#0866F5]">
+              /contact Page Support Card Fields
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="block space-y-1">
+                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  Contact Email (optional override)
+                </span>
+                <input
+                  type="email"
+                  value={contactDetails.email}
+                  placeholder={settings.support_email}
+                  onChange={(e) =>
+                    setContactDetails((c) => ({ ...c, email: e.target.value }))
+                  }
+                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  Support Phone / Helpline
+                </span>
+                <input
+                  type="text"
+                  value={contactDetails.phone}
+                  placeholder="+91 ..."
+                  onChange={(e) =>
+                    setContactDetails((c) => ({ ...c, phone: e.target.value }))
+                  }
+                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  Response Time Label
+                </span>
+                <input
+                  type="text"
+                  value={contactDetails.response_time}
+                  placeholder="1–2 business days"
+                  onChange={(e) =>
+                    setContactDetails((c) => ({ ...c, response_time: e.target.value }))
+                  }
+                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  Office / Postal Address
+                </span>
+                <input
+                  type="text"
+                  value={contactDetails.address}
+                  placeholder="Optional office location"
+                  onChange={(e) =>
+                    setContactDetails((c) => ({ ...c, address: e.target.value }))
+                  }
+                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                />
+              </label>
+            </div>
+          </div>
+        )}
 
         <RichTextEditor
           key={selectedSlug}
@@ -406,18 +1012,34 @@ export function AdminSiteSettingsManager({
           onChange={setPageContent}
         />
 
-        <button
-          type="submit"
-          disabled={savingPage}
-          className="inline-flex items-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60"
-        >
-          {savingPage ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Save className="h-3.5 w-3.5" />
-          )}
-          <span>Save /{selectedSlug} Page</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={savingPage || resettingPage}
+            className="inline-flex items-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60"
+          >
+            {savingPage ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
+            <span>Save /{selectedSlug} Page</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={savingPage || resettingPage}
+            onClick={() => void handleResetPage()}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-[#102B55] transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            {resettingPage ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RotateCcw className="h-3.5 w-3.5" />
+            )}
+            <span>Reset /{selectedSlug} to Default</span>
+          </button>
+        </div>
       </form>
     </div>
   );

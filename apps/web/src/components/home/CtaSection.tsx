@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -8,8 +10,11 @@ import {
   LockKeyhole,
   UserPlus,
 } from "lucide-react";
+import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 
 export function CtaSection() {
+  const { pages_copy } = useSiteConfig();
+  const homeCopy = pages_copy.home;
   return (
     <section
       id="create-account"
@@ -36,19 +41,11 @@ export function CtaSection() {
               </span>
 
               <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-[#102B55] sm:text-4xl lg:text-[46px]">
-                Ready to Build Your Career in{" "}
-                <span className="relative inline-block text-[#0866F5]">
-                  Public Sector IT?
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1.5 left-0 h-[5px] w-3/4 rounded-full bg-[#FF8A00]"
-                  />
-                </span>
+                {homeCopy.cta_heading}
               </h2>
 
               <p className="mt-5 max-w-2xl text-base font-medium leading-relaxed text-slate-600 sm:text-lg">
-                Create your profile on Job Setu, discover verified opportunities
-                and take the next step towards a government IT career.
+                {homeCopy.cta_subtitle}
               </p>
 
               {/* NGT-Style Pill CTAs Matching Hero & Navbar */}

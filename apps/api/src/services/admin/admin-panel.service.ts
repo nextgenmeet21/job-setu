@@ -815,6 +815,8 @@ export class AdminPanelService {
       user_agent: audit.userAgent ?? null,
     });
 
+    await revalidateWebCache();
+
     return {
       id: created._id.toString(),
       name: created.name,
@@ -908,6 +910,8 @@ export class AdminPanelService {
       user_agent: audit.userAgent ?? null,
     });
 
+    await revalidateWebCache();
+
     return {
       id: updated!._id.toString(),
       name: updated!.name,
@@ -947,6 +951,8 @@ export class AdminPanelService {
       ip_address: audit.ip ?? null,
       user_agent: audit.userAgent ?? null,
     });
+
+    await revalidateWebCache();
 
     return { deleted: true, id: orgId };
   }
@@ -2248,6 +2254,8 @@ export class AdminPanelService {
         user_agent: audit.userAgent ?? null,
       });
 
+      await revalidateWebCache();
+
       return {
         id: doc._id.toString(),
         name: doc.name,
@@ -2325,6 +2333,8 @@ export class AdminPanelService {
         ip_address: audit.ip ?? null,
         user_agent: audit.userAgent ?? null,
       });
+
+      await revalidateWebCache();
     } catch (err) {
       if (err instanceof Error && (err as { code?: number }).code === 11000) {
         throw new AdminPanelError(
@@ -2382,6 +2392,8 @@ export class AdminPanelService {
       ip_address: audit.ip ?? null,
       user_agent: audit.userAgent ?? null,
     });
+
+    await revalidateWebCache();
   }
 
   public async listCandidates(query: {
@@ -2640,6 +2652,163 @@ export class AdminPanelService {
     };
   }
 
+  public async createCandidate(
+    input: {
+      name: string;
+      email: string;
+      phone?: string | null;
+      domicile_state_id?: string | null;
+      category_id?: string | null;
+      gender?: "male" | "female" | "other" | null;
+      status?: "active" | "blocked";
+    },
+    audit: AuditContext,
+  ) {
+    const email = input.email.trim().toLowerCase();
+    const existing = await User.exists({ email, deleted_at: null });
+    if (existing) {
+      throw new AdminPanelError("A candidate with this email already exists.", 409, "email");
+    }
+
+    const stateOid = input.domicile_state_id
+      ? new Types.ObjectId(input.domicile_state_id)
+      : null;
+    const categoryOid = input.category_id
+      ? new Types.ObjectId(input.category_id)
+      : null;
+
+    const createdUser = await User.create({
+      name: input.name.trim(),
+      email,
+      status: input.status ?? "active",
+      email_verified_at: new Date(),
+      onboarding_step: 1,
+      onboarding_completed_at: null,
+      deleted_at: null,
+    });
+
+    const completionFields = [
+      Boolean(input.name.trim()),
+      Boolean(input.phone?.trim()),
+      Boolean(stateOid),
+      Boolean(categoryOid),
+    ].filter(Boolean).length;
+
+    await CandidateProfile.create({
+      user_id: createdUser._id,
+      mobile: input.phone?.trim() || null,
+      domicile_state_id: stateOid,
+      category_id: categoryOid,
+      gender: input.gender ?? null,
+      completion_percent: Math.round((completionFields / 4) * 35),
+      deleted_at: null,
+    });
+
+    await activityLogRepository.logActivity({
+      admin_id: audit.adminId,
+      action: "create",
+      subject_type: "Candidate",
+      subject_id: createdUser._id,
+      description: `Created candidate "${createdUser.email}"`,
+      ip_address: audit.ip ?? null,
+      user_agent: audit.userAgent ?? null,
+    });
+
+    await revalidateWebCache();
+
+    return {
+      id: createdUser._id.toString(),
+      name: createdUser.name ?? null,
+      email: createdUser.email,
+      status: createdUser.status,
+    };
+  }
+
+  public async updateCandidate(
+    userId: string,
+    input: {
+      name: string;
+      email: string;
+      phone?: string | null;
+      domicile_state_id?: string | null;
+      category_id?: string | null;
+      gender?: "male" | "female" | "other" | null;
+      status: "active" | "blocked";
+    },
+    audit: AuditContext,
+  ) {
+    const uid = new Types.ObjectId(userId);
+    const existing = await User.findOne({ _id: uid, deleted_at: null });
+    if (!existing) {
+      throw new AdminPanelError("Candidate not found.", 404);
+    }
+
+    const email = input.email.trim().toLowerCase();
+    const conflict = await User.exists({ email, _id: { $ne: uid }, deleted_at: null });
+    if (conflict) {
+      throw new AdminPanelError("Another candidate already uses this email.", 409, "email");
+    }
+
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: uid, deleted_at: null },
+      {
+        $set: {
+          name: input.name.trim(),
+          email,
+          status: input.status,
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    if (input.status === "blocked") {
+      await Session.updateMany(
+        { user_id: uid, revoked_at: null },
+        { $set: { revoked_at: new Date() } },
+      );
+    }
+
+    const stateOid = input.domicile_state_id
+      ? new Types.ObjectId(input.domicile_state_id)
+      : null;
+    const categoryOid = input.category_id
+      ? new Types.ObjectId(input.category_id)
+      : null;
+
+    await CandidateProfile.findOneAndUpdate(
+      { user_id: uid, deleted_at: null },
+      {
+        $set: {
+          mobile: input.phone?.trim() || null,
+          domicile_state_id: stateOid,
+          category_id: categoryOid,
+          gender: input.gender ?? null,
+          deleted_at: null,
+        },
+      },
+      { upsert: true, returnDocument: "after" },
+    );
+
+    await activityLogRepository.logActivity({
+      admin_id: audit.adminId,
+      action: "update",
+      subject_type: "Candidate",
+      subject_id: uid,
+      description: `Updated candidate "${updatedUser!.email}"`,
+      ip_address: audit.ip ?? null,
+      user_agent: audit.userAgent ?? null,
+    });
+
+    await revalidateWebCache();
+
+    return {
+      id: uid.toString(),
+      name: updatedUser!.name ?? null,
+      email: updatedUser!.email,
+      status: updatedUser!.status,
+    };
+  }
+
   public async updateCandidateStatus(
     userId: string,
     status: "active" | "blocked",
@@ -2711,6 +2880,8 @@ export class AdminPanelService {
       ip_address: audit.ip ?? null,
       user_agent: audit.userAgent ?? null,
     });
+
+    await revalidateWebCache();
 
     return {
       id: uid.toString(),

@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Bell, Loader2, Mail, RefreshCw, Send, Users } from "lucide-react";
+import { Bell, Loader2, Mail, RefreshCw, Send, Trash2, Users } from "lucide-react";
 import { AuthApiError, type MasterLookups } from "@/lib/api-client";
+import { ConfirmDialog } from "./ConfirmDialog";
 import {
   createAdminBroadcast,
+  deleteAdminBroadcast,
   fetchAdminBroadcasts,
   type AdminBroadcastItem,
 } from "@/features/admin/services/admin.service";
@@ -26,6 +28,8 @@ export function AdminNotificationsManager({
   });
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<AdminBroadcastItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
@@ -124,6 +128,24 @@ export function AdminNotificationsManager({
       });
     } finally {
       setSending(false);
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      await deleteAdminBroadcast(pendingDelete.id);
+      onNotify({ type: "ok", text: `Deleted broadcast "${pendingDelete.title}".` });
+      setPendingDelete(null);
+      await loadHistory();
+    } catch (err) {
+      onNotify({
+        type: "err",
+        text: err instanceof AuthApiError ? err.message : "Failed to delete broadcast.",
+      });
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -366,17 +388,28 @@ export function AdminNotificationsManager({
                     <span className="text-sm font-bold text-[#102B55]">
                       {item.title}
                     </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                        item.status === "completed"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : item.status === "failed"
-                            ? "bg-red-100 text-red-800"
-                            : "bg-amber-100 text-amber-800"
-                      }`}
-                    >
-                      {item.status}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                          item.status === "completed"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : item.status === "failed"
+                              ? "bg-red-100 text-red-800"
+                              : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Delete broadcast ${item.title}`}
+                        title="Delete broadcast"
+                        onClick={() => setPendingDelete(item)}
+                        className="rounded-lg border border-slate-200 p-1.5 text-red-600 transition hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <p className="line-clamp-2 text-xs text-slate-600">
                     {item.message}
@@ -400,6 +433,19 @@ export function AdminNotificationsManager({
           )}
         </section>
       </div>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        busy={deleting}
+        title="Delete broadcast?"
+        message={
+          pendingDelete
+            ? `"${pendingDelete.title}" will be permanently removed from broadcast history.`
+            : ""
+        }
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </div>
   );
 }

@@ -21,6 +21,7 @@ import {
   ORGANIZATION_GROUPS,
   dispatchJobFilter,
 } from "@/data/home-data";
+import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 
 const ROTATING_TRACKS = [
   "Central & State",
@@ -39,6 +40,8 @@ const PORTAL_NAV_ITEMS = [
 ];
 
 export function HeroSection() {
+  const { pages_copy } = useSiteConfig();
+  const homeCopy = pages_copy.home;
   const [wordIndex, setWordIndex] = useState(0);
   const [heroSearch, setHeroSearch] = useState("");
   const [activeTab, setActiveTab] = useState<"domains" | "sectors">("domains");
@@ -80,7 +83,7 @@ export function HeroSection() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#12B76A] opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-[#12B76A]" />
           </span>
-          <span>Government IT Job Opportunities • Official Sources Only</span>
+          <span>{homeCopy.hero_badge}</span>
         </div>
 
         {/* Centered Editorial Display Headline with Rotating Sector/Domain */}
@@ -108,8 +111,7 @@ export function HeroSection() {
 
         {/* Supporting Text */}
         <p className="animate-rise animation-delay-200 mx-auto mt-6 max-w-2xl text-base font-medium leading-relaxed text-slate-600 text-pretty md:text-lg">
-          Find and apply for the latest IT job opportunities in Central and
-          State Government, PSUs, Banks and other Government organizations.
+          {homeCopy.hero_subtitle}
         </p>
 
         {/* Dual Signature NGT-Style Pill CTAs */}
@@ -119,7 +121,7 @@ export function HeroSection() {
             className="group/btn inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-2 pl-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_18px_35px_-16px_rgba(16,43,85,0.5)] transition-colors duration-300 hover:bg-[#0866F5] sm:text-base"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>Explore Jobs</span>
+            <span>{homeCopy.hero_primary_cta}</span>
             <span
               aria-hidden="true"
               className="grid h-9 w-9 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
@@ -132,7 +134,7 @@ export function HeroSection() {
             href="/login"
             className="inline-flex h-13 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white px-7 text-sm font-bold text-[#0866F5] transition-all duration-300 hover:bg-[#EFF7FF] sm:text-base"
           >
-            Create Free Account
+            {homeCopy.hero_secondary_cta}
           </Link>
         </div>
 

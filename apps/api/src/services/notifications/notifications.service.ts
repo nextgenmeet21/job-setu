@@ -865,6 +865,32 @@ export class NotificationsService {
       reminders_failed: remindersFailed,
     };
   }
+
+  public async deleteBroadcast(
+    adminId: Types.ObjectId | string,
+    broadcastId: string,
+  ): Promise<{ deleted: true; id: string }> {
+    const oid = new Types.ObjectId(broadcastId);
+    const deleted = await Broadcast.findOneAndDelete({ _id: oid }).lean();
+    if (!deleted) {
+      throw new Error("Broadcast not found.");
+    }
+
+    await BgJob.deleteMany({
+      type: "broadcast_send",
+      "payload.broadcastId": broadcastId,
+    });
+
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "delete",
+      subject_type: "Broadcast",
+      subject_id: oid,
+      description: `Deleted broadcast "${deleted.title}"`,
+    });
+
+    return { deleted: true, id: broadcastId };
+  }
 }
 
 export const notificationsService = new NotificationsService();
