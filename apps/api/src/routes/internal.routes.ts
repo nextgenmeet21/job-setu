@@ -1,3 +1,4 @@
+import { processNextBgJob } from "../services/background/bg-worker.js";
 import { Router } from "express";
 import type { Request, Response, NextFunction, Router as ExpressRouter } from "express";
 import { authService, AuthService } from "../services/auth/index.js";
@@ -171,6 +172,18 @@ export function createInternalRouter(
     validate({ query: blobCleanupQuerySchema }),
     blobCleanupHandler,
   );
+
+  // For serverless deployments: a scheduled trigger runs one queued background job per call
+  const bgJobsHandler = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const processed = await processNextBgJob();
+      sendSuccess(res, { data: { processed }, message: "Background queue checked." }, 200);
+    } catch (error) {
+      next(error);
+    }
+  };
+  router.get("/internal/cron/process-bg-jobs", cronAuth, bgJobsHandler);
+  router.post("/internal/cron/process-bg-jobs", cronAuth, bgJobsHandler);
 
   // Machine-to-machine manual recovery endpoint
   router.post(

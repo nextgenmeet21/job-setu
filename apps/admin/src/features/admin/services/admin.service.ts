@@ -185,6 +185,13 @@ export interface CsvImportCommitResponse {
   };
 }
 
+export interface CsvImportQueuedResponse {
+  preview: false;
+  import_id: string;
+  status: string;
+  totals: null;
+}
+
 export interface CsvImportHistoryItem {
   id: string;
   file: string;
@@ -520,14 +527,46 @@ export async function submitAdminCsvImport(payload: {
   filename: string;
   preview: boolean;
   publish_on_import: boolean;
-}): Promise<CsvImportPreviewResponse | CsvImportCommitResponse> {
+}): Promise<CsvImportPreviewResponse | CsvImportQueuedResponse> {
   const res = await adminFetchJson<
-    CsvImportPreviewResponse | CsvImportCommitResponse
+    CsvImportPreviewResponse | CsvImportQueuedResponse
   >("/api/v1/admin/csv-imports", {
     method: "POST",
     body: JSON.stringify(payload),
   });
   return res.data;
+}
+
+export async function waitForAdminCsvImport(id: string): Promise<CsvImportCommitResponse> {
+  for (let attempt = 0; attempt < 150; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const { data } = await adminFetchJson<CsvImportHistoryItem>(`/api/v1/admin/csv-imports/${id}`);
+    if (data.status === "completed" || data.status === "failed") {
+      if (!data.totals) throw new Error("CSV import failed. Please try again.");
+      return {
+        preview: false,
+        import_id: data.id,
+        status: data.status,
+        totals: data.totals as CsvImportCommitResponse["totals"],
+      };
+    }
+  }
+  throw new Error("Import is still queued. Check the import history later.");
+}
+
+export async function downloadAdminCsvImportErrors(id: string): Promise<void> {
+  const token = getAdminToken();
+  if (!token) throw new AuthApiError("Admin session missing.", 401);
+  const res = await fetch(`${getApiBase()}/api/v1/admin/csv-imports/${id}/errors`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw await parseAuthErrorResponse(res);
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "failed-rows.csv";
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export async function fetchAdminCsvImports(): Promise<CsvImportHistoryItem[]> {

@@ -70,6 +70,8 @@ import {
   getAdminToken,
   patchAdminJobStatus,
   submitAdminCsvImport,
+  waitForAdminCsvImport,
+  downloadAdminCsvImportErrors,
   updateAdminCandidateStatus,
   updateAdminOrganisation,
   type AdminActivityLogItem,
@@ -882,11 +884,13 @@ export function AdminWorkspace() {
         setCsvPreview(res);
         setCsvCommitResult(null);
       } else {
-        setCsvCommitResult(res);
         setCsvPreview(null);
+        setStatusMsg({ type: "ok", text: "CSV import queued. Processing in the background..." });
+        const done = await waitForAdminCsvImport(res.import_id);
+        setCsvCommitResult(done);
         setStatusMsg({
           type: "ok",
-          text: `CSV import finished: ${res.totals.created} created, ${res.totals.updated} updated, ${res.totals.failed} failed.`,
+          text: `CSV import finished: ${done.totals.created} created, ${done.totals.updated} updated, ${done.totals.failed} failed.`,
         });
         await Promise.all([loadCsvHistory(), loadOverviewAndMaster()]);
       }
@@ -2278,12 +2282,27 @@ export function AdminWorkspace() {
                               <td className="py-3 pr-4 tabular-nums">{h.totals ? failed : "—"}</td>
                               <td className="py-3 pr-3">
                                 <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${tone}`}>
-                                  {h.status === "failed"
+                                  {h.status === "queued" || h.status === "processing"
+                                    ? h.status
+                                    : h.status === "failed"
                                     ? "Failed"
                                     : failed > 0
                                       ? "Completed with errors"
                                       : "Completed"}
                                 </span>
+                                {failed > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void downloadAdminCsvImportErrors(h.id).catch(() =>
+                                        setStatusMsg({ type: "err", text: "Could not download failed rows." }),
+                                      )
+                                    }
+                                    className="ml-2 text-[11px] font-semibold text-blue-600 underline"
+                                  >
+                                    Failed rows
+                                  </button>
+                                )}
                               </td>
                             </tr>
                           );

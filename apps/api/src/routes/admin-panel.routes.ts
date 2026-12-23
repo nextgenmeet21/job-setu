@@ -149,6 +149,13 @@ export function createAdminPanelRouter(
     controller.importCsv,
   );
 
+  router.get("/admin/csv-imports/:id", ...protectedMiddlewares, controller.getCsvImport);
+  router.get(
+    "/admin/csv-imports/:id/errors",
+    ...protectedMiddlewares,
+    controller.downloadCsvImportErrors,
+  );
+
   // Candidates Directory
   router.get(
     "/admin/candidates",

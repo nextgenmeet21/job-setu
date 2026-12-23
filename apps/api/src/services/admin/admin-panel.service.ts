@@ -10,6 +10,7 @@ import {
   CategoryRelaxation,
   Certification,
   City,
+  BgJob,
   CsvImport,
   Degree,
   Job,
@@ -1626,6 +1627,7 @@ export class AdminPanelService {
       publish_on_import: boolean;
     },
     audit: AuditContext,
+    importId?: string,
   ) {
     const { headers, rows } = parseCsvText(input.csv_text);
     if (rows.length === 0) {
@@ -1890,7 +1892,12 @@ export class AdminPanelService {
     let createdCount = 0;
     let updatedCount = 0;
     let failedCount = 0;
-    const failedRows: Array<{ row_number: number; title: string; errors: string[] }> = [];
+    const failedRows: Array<{
+      row_number: number;
+      title: string;
+      errors: string[];
+      data: Record<string, string>;
+    }> = [];
 
     for (const item of rowResults) {
       if (!item.valid || !item.payload) {
@@ -1899,6 +1906,7 @@ export class AdminPanelService {
           row_number: item.row_number,
           title: item.title,
           errors: item.errors,
+          data: rows[item.row_number - 2],
         });
         continue;
       }
@@ -1939,6 +1947,7 @@ export class AdminPanelService {
           row_number: item.row_number,
           title: item.title,
           errors: [err instanceof Error ? err.message : "Failed to import row."],
+          data: rows[item.row_number - 2],
         });
       }
     }
@@ -1951,12 +1960,17 @@ export class AdminPanelService {
       failed_rows: failedRows,
     };
 
-    const csvRecord = await CsvImport.create({
-      file: input.filename,
-      status: failedCount === rowResults.length ? "failed" : "completed",
+    const result = {
+      status: failedCount === rowResults.length ? ("failed" as const) : ("completed" as const),
       totals,
-      error_report_path: null,
-    });
+    };
+    let csvRecord;
+    if (importId) {
+      await CsvImport.updateOne({ _id: importId }, { $set: result });
+      csvRecord = { _id: new Types.ObjectId(importId), status: result.status };
+    } else {
+      csvRecord = await CsvImport.create({ file: input.filename, error_report_path: null, ...result });
+    }
 
     await activityLogRepository.logActivity({
       admin_id: audit.adminId,
@@ -1974,6 +1988,67 @@ export class AdminPanelService {
       status: csvRecord.status,
       totals,
     };
+  }
+
+  /** Checks the file now, then leaves the row-by-row work to the background worker. */
+  public async queueCsvImport(
+    input: Parameters<AdminPanelService["processCsvImport"]>[0],
+    audit: AuditContext,
+  ) {
+    await this.processCsvImport({ ...input, preview: true }, audit);
+    const record = await CsvImport.create({ file: input.filename, status: "queued" });
+    const importId = record._id.toString();
+    await BgJob.create({
+      type: "csv_import",
+      payload: { input: { ...input, preview: false }, audit, import_id: importId },
+    });
+    return { preview: false as const, import_id: importId, status: "queued", totals: null };
+  }
+
+  public async runQueuedCsvImport(job: {
+    input: Parameters<AdminPanelService["processCsvImport"]>[0];
+    audit: AuditContext;
+    import_id: string;
+  }) {
+    await CsvImport.updateOne({ _id: job.import_id }, { $set: { status: "processing" } });
+    try {
+      await this.processCsvImport(job.input, job.audit, job.import_id);
+    } catch (error) {
+      await CsvImport.updateOne({ _id: job.import_id }, { $set: { status: "failed" } });
+      throw error;
+    }
+  }
+
+  public async getCsvImport(importId: string) {
+    const d = Types.ObjectId.isValid(importId)
+      ? await CsvImport.findById(importId).lean()
+      : null;
+    if (!d) throw new AdminPanelError("CSV import not found.", 404);
+    return {
+      id: d._id.toString(),
+      file: d.file,
+      status: d.status,
+      totals: d.totals ?? null,
+      created_at: d.createdAt ? d.createdAt.toISOString() : null,
+    };
+  }
+
+  /** Failed rows with their original columns, ready to correct and upload again. */
+  public async getCsvImportErrorReport(importId: string): Promise<string> {
+    const { totals } = await this.getCsvImport(importId);
+    const failed = ((totals as { failed_rows?: unknown } | null)?.failed_rows ?? []) as Array<{
+      errors: string[];
+      data?: Record<string, string>;
+    }>;
+    const columns = CSV_TEMPLATE_HEADER.split(",");
+    const cell = (value: string) => {
+      const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const lines = failed.map((row) =>
+      [...columns.map((c) => row.data?.[c] ?? ""), row.errors.join("; ")].map(cell).join(","),
+    );
+    return [[...columns, "errors"].join(","), ...lines].join("\r\n");
   }
 
   public async listCsvImports() {

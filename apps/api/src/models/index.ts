@@ -45,3 +45,4 @@ export * from "./user.model.js";
 export * from "./session.model.js";
 export * from "./rate-limit.model.js";
 export * from "./blob-cleanup-task.model.js";
+export * from "./bg-job.model.js";

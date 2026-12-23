@@ -286,19 +286,18 @@ export class AdminPanelController {
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const data = await this.service.processCsvImport(
-        req.body,
-        getAuditContext(req),
-      );
+      const data = req.body.preview
+        ? await this.service.processCsvImport(req.body, getAuditContext(req))
+        : await this.service.queueCsvImport(req.body, getAuditContext(req));
       sendSuccess(
         res,
         {
           data,
           message: req.body.preview
             ? "CSV preview validated."
-            : "CSV bulk import completed.",
+            : "CSV import queued.",
         },
-        200,
+        req.body.preview ? 200 : 202,
       );
     } catch (error) {
       handleAdminPanelError(error, res, next);
@@ -313,6 +312,34 @@ export class AdminPanelController {
     try {
       const items = await this.service.listCsvImports();
       sendSuccess(res, { data: { items }, message: "CSV import history fetched." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public getCsvImport = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const data = await this.service.getCsvImport(String(req.params.id));
+      sendSuccess(res, { data, message: "CSV import fetched." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public downloadCsvImportErrors = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const csv = await this.service.getCsvImportErrorReport(String(req.params.id));
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="failed-rows.csv"');
+      res.status(200).send(`\uFEFF${csv}`);
     } catch (error) {
       handleAdminPanelError(error, res, next);
     }

@@ -48,6 +48,7 @@ export const app: Express = express();
 app.set("trust proxy", 1);
 
 const { apiV1Router } = await import("./routes/index.js");
+const { startBgWorker } = await import("./services/background/bg-worker.js");
 
 // 1. Security headers
 app.use(helmet());
@@ -255,6 +256,9 @@ export async function startServer(): Promise<void> {
   validateEnv();
   validateRateLimitSecret();
   await connectDatabase();
+
+  // Serverless hosts use /internal/cron/process-bg-jobs instead of a long-running poller
+  if (!process.env.VERCEL) startBgWorker();
 
   const server = app.listen(PORT, () => {
     logger.info(
