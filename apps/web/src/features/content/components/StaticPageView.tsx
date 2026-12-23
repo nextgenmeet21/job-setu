@@ -6,6 +6,7 @@ import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
 import { Footer } from "@/components/common/Footer";
 import { getAuthApiBaseUrl } from "@/features/auth/services/auth.service";
+import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 
 export type StaticPageSlug =
   | "about"
@@ -19,12 +20,6 @@ interface PageData {
   title: string;
   content: string;
   meta_description: string | null;
-}
-
-interface SiteConfig {
-  site_name: string;
-  support_email: string;
-  disclaimer_text: string;
 }
 
 const FALLBACK_PAGES: Record<StaticPageSlug, PageData> = {
@@ -69,13 +64,9 @@ const FALLBACK_PAGES: Record<StaticPageSlug, PageData> = {
 };
 
 export default function StaticPageView({ slug }: { slug: StaticPageSlug }) {
+  const config = useSiteConfig();
   const [page, setPage] = useState<PageData>(FALLBACK_PAGES[slug]);
-  const [config, setConfig] = useState<SiteConfig>({
-    site_name: "Job Setu",
-    support_email: "support@jobsetu.in",
-    disclaimer_text:
-      "Job Setu is an independent platform and is not affiliated with any government department.",
-  });
+
   useEffect(() => {
     let active = true;
     const baseUrl = getAuthApiBaseUrl();
@@ -83,17 +74,12 @@ export default function StaticPageView({ slug }: { slug: StaticPageSlug }) {
       return;
     }
 
-    Promise.all([
-      fetch(`${baseUrl}/api/v1/pages/${slug}`).then((r) => (r.ok ? r.json() : null)),
-      fetch(`${baseUrl}/api/v1/config`).then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([pageRes, cfgRes]) => {
+    fetch(`${baseUrl}/api/v1/pages/${slug}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((pageRes) => {
         if (!active) return;
         if (pageRes?.data?.title) {
           setPage(pageRes.data as PageData);
-        }
-        if (cfgRes?.data?.site_name) {
-          setConfig(cfgRes.data as SiteConfig);
         }
       })
       .catch(() => {

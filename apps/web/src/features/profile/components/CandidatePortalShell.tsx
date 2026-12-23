@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BrandLogo } from "@/features/content/components/SiteConfigContext";
 import {
   Bell,
   Bookmark,
@@ -143,13 +143,7 @@ export function CandidatePortalShell({
           href="/dashboard"
           className="flex flex-1 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-xs transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
         >
-          <Image
-            src="/job-setu-logo.png"
-            alt="Job Setu"
-            width={180}
-            height={48}
-            priority
-          />
+          <BrandLogo width={180} height={48} priority />
         </Link>
         <button
           type="button"
@@ -264,13 +258,7 @@ export function CandidatePortalShell({
           href="/dashboard"
           className="flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[#0866F5]"
         >
-          <Image
-            src="/job-setu-logo.png"
-            alt="Job Setu"
-            width={150}
-            height={40}
-            priority
-          />
+          <BrandLogo width={150} height={40} priority />
         </Link>
         <button
           type="button"

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BrandLogo } from "@/features/content/components/SiteConfigContext";
 import {
   AlertCircle,
   Check,
@@ -134,10 +134,8 @@ export default function OnboardingWizard() {
           className="h-[3px] w-full bg-gradient-to-r from-[#FF8A00] via-slate-100 to-[#12B76A]"
         />
         <div className="mx-auto flex h-[74px] max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center" aria-label="Job Setu Home">
-            <Image
-              src="/job-setu-logo.png"
-              alt="Job Setu"
+          <Link href="/" className="flex shrink-0 items-center" aria-label="Home">
+            <BrandLogo
               width={180}
               height={46}
               className="h-9 w-auto object-contain sm:h-10"

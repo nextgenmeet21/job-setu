@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { BrandLogo, useSiteConfig } from "@/features/content/components/SiteConfigContext";
 import {
   AlertCircle,
   ArrowRight,
@@ -146,6 +146,7 @@ function resolvePostAuthPath(
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const siteConfig = useSiteConfig();
   const nextIntent = searchParams.get("next");
 
   const [email, setEmail] = useState("");
@@ -296,10 +297,9 @@ export default function LoginPage() {
 
       {/* Header */}
       <header className="relative z-10 flex w-full shrink-0 items-center px-5 py-3 sm:px-8 sm:py-3 lg:px-16">
-        <Link href="/" aria-label="Job Setu Home">
-          <Image
-            src="/job-setu-logo.png"
-            alt="Job Setu - Government IT Jobs Platform"
+        <Link href="/" aria-label={`${siteConfig.site_name} Home`}>
+          <BrandLogo
+            altSuffix="Government IT Jobs Platform"
             width={340}
             height={100}
             priority
@@ -666,17 +666,17 @@ export default function LoginPage() {
 
               {/* Legal Links */}
               <p className="mt-5 text-center text-xs leading-5 text-slate-600 sm:text-sm">
-                By continuing, you agree to Job Setu&apos;s
+                By continuing, you agree to {siteConfig.site_name}&apos;s
                 <br />
                 <Link
-                  href="/#disclaimer"
+                  href="/terms"
                   className="font-semibold text-blue-600 hover:underline"
                 >
                   Terms of Service
                 </Link>{" "}
                 and{" "}
                 <Link
-                  href="/#disclaimer"
+                  href="/privacy"
                   className="font-semibold text-blue-600 hover:underline"
                 >
                   Privacy Policy
@@ -690,16 +690,16 @@ export default function LoginPage() {
 
       {/* Footer */}
       <footer className="relative z-10 mt-auto flex shrink-0 flex-col items-center justify-between gap-2 px-5 py-2 text-center text-[11px] text-slate-500 sm:flex-row sm:px-8 sm:text-left lg:px-10">
-        <p>© 2026 Job Setu. All rights reserved.</p>
+        <p>© 2026 {siteConfig.site_name}. All rights reserved.</p>
 
         <div className="flex items-center gap-4">
-          <Link href="/#disclaimer" className="transition hover:text-blue-600">
+          <Link href="/privacy" className="transition hover:text-blue-600">
             Privacy Policy
           </Link>
 
           <span className="text-slate-300">|</span>
 
-          <Link href="/#disclaimer" className="transition hover:text-blue-600">
+          <Link href="/terms" className="transition hover:text-blue-600">
             Terms of Service
           </Link>
         </div>

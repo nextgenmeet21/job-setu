@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Menu,
   X,
@@ -10,6 +9,7 @@ import {
   ChevronRight,
   ArrowRight,
 } from "lucide-react";
+import { BrandLogo, useSiteConfig } from "@/features/content/components/SiteConfigContext";
 import {
   getAuthenticatedCandidate,
   isCandidateVerified,
@@ -38,6 +38,7 @@ const ABOUT_LINKS = [
 ];
 
 export function Navbar() {
+  const siteConfig = useSiteConfig();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const [activeNav, setActiveNav] = useState<ActiveNavKey>("home");
@@ -144,12 +145,11 @@ export function Navbar() {
           {/* Job Setu Logo */}
           <Link
             href="/"
-            aria-label="Job Setu Home"
+            aria-label={`${siteConfig.site_name} Home`}
             className="flex shrink-0 items-center rounded-2xl py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]"
           >
-            <Image
-              src="/job-setu-logo.png"
-              alt="Job Setu - Government IT Jobs Platform"
+            <BrandLogo
+              altSuffix="Government IT Jobs Platform"
               width={360}
               height={100}
               priority

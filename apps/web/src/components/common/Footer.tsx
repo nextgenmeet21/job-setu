@@ -1,47 +1,72 @@
-import Image from "next/image";
+"use client";
+
 import Link from "next/link";
 import { ShieldCheck, Info, Mail, ArrowUpRight } from "lucide-react";
+import {
+  BrandLogo,
+  sanitizePublicUrl,
+  useSiteConfig,
+  type PublicSiteSocialLinks,
+} from "@/features/content/components/SiteConfigContext";
 
-const FOOTER_GROUPS = [
-  {
-    title: "About Job Setu",
-    links: [
-      { label: "About Us", href: "/about" },
-      { label: "Browse All IT Jobs", href: "/jobs" },
-      { label: "Why Choose Job Setu", href: "/#why-choose" },
-      { label: "Email Job Alerts", href: "/#job-alerts" },
-    ],
-  },
-  {
-    title: "Job Categories",
-    links: [
-      { label: "Software Developer", href: "/roles/software-developer" },
-      { label: "IT Officer", href: "/roles/it-officer" },
-      { label: "Cyber Security", href: "/roles/cyber-security" },
-      { label: "AI, ML & Cloud", href: "/jobs" },
-    ],
-  },
-  {
-    title: "Organizations",
-    links: [
-      { label: "Central Government", href: "/organisation-types/central-government" },
-      { label: "State Governments", href: "/organisation-types/state-government" },
-      { label: "PSUs", href: "/organisation-types/psu" },
-      { label: "Public Sector Banks", href: "/organisation-types/public-sector-bank" },
-    ],
-  },
-  {
-    title: "Help & Legal",
-    links: [
-      { label: "Contact Us", href: "/contact" },
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Service", href: "/terms" },
-      { label: "Disclaimer", href: "/disclaimer" },
-    ],
-  },
+const SOCIAL_LABELS: Array<{ key: keyof PublicSiteSocialLinks; label: string }> = [
+  { key: "telegram", label: "Telegram" },
+  { key: "linkedin", label: "LinkedIn" },
+  { key: "twitter", label: "X / Twitter" },
+  { key: "youtube", label: "YouTube" },
+  { key: "instagram", label: "Instagram" },
+  { key: "facebook", label: "Facebook" },
 ];
 
 export function Footer() {
+  const config = useSiteConfig();
+
+  const footerGroups = [
+    {
+      title: `About ${config.site_name}`,
+      links: [
+        { label: "About Us", href: "/about" },
+        { label: "Browse All IT Jobs", href: "/jobs" },
+        { label: `Why Choose ${config.site_name}`, href: "/#why-choose" },
+        { label: "Email Job Alerts", href: "/#job-alerts" },
+      ],
+    },
+    {
+      title: "Job Categories",
+      links: [
+        { label: "Software Developer", href: "/roles/software-developer" },
+        { label: "IT Officer", href: "/roles/it-officer" },
+        { label: "Cyber Security", href: "/roles/cyber-security" },
+        { label: "AI, ML & Cloud", href: "/jobs" },
+      ],
+    },
+    {
+      title: "Organizations",
+      links: [
+        { label: "Central Government", href: "/organisation-types/central-government" },
+        { label: "State Governments", href: "/organisation-types/state-government" },
+        { label: "PSUs", href: "/organisation-types/psu" },
+        { label: "Public Sector Banks", href: "/organisation-types/public-sector-bank" },
+      ],
+    },
+    {
+      title: "Help & Legal",
+      links: [
+        { label: "Contact Us", href: "/contact" },
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Service", href: "/terms" },
+        { label: "Disclaimer", href: "/disclaimer" },
+      ],
+    },
+  ];
+
+  const activeSocials = SOCIAL_LABELS.map((item) => ({
+    ...item,
+    href: sanitizePublicUrl(config.social_links[item.key] ?? ""),
+  })).filter((item): item is { key: keyof PublicSiteSocialLinks; label: string; href: string } =>
+    Boolean(item.href && item.href.startsWith("http")),
+  );
+
   return (
     <footer
       id="footer"
@@ -62,10 +87,8 @@ export function Footer() {
       <div className="relative mx-auto max-w-[1640px] px-4 pt-12 pb-8 sm:px-8 lg:px-12">
         {/* Top Brand + Tagline Bar */}
         <div className="flex flex-col items-start justify-between gap-4 border-b border-blue-200/70 pb-8 sm:flex-row sm:items-end sm:gap-6">
-          <Link href="/" aria-label="Job Setu Home" className="inline-block">
-            <Image
-              src="/job-setu-logo.png"
-              alt="Job Setu"
+          <Link href="/" aria-label={`${config.site_name} Home`} className="inline-block">
+            <BrandLogo
               width={210}
               height={58}
               className="h-12 w-auto object-contain transition-transform duration-200 hover:scale-[1.02]"
@@ -73,15 +96,13 @@ export function Footer() {
           </Link>
 
           <p className="max-w-md text-sm font-medium leading-relaxed text-slate-600">
-            Discover verified government IT job opportunities across Central
-            &amp; State Governments, PSUs, and Public Sector Banks—with direct
-            official links.
+            {config.tagline}
           </p>
         </div>
 
         {/* Multi-Column Links + Official Sources Card */}
         <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-[1fr_1fr_1fr_1fr_1.35fr]">
-          {FOOTER_GROUPS.map((group) => (
+          {footerGroups.map((group) => (
             <div key={group.title}>
               <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-[#102B55]">
                 {group.title}
@@ -123,11 +144,11 @@ export function Footer() {
               </div>
 
               <a
-                href="mailto:support@jobsetu.in"
+                href={`mailto:${config.support_email}`}
                 className="group/btn mt-4 inline-flex items-center gap-2 rounded-full bg-[#102B55] pr-1.5 pl-4 py-1.5 text-xs font-bold text-white transition-colors duration-300 hover:bg-[#0866F5]"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>support@jobsetu.in</span>
+                <span>{config.support_email}</span>
                 <span
                   aria-hidden="true"
                   className="grid h-6 w-6 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
@@ -135,6 +156,22 @@ export function Footer() {
                   <ArrowUpRight className="h-3 w-3" />
                 </span>
               </a>
+
+              {activeSocials.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
+                  {activeSocials.map((social) => (
+                    <a
+                      key={social.key}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-[#DCE6F5] bg-[#F8FAFF] px-2.5 py-1 text-[11px] font-bold text-[#102B55] transition hover:border-[#0866F5]/40 hover:text-[#0866F5]"
+                    >
+                      {social.label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -150,15 +187,13 @@ export function Footer() {
               aria-hidden="true"
             />
             <p>
-              <strong className="text-[#102B55]">Disclaimer:</strong> Job Setu
-              is an independent platform and is not affiliated with any
-              government department. Verify official recruitment notices on the
-              hiring organization&apos;s website.
+              <strong className="text-[#102B55]">Disclaimer:</strong>{" "}
+              {config.disclaimer_text}
             </p>
           </div>
 
           <p className="shrink-0 font-bold text-[#102B55]">
-            © 2026 Job Setu. All rights reserved.
+            © 2026 {config.site_name}. All rights reserved.
           </p>
         </div>
       </div>
