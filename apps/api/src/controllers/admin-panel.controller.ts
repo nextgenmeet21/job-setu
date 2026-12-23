@@ -8,6 +8,7 @@ import {
   type AdminPanelService,
   type AuditContext,
 } from "../services/admin/admin-panel.service.js";
+import { processNextBgJob } from "../services/background/bg-worker.js";
 import { profileService } from "../services/profile/index.js";
 import type { AuthenticatedAdminRequest } from "../types/express.js";
 import {
@@ -323,6 +324,8 @@ export class AdminPanelController {
     next: NextFunction,
   ): Promise<void> => {
     try {
+      // Serverless has no background worker: run the queued job while the admin polls
+      if (process.env.VERCEL) await processNextBgJob();
       const data = await this.service.getCsvImport(String(req.params.id));
       sendSuccess(res, { data, message: "CSV import fetched." }, 200);
     } catch (error) {
