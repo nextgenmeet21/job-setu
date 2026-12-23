@@ -6,6 +6,7 @@ import { adminPanelRouter } from "./admin-panel.routes.js";
 import { adminUsersRouter } from "./admin-users.routes.js";
 import { internalRouter } from "./internal.routes.js";
 import { jobsRouter } from "./jobs.routes.js";
+import { jobAlertsRouter } from "./job-alerts.routes.js";
 import { lookupsRouter } from "./lookups.routes.js";
 import { profileRouter } from "./profile.routes.js";
 import { sendSuccess } from "../utils/api-response.js";
@@ -43,6 +44,7 @@ apiV1Router.use(internalRouter);
 // Master Lookups, Public Jobs, Matching & Candidate Onboarding/Profile Routes
 apiV1Router.use(lookupsRouter);
 apiV1Router.use(jobsRouter);
+apiV1Router.use(jobAlertsRouter);
 apiV1Router.use(profileRouter);
 
 export * from "./auth.routes.js";
