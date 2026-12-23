@@ -1,6 +1,5 @@
-import dotenv from "dotenv";
+import { loadApiEnvFiles } from "../../config/load-env.js";
 import { isIPv6 } from "node:net";
-import { fileURLToPath } from "node:url";
 import path from "node:path";
 import mongoose from "mongoose";
 import { connectDatabase } from "../../config/database.js";
@@ -4245,9 +4244,7 @@ const isMainScript =
   path.basename(process.argv[1]).replace(/\.[^.]+$/, "") === "manage-indexes";
 
 if (isMainScript) {
-  dotenv.config({
-    path: fileURLToPath(new URL("../../../.env", import.meta.url)),
-  });
+  loadApiEnvFiles();
 
   let exitCode = 0;
   let cliOptions: ResolvedCliOptions;

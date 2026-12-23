@@ -1,7 +1,6 @@
 import { isIPv6 } from "node:net";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import dotenv from "dotenv";
+import { loadApiEnvFiles } from "../../config/load-env.js";
 import mongoose from "mongoose";
 
 // 1. Explicitly register all Mongoose models before database connection and index initialization
@@ -2227,9 +2226,7 @@ const isMainScript =
     "master-data.seeder";
 
 if (isMainScript) {
-  dotenv.config({
-    path: fileURLToPath(new URL("../../../.env", import.meta.url)),
-  });
+  loadApiEnvFiles();
 
   let cliOptions: ResolvedSeederCliOptions | undefined;
   try {

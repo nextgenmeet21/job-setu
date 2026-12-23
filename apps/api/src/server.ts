@@ -1,4 +1,5 @@
 
+import "./config/load-env.js";
 import express from "express";
 import type { Express, RequestHandler } from "express";
 import crypto from "node:crypto";
@@ -18,18 +19,12 @@ import cookieParser from "cookie-parser";
 import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./config/openapi.js";
-import dotenv from "dotenv";
-import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 
 // Load Helmet through CommonJS to avoid Vercel TypeScript
 // conditional-export resolution issues with Helmet 8.
 const require = createRequire(import.meta.url);
 const helmet = require("helmet") as () => RequestHandler;
-
-dotenv.config({
-  path: fileURLToPath(new URL("../.env", import.meta.url)),
-});
 
 // Validate critical environment configurations at module startup outside test environments
 if (process.env.NODE_ENV !== "test") {
