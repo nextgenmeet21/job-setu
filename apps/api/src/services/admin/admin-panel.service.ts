@@ -21,6 +21,7 @@ import {
   JobPost,
   JobRoleLink,
   JobRoleMaster,
+  CandidatePreference,
   JobSpecialisation,
   JobState,
   Organisation,
@@ -275,9 +276,11 @@ const MASTER_REFERENCES: Record<
     { model: JobCertification as unknown as MasterModel, field: "certification_id", label: "job(s)" },
   ],
   "job-roles": [
+    { model: CandidatePreference as unknown as MasterModel, field: "job_role_ids", label: "candidate preference(s)" },
     { model: JobRoleLink as unknown as MasterModel, field: "job_role_id", label: "job(s)" },
   ],
   states: [
+    { model: CandidatePreference as unknown as MasterModel, field: "state_ids", label: "candidate preference(s)" },
     { model: City as unknown as MasterModel, field: "state_id", label: "city/cities" },
     { model: Organisation as unknown as MasterModel, field: "state_id", label: "organisation(s)" },
     { model: JobState as unknown as MasterModel, field: "state_id", label: "job(s)" },
@@ -289,7 +292,6 @@ const MASTER_REFERENCES: Record<
   ],
   categories: [
     { model: CandidateProfile as unknown as MasterModel, field: "category_id", label: "candidate(s)" },
-    { model: CategoryRelaxation as unknown as MasterModel, field: "category_id", label: "category relaxation(s)" },
     { model: JobAgeRelaxation as unknown as MasterModel, field: "category_id", label: "job age relaxation(s)" },
   ],
   "qualification-levels": [
@@ -305,6 +307,7 @@ const MASTER_REFERENCES: Record<
     { model: CandidateEducation as unknown as MasterModel, field: "specialisation_id", label: "candidate education record(s)" },
   ],
   "organisation-types": [
+    { model: CandidatePreference as unknown as MasterModel, field: "org_type_ids", label: "candidate preference(s)" },
     { model: Organisation as unknown as MasterModel, field: "organisation_type_id", label: "organisation(s)" },
   ],
 };
@@ -321,7 +324,7 @@ function masterExtraFields(
   },
 ): Record<string, unknown> {
   const extra: Record<string, unknown> = {};
-  if (resource === "categories" && input.code) extra.code = input.code.toUpperCase();
+  if ((resource === "categories" || resource === "states") && input.code) extra.code = input.code.toUpperCase();
   if (resource === "certifications" && input.issuing_authority)
     extra.issuing_authority = input.issuing_authority;
   if (resource === "qualification-levels" && input.sort_order !== null)
@@ -333,6 +336,19 @@ function masterExtraFields(
   if (resource === "specialisations" && input.degree_id)
     extra.degree_id = new Types.ObjectId(input.degree_id);
   return extra;
+}
+
+async function saveDefaultRelaxation(
+  resource: string,
+  categoryId: Types.ObjectId,
+  years: number | null | undefined,
+): Promise<void> {
+  if (resource !== "categories" || years === null || years === undefined) return;
+  await CategoryRelaxation.findOneAndUpdate(
+    { category_id: categoryId, deleted_at: null },
+    { $set: { years } },
+    { upsert: true },
+  );
 }
 
 async function requireMasterRefs(
@@ -374,6 +390,7 @@ export interface AdminMasterItem {
   degree_name: string | null;
   qualification_level_id: string | null;
   qualification_level_name: string | null;
+  relaxation_years?: number | null;
   is_active: boolean;
   created_at: string | null;
 }
@@ -692,6 +709,7 @@ export class AdminPanelService {
           : "All-India",
         logo: org.logo ?? null,
         website: org.website ?? null,
+        is_active: org.is_active !== false,
         created_at: org.createdAt ? org.createdAt.toISOString() : null,
       })),
       meta: {
@@ -711,6 +729,7 @@ export class AdminPanelService {
       state_id: string | null;
       logo: string | null;
       website: string | null;
+      is_active?: boolean;
     },
     audit: AuditContext,
   ) {
@@ -743,6 +762,7 @@ export class AdminPanelService {
       state_id: input.state_id ? new Types.ObjectId(input.state_id) : null,
       logo: input.logo,
       website: input.website,
+      is_active: input.is_active ?? true,
       deleted_at: null,
     });
 
@@ -776,6 +796,7 @@ export class AdminPanelService {
       state_id: string | null;
       logo: string | null;
       website: string | null;
+      is_active?: boolean;
     },
     audit: AuditContext,
   ) {
@@ -821,6 +842,7 @@ export class AdminPanelService {
           state_id: input.state_id ? new Types.ObjectId(input.state_id) : null,
           logo: input.logo,
           website: input.website,
+          ...(input.is_active === undefined ? {} : { is_active: input.is_active }),
         },
       },
       { returnDocument: "after" },
@@ -1912,6 +1934,12 @@ export class AdminPanelService {
     const degreeMap = new Map(degreeDocs.map((d) => [d._id.toString(), d.name]));
     const qlMap = new Map(qlDocs.map((q) => [q._id.toString(), q.name]));
 
+    const relaxations =
+      resource === "categories"
+        ? await CategoryRelaxation.find({ deleted_at: null }).lean()
+        : [];
+    const relaxationMap = new Map(relaxations.map((r) => [r.category_id.toString(), r.years]));
+
     const raw = docs as unknown as Array<Record<string, unknown> & { _id: Types.ObjectId }>;
     return {
       items: raw.map((doc) => {
@@ -1933,6 +1961,7 @@ export class AdminPanelService {
           degree_name: degreeId ? degreeMap.get(degreeId) ?? null : null,
           qualification_level_id: qlId,
           qualification_level_name: qlId ? qlMap.get(qlId) ?? null : null,
+          relaxation_years: relaxationMap.get(doc._id.toString()) ?? null,
           is_active: doc.is_active !== false,
           created_at:
             doc.createdAt instanceof Date ? doc.createdAt.toISOString() : null,
@@ -1958,6 +1987,7 @@ export class AdminPanelService {
       degree_id: string | null;
       qualification_level_id: string | null;
       is_active?: boolean;
+      relaxation_years?: number | null;
     },
     audit: AuditContext,
   ): Promise<AdminMasterItem> {
@@ -1990,6 +2020,7 @@ export class AdminPanelService {
         deleted_at: null,
       });
       const doc = created as unknown as { _id: Types.ObjectId; name: string; slug?: string };
+      await saveDefaultRelaxation(resource, doc._id, input.relaxation_years);
 
       await activityLogRepository.logActivity({
         admin_id: audit.adminId,
@@ -2043,6 +2074,7 @@ export class AdminPanelService {
       degree_id: string | null;
       qualification_level_id: string | null;
       is_active?: boolean;
+      relaxation_years?: number | null;
     },
     audit: AuditContext,
   ): Promise<void> {
@@ -2057,6 +2089,7 @@ export class AdminPanelService {
       is_active: input.is_active ?? true,
     };
     if (resource === "categories") set.code = (input.code ?? "").toUpperCase();
+    if (resource === "states") set.code = input.code ? input.code.toUpperCase() : null;
 
     try {
       const updated = (await Model.findOneAndUpdate(
@@ -2065,6 +2098,7 @@ export class AdminPanelService {
         { returnDocument: "after" },
       ).lean()) as unknown as { _id: Types.ObjectId; name: string } | null;
       if (!updated) throw new AdminPanelError("Record not found.", 404);
+      await saveDefaultRelaxation(resource, updated._id, input.relaxation_years);
 
       await activityLogRepository.logActivity({
         admin_id: audit.adminId,
@@ -2119,6 +2153,9 @@ export class AdminPanelService {
       _id: itemOid,
     }).lean()) as unknown as { _id: Types.ObjectId; name: string } | null;
     if (!deleted) throw new AdminPanelError("Record not found.", 404);
+    if (resource === "categories") {
+      await CategoryRelaxation.deleteMany({ category_id: itemOid });
+    }
 
     await activityLogRepository.logActivity({
       admin_id: audit.adminId,

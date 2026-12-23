@@ -312,6 +312,20 @@ describe("AdminAuthService", () => {
       );
     });
 
+    it("refuses a new setup while 2FA is enabled", async () => {
+      mockAdminRepo.findById = vi.fn().mockResolvedValue({
+        _id: adminId,
+        email: "admin@jobsetu.in",
+        two_factor_enabled: true,
+        deleted_at: null,
+      });
+
+      await expect(service.setupTotp(adminId)).rejects.toMatchObject({
+        statusCode: 409,
+      });
+      expect(mockAdminRepo.updateTwoFactor).not.toHaveBeenCalled();
+    });
+
     it("verifies and activates 2FA with valid code", async () => {
       const secret = generateTotpSecret();
       const code = generateTotpCode(secret);

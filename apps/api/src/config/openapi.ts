@@ -54,6 +54,55 @@ The Job Setu API provides a secure, versioned, and resilient backend for candida
     },
   ],
   paths: {
+    "/states": {
+      get: {
+        tags: ["System"],
+        summary: "List states",
+        description: "Active states and union territories.",
+        responses: { "200": {
+            description: "Success",
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+                example: { success: true, message: "Fetched successfully.", data: [{ id: "665f1c2a9b1e8a0012345678", name: "Gujarat", slug: "gujarat", code: "GJ" }] },
+              },
+            },
+          } },
+      },
+    },
+    "/organisations": {
+      get: {
+        tags: ["System"],
+        summary: "List organisations",
+        description: "Active organisations.",
+        responses: { "200": {
+            description: "Success",
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+                example: { success: true, message: "Fetched successfully.", data: [{ id: "665f1c2a9b1e8a0012345679", name: "ISRO", slug: "isro" }] },
+              },
+            },
+          } },
+      },
+    },
+    "/organisations/{slug}": {
+      get: {
+        tags: ["System"],
+        summary: "Organisation profile",
+        description: "One organisation with its active and past jobs.",
+        parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "200": {
+            description: "Success",
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+                example: { success: true, message: "Fetched successfully.", data: { id: "665f1c2a9b1e8a0012345679", name: "ISRO", slug: "isro", jobs: [] } },
+              },
+            },
+          } },
+      },
+    },
     // ==========================================
     // SYSTEM & HEALTH ENDPOINTS
     // ==========================================

@@ -246,7 +246,16 @@ export class AdminAuthController {
         },
         200,
       );
-    } catch {
+    } catch (error) {
+      if (error instanceof AdminAuthError) {
+        sendError(
+          res,
+          error.message,
+          [{ code: error.code, message: error.message }],
+          error.statusCode,
+        );
+        return;
+      }
       sendError(res, "Failed to generate two-factor setup.", [], 500);
     }
   };

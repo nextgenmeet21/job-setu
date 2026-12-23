@@ -57,6 +57,7 @@ export function MasterDataManager({
   const [qualLevelId, setQualLevelId] = useState(
     lookups.qualification_levels[0]?.id ?? "",
   );
+  const [relaxationYears, setRelaxationYears] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<AdminMasterItem | null>(
@@ -119,6 +120,7 @@ export function MasterDataManager({
     setCode("");
     setIssuingAuthority("");
     setSortOrder("0");
+    setRelaxationYears("");
     setIsActive(true);
   };
 
@@ -150,6 +152,8 @@ export function MasterDataManager({
         degree_id: resource === "specialisations" ? degreeId || null : null,
         qualification_level_id:
           resource === "degrees" ? qualLevelId || null : null,
+        relaxation_years:
+          resource === "categories" && relaxationYears !== "" ? Number(relaxationYears) : null,
         is_active: isActive,
       };
 
@@ -240,6 +244,23 @@ export function MasterDataManager({
                 className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm font-bold uppercase focus:border-[#2563EB] focus:outline-none"
               />
             </div>
+          )}
+
+          {resource === "categories" && (
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-bold uppercase text-slate-500">
+                Default age relaxation (years)
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={relaxationYears}
+                onChange={(e) => setRelaxationYears(e.target.value)}
+                className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm font-medium"
+              />
+            </label>
           )}
 
           {resource === "certifications" && (
@@ -447,6 +468,9 @@ export function MasterDataManager({
                     <p className="text-xs text-slate-500">
                       {[
                         item.issuing_authority,
+                        item.relaxation_years != null
+                          ? `+${item.relaxation_years} years age relaxation`
+                          : null,
                         item.state_name,
                         item.degree_name,
                         item.qualification_level_name,
@@ -485,6 +509,7 @@ export function MasterDataManager({
                         if (item.degree_id) setDegreeId(item.degree_id);
                         if (item.qualification_level_id)
                           setQualLevelId(item.qualification_level_id);
+                        setRelaxationYears(item.relaxation_years?.toString() ?? "");
                         setIsActive(item.is_active);
                       }}
                       className="rounded-lg border border-slate-200 p-1.5 text-[#102B55] hover:bg-slate-50"

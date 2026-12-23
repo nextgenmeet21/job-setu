@@ -73,7 +73,9 @@ export function AdminJobModal({
 
   const [title, setTitle] = useState(initialJob?.title ?? "");
   const [organisationId, setOrganisationId] = useState(
-    initialJob?.organisation_id ?? organisations[0]?.id ?? "",
+    initialJob?.organisation_id ??
+      organisations.find((o) => o.is_active !== false)?.id ??
+      "",
   );
   const [department, setDepartment] = useState(initialJob?.department ?? "");
   const [advtNo, setAdvtNo] = useState(initialJob?.advt_no ?? "");
@@ -313,7 +315,9 @@ export function AdminJobModal({
                   required
                 >
                   <option value="">Select organisation</option>
-                  {organisations.map((org) => (
+                  {organisations
+                    .filter((o) => o.is_active !== false || o.id === organisationId)
+                    .map((org) => (
                     <option key={org.id} value={org.id}>
                       {org.name}
                     </option>

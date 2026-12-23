@@ -31,6 +31,10 @@ const organisationSchema = new Schema(
       type: String,
       default: null,
     },
+    is_active: {
+      type: Boolean,
+      default: true,
+    },
     deleted_at: {
       type: Date,
       default: null,

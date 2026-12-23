@@ -164,8 +164,12 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
   });
 
   // 5. Total Route & Operation Inventory (No fictional endpoints, all registered routes mapped)
-  it("verifies exactly 28 operations across 24 registered endpoints with no fictional routes", () => {
+  it("verifies exactly 31 operations across 27 registered endpoints with no fictional routes", () => {
     const expectedOperations: Array<{ path: string; method: string }> = [
+      // Public master data (3)
+      { path: "/states", method: "get" },
+      { path: "/organisations", method: "get" },
+      { path: "/organisations/{slug}", method: "get" },
       // System & Health (4)
       { path: "/health", method: "get" },
       { path: "/health/live", method: "get" },
@@ -200,7 +204,7 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
       { path: "/internal/cron/retry-blob-cleanup", method: "post" },
     ];
 
-    expect(Object.keys(paths).length).toBe(24);
+    expect(Object.keys(paths).length).toBe(27);
 
     let actualOperationCount = 0;
     for (const [pathStr, pathItem] of Object.entries(paths)) {
@@ -218,7 +222,7 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
       }
     }
 
-    expect(actualOperationCount).toBe(28);
+    expect(actualOperationCount).toBe(31);
     expect(actualOperationCount).toBe(expectedOperations.length);
   });
 

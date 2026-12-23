@@ -397,6 +397,15 @@ export class AdminAuthService {
       throw new AdminNotFoundError();
     }
 
+    // Replacing the secret would switch 2FA off without the password check in disableTotp
+    if (admin.two_factor_enabled) {
+      throw new AdminAuthError(
+        "Two-factor authentication is already enabled. Disable it first.",
+        409,
+        "TWO_FACTOR_ALREADY_ENABLED",
+      );
+    }
+
     const secret = generateTotpSecret(20);
     const otpauthUrl = generateTotpUri(admin.email, secret, "Job Setu");
 
@@ -470,7 +479,8 @@ export class AdminAuthService {
 
     const matches = await verifyPassword(password, admin.password_hash);
     if (!matches) {
-      throw new InvalidAdminCredentialsError("Invalid password.");
+      // 400, not 401: the admin app signs the user out on any 401
+      throw new InvalidCurrentPasswordError("Password does not match.");
     }
 
     await this.adminRepo.updateTwoFactor(adminId, false, null);

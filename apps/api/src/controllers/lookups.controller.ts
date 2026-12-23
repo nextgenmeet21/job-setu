@@ -5,14 +5,16 @@ import {
   Certification,
   City,
   Degree,
+  Job,
   JobRoleMaster,
+  Organisation,
   OrganisationType,
   QualificationLevel,
   Skill,
   Specialisation,
   State,
 } from "../models/index.js";
-import { sendSuccess } from "../utils/api-response.js";
+import { sendError, sendSuccess } from "../utils/api-response.js";
 
 const ACTIVE_FILTER = { is_active: true, deleted_at: null };
 
@@ -146,3 +148,113 @@ export class LookupsController {
 }
 
 export const lookupsController = new LookupsController();
+
+const PUBLIC_ORG_FILTER = { deleted_at: null, is_active: { $ne: false } };
+const PUBLIC_ORG_FIELDS = "_id name slug organisation_type_id state_id logo website";
+
+type OrgRow = {
+  _id: { toString(): string };
+  name: string;
+  slug: string;
+  organisation_type_id: { toString(): string };
+  state_id?: { toString(): string } | null;
+  logo?: string | null;
+  website?: string | null;
+};
+
+const toPublicOrg = (o: OrgRow) => ({
+  id: o._id.toString(),
+  name: o.name,
+  slug: o.slug,
+  organisation_type_id: o.organisation_type_id.toString(),
+  state_id: o.state_id ? o.state_id.toString() : null,
+  logo: o.logo ?? null,
+  website: o.website ?? null,
+});
+
+/** GET /api/v1/states */
+export async function getStates(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const states = await State.find(ACTIVE_FILTER)
+      .select("_id name slug code")
+      .sort({ name: 1 })
+      .lean();
+    sendSuccess(
+      res,
+      {
+        data: states.map((s) => ({
+          id: s._id.toString(),
+          name: s.name,
+          slug: s.slug,
+          code: s.code ?? null,
+        })),
+        message: "States fetched successfully.",
+      },
+      200,
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** GET /api/v1/organisations */
+export async function getOrganisations(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const orgs = await Organisation.find(PUBLIC_ORG_FILTER)
+      .select(PUBLIC_ORG_FIELDS)
+      .sort({ name: 1 })
+      .lean();
+    sendSuccess(
+      res,
+      { data: orgs.map(toPublicOrg), message: "Organisations fetched successfully." },
+      200,
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** GET /api/v1/organisations/:slug : profile with active and past jobs */
+export async function getOrganisation(req: Request, res: Response, next: NextFunction) {
+  try {
+    // A deactivated organisation keeps its page so existing links keep working
+    const org = await Organisation.findOne({
+      slug: String(req.params.slug).toLowerCase(),
+      deleted_at: null,
+    })
+      .select(PUBLIC_ORG_FIELDS)
+      .lean();
+    if (!org) {
+      sendError(res, "Organisation not found.", [], 404);
+      return;
+    }
+    const jobs = await Job.find({
+      organisation_id: org._id,
+      status: { $in: ["published", "expired"] },
+      deleted_at: null,
+    })
+      .select("_id title slug status last_date total_vacancies")
+      .sort({ last_date: -1 })
+      .lean();
+    sendSuccess(
+      res,
+      {
+        data: {
+          ...toPublicOrg(org),
+          jobs: jobs.map((j) => ({
+            id: j._id.toString(),
+            title: j.title,
+            slug: j.slug,
+            status: j.status,
+            last_date: j.last_date ? j.last_date.toISOString() : null,
+            total_vacancies: j.total_vacancies ?? null,
+          })),
+        },
+        message: "Organisation fetched successfully.",
+      },
+      200,
+    );
+  } catch (error) {
+    next(error);
+  }
+}

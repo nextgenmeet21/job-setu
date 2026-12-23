@@ -8,6 +8,7 @@ import {
 import { parseCsvText, AdminPanelService } from "./admin-panel.service.js";
 import {
   CandidateProfile,
+  CandidatePreference,
   City,
   Job,
   JobDegree,
@@ -220,6 +221,7 @@ describe("AdminPanelService", () => {
     vi.spyOn(JobState, "countDocuments").mockResolvedValue(0 as never);
     vi.spyOn(JobDomicileState, "countDocuments").mockResolvedValue(0 as never);
     vi.spyOn(CandidateProfile, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(CandidatePreference, "countDocuments").mockResolvedValue(0 as never);
     const updateSpy = vi.spyOn(State, "findOneAndDelete");
 
     await expect(
@@ -241,6 +243,7 @@ describe("AdminPanelService", () => {
     vi.spyOn(JobState, "countDocuments").mockResolvedValue(0 as never);
     vi.spyOn(JobDomicileState, "countDocuments").mockResolvedValue(0 as never);
     vi.spyOn(CandidateProfile, "countDocuments").mockResolvedValue(0 as never);
+    vi.spyOn(CandidatePreference, "countDocuments").mockResolvedValue(0 as never);
     vi.spyOn(State, "findOneAndDelete").mockReturnValue({
       lean: () => Promise.resolve({ _id: stateId, name: "Goa" }),
     } as never);

@@ -74,6 +74,7 @@ export interface AdminOrganisationItem {
   state_name: string | null;
   logo: string | null;
   website: string | null;
+  is_active?: boolean;
   created_at: string | null;
 }
 
@@ -344,6 +345,7 @@ export async function createAdminOrganisation(payload: {
   state_id?: string | null;
   website?: string | null;
   logo?: string | null;
+  is_active?: boolean;
 }): Promise<AdminOrganisationItem> {
   const res = await adminFetchJson<AdminOrganisationItem>(
     "/api/v1/admin/organisations",
@@ -361,6 +363,7 @@ export async function updateAdminOrganisation(
     state_id?: string | null;
     website?: string | null;
     logo?: string | null;
+    is_active?: boolean;
   },
 ): Promise<AdminOrganisationItem> {
   const res = await adminFetchJson<AdminOrganisationItem>(
@@ -635,11 +638,13 @@ export interface AdminMasterItem {
   degree_name: string | null;
   qualification_level_id: string | null;
   qualification_level_name: string | null;
+  relaxation_years?: number | null;
   is_active: boolean;
   created_at: string | null;
 }
 
 export interface AdminMasterPayload {
+  relaxation_years?: number | null;
   name: string;
   code?: string | null;
   issuing_authority?: string | null;
@@ -821,4 +826,29 @@ export async function resetAdminUserPassword(
 
 export async function deleteAdminUser(id: string): Promise<void> {
   await adminFetchJson(`/api/v1/admin/users/${id}`, { method: "DELETE" });
+}
+
+export async function setupAdminTwoFactor(): Promise<{
+  secret: string;
+  otpauth_url: string;
+}> {
+  const res = await adminFetchJson<{ secret: string; otpauth_url: string }>(
+    "/api/v1/admin/2fa/setup",
+    { method: "POST" },
+  );
+  return res.data;
+}
+
+export async function enableAdminTwoFactor(totpCode: string): Promise<void> {
+  await adminFetchJson("/api/v1/admin/2fa/verify", {
+    method: "POST",
+    body: JSON.stringify({ totp_code: totpCode }),
+  });
+}
+
+export async function disableAdminTwoFactor(password: string): Promise<void> {
+  await adminFetchJson("/api/v1/admin/2fa/disable", {
+    method: "POST",
+    body: JSON.stringify({ password }),
+  });
 }

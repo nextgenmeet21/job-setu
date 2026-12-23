@@ -5,6 +5,9 @@ import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { AuthApiError } from "@/lib/api-client";
 import {
   changeAdminPassword,
+  disableAdminTwoFactor,
+  enableAdminTwoFactor,
+  setupAdminTwoFactor,
   updateAdminProfile,
   type AdminProfile,
 } from "@/features/admin/services/admin.service";
@@ -71,13 +74,104 @@ function Field({
   );
 }
 
+function TwoFactorCard({
+  enabled,
+  onChange,
+}: {
+  enabled: boolean;
+  onChange: (enabled: boolean) => void;
+}) {
+  const [setup, setSetup] = useState<{ secret: string; otpauth_url: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
+
+  async function run(action: () => Promise<void>, fallback: string) {
+    setNotice(null);
+    setBusy(true);
+    try {
+      await action();
+    } catch (err) {
+      setNotice({ type: "err", text: errorText(err, fallback) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (enabled) {
+      void run(async () => {
+        await disableAdminTwoFactor(password);
+        setPassword("");
+        onChange(false);
+        setNotice({ type: "ok", text: "Two-factor authentication turned off." });
+      }, "Could not turn off two-factor authentication.");
+    } else if (setup) {
+      void run(async () => {
+        await enableAdminTwoFactor(code);
+        setSetup(null);
+        setCode("");
+        onChange(true);
+        setNotice({ type: "ok", text: "Two-factor authentication turned on." });
+      }, "Could not verify the code.");
+    } else {
+      void run(async () => setSetup(await setupAdminTwoFactor()), "Could not start setup.");
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className={`${cardCls} lg:col-span-2`}>
+      <h2 className="text-lg font-extrabold text-[#102B55]">Two-factor authentication</h2>
+      <p className="text-sm text-slate-600">
+        {enabled
+          ? "On. Signing in needs a code from your authenticator app."
+          : "Off. Turn it on to require an authenticator app code at sign in."}
+      </p>
+
+      {!enabled && setup && (
+        <div className="space-y-3">
+          <p className="text-sm text-slate-600">
+            In Google Authenticator or a similar app, add an account with this setup key
+            (time based), then enter the 6-digit code it shows.
+          </p>
+          <code className="block select-all break-all rounded-[14px] border border-slate-300/60 bg-slate-100/70 px-3.5 py-2.5 text-sm text-[#102B55]">
+            {setup.secret}
+          </code>
+          <a href={setup.otpauth_url} className="inline-block text-xs font-bold text-[#0866F5] underline">
+            Open in authenticator app on this device
+          </a>
+          <Field label="6-digit code" type="text" inputMode="numeric" autoComplete="one-time-code"
+            pattern="[0-9]{6}" maxLength={6} value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+        </div>
+      )}
+
+      {enabled && (
+        <Field label="Password (to turn off)" type="password" autoComplete="current-password"
+          value={password} onChange={(e) => setPassword(e.target.value)} />
+      )}
+
+      <NoticeLine notice={notice} />
+      <button type="submit" disabled={busy} className={buttonCls}>
+        {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+        {enabled ? "Turn off 2FA" : setup ? "Verify and turn on" : "Set up 2FA"}
+      </button>
+    </form>
+  );
+}
+
 export function AdminProfileSettings({
   admin,
   onUpdated,
+  onTwoFactorChange,
 }: {
   admin: AdminProfile;
   onUpdated: (changes: { name: string; email: string }) => void;
+  onTwoFactorChange?: (enabled: boolean) => void;
 }) {
+  const [twoFactor, setTwoFactor] = useState(admin.two_factor_enabled);
   const [name, setName] = useState(admin.name);
   const [email, setEmail] = useState(admin.email);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -190,6 +284,14 @@ export function AdminProfileSettings({
           Update Password
         </button>
       </form>
+
+      <TwoFactorCard
+        enabled={twoFactor}
+        onChange={(enabled) => {
+          setTwoFactor(enabled);
+          onTwoFactorChange?.(enabled);
+        }}
+      />
     </div>
   );
 }

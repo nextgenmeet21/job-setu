@@ -260,6 +260,8 @@ export function AdminWorkspace() {
   const [orgName, setOrgName] = useState("");
   const [orgTypeId, setOrgTypeId] = useState("");
   const [orgStateId, setOrgStateId] = useState("");
+  const [orgLogo, setOrgLogo] = useState("");
+  const [orgActive, setOrgActive] = useState(true);
   const [orgWebsite, setOrgWebsite] = useState("");
   const [orgSaving, setOrgSaving] = useState(false);
 
@@ -733,12 +735,16 @@ export function AdminWorkspace() {
       setOrgTypeId(org.organisation_type_id);
       setOrgStateId(org.state_id ?? "");
       setOrgWebsite(org.website ?? "");
+      setOrgLogo(org.logo ?? "");
+      setOrgActive(org.is_active !== false);
     } else {
       setEditingOrg(null);
       setOrgName("");
       setOrgTypeId(lookups.organisation_types[0]?.id ?? "");
       setOrgStateId("");
       setOrgWebsite("");
+      setOrgLogo("");
+      setOrgActive(true);
     }
     setOrgFormOpen(true);
   }
@@ -759,6 +765,8 @@ export function AdminWorkspace() {
         organisation_type_id: orgTypeId,
         state_id: orgStateId || null,
         website: orgWebsite.trim() || null,
+        logo: orgLogo.trim() || null,
+        is_active: orgActive,
       };
       if (editingOrg) {
         await updateAdminOrganisation(editingOrg.id, payload);
@@ -1366,6 +1374,11 @@ export function AdminWorkspace() {
               onUpdated={(changes) =>
                 setAdmin((prev) => (prev ? { ...prev, ...changes } : prev))
               }
+              onTwoFactorChange={(enabled) =>
+                setAdmin((prev) =>
+                  prev ? { ...prev, two_factor_enabled: enabled } : prev,
+                )
+              }
             />
           )}
 
@@ -1804,6 +1817,20 @@ export function AdminWorkspace() {
                       placeholder="Official Website URL"
                       className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
                     />
+                    <input
+                      value={orgLogo}
+                      onChange={(e) => setOrgLogo(e.target.value)}
+                      placeholder="Logo URL"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                    />
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#102B55]">
+                      <input
+                        type="checkbox"
+                        checked={orgActive}
+                        onChange={(e) => setOrgActive(e.target.checked)}
+                      />
+                      Active
+                    </label>
                   </div>
                   <div className="flex justify-end">
                     <button
@@ -1882,6 +1909,7 @@ export function AdminWorkspace() {
                             <td className="py-3 pr-4">
                               <div className="font-semibold text-[#102B55]">
                                 {org.name}
+                                {org.is_active === false && " (Inactive)"}
                               </div>
                               <div className="text-[11px] text-slate-600">
                                 {org.slug}

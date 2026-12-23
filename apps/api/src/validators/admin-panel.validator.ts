@@ -88,6 +88,7 @@ export const adminOrganisationBodySchema = z
     state_id: optionalNullableObjectId,
     logo: optionalNullableUrl,
     website: optionalNullableUrl,
+    is_active: z.boolean().optional(),
   })
   .strict();
 
@@ -273,6 +274,7 @@ export const adminMasterBodySchema = z
     code: optionalNullableString(10),
     issuing_authority: optionalNullableString(180),
     sort_order: optionalNullableInt(0, 9999),
+    relaxation_years: optionalNullableInt(0, 50),
     state_id: optionalNullableObjectId,
     degree_id: optionalNullableObjectId,
     qualification_level_id: optionalNullableObjectId,
