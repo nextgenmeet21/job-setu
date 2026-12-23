@@ -482,13 +482,13 @@ export function AdminWorkspace() {
   );
 
   useEffect(() => {
-    if (tab === "jobs") void loadJobs(1);
+    if (tab === "jobs") queueMicrotask(() => void loadJobs(1));
     // Reload only when the filters change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobExtra]);
 
   useEffect(() => {
-    if (tab === "candidates") void loadCandidates(1);
+    if (tab === "candidates") queueMicrotask(() => void loadCandidates(1));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [candidateExtra]);
 
