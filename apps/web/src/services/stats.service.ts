@@ -109,7 +109,7 @@ export async function getPlatformStatistics(): Promise<PlatformStatistics> {
   }
 }
 
-function normalizeJobRecord(
+export function normalizeJobRecord(
   raw: Record<string, unknown>,
   index: number,
 ): JobListing {

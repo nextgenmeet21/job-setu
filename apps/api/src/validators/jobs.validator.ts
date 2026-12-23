@@ -11,6 +11,9 @@ export const publicJobsQuerySchema = z.object({
   qualification: z.string().trim().max(120).optional().default(""),
   category: z.string().trim().max(120).optional().default(""),
   employmentType: z.string().trim().max(80).optional().default(""),
+  last_date_from: z.iso.date().optional(),
+  last_date_to: z.iso.date().optional(),
+  job_status: z.enum(["open", "expired"]).optional(),
   only_eligible: z
     .enum(["true", "false"])
     .optional()

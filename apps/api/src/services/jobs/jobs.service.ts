@@ -294,6 +294,9 @@ export class JobsService {
       qualification: string;
       category: string;
       employmentType: string;
+      last_date_from?: string;
+      last_date_to?: string;
+      job_status?: "open" | "expired";
       only_eligible: boolean;
       sort: "newest" | "closing_soon" | "most_vacancies";
     },
@@ -303,6 +306,14 @@ export class JobsService {
       deleted_at: null,
       status: "published",
     };
+
+    if (query.job_status === "expired") filter.status = "expired";
+    if (query.last_date_from || query.last_date_to) {
+      filter.last_date = {
+        ...(query.last_date_from ? { $gte: new Date(query.last_date_from + "T00:00:00+05:30") } : {}),
+        ...(query.last_date_to ? { $lte: new Date(query.last_date_to + "T23:59:59+05:30") } : {}),
+      };
+    }
 
     if (query.search) {
       const regex = new RegExp(escapeRegex(query.search), "i");

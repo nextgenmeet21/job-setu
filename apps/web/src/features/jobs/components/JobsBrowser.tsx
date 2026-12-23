@@ -1,0 +1,142 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { JobCard } from "@/components/ui/JobCard";
+import type { JobListing } from "@/data/home-data";
+import { normalizeJobRecord } from "@/services/stats.service";
+
+const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/[/]+$/, "");
+const FIELD = "min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
+
+type Option = { name: string };
+type Lookups = { states: Option[]; degrees: Option[]; job_roles: Option[] };
+type Result = { jobs: JobListing[]; lastPage: number; total: number; error: string | null };
+
+const INITIAL = {
+  search: "",
+  location: "",
+  qualification: "",
+  category: "",
+  last_date_from: "",
+  last_date_to: "",
+  job_status: "open",
+  sort: "newest",
+  page: "1",
+};
+
+export default function JobsBrowser() {
+  const [filters, setFilters] = useState(INITIAL);
+  const [lookups, setLookups] = useState<Lookups>({ states: [], degrees: [], job_roles: [] });
+  const [result, setResult] = useState<Result | null>(null);
+
+  useEffect(() => {
+    void fetch(API + "/api/v1/lookups")
+      .then((res) => res.json())
+      .then((body) => {
+        if (body?.data) setLookups(body.data);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+    void fetch(API + "/api/v1/jobs?" + query.toString(), {
+      credentials: "include",
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error("request failed");
+        const body = await res.json();
+        setResult({
+          jobs: (body.data as Record<string, unknown>[]).map(normalizeJobRecord),
+          lastPage: body.meta?.last_page ?? 1,
+          total: body.meta?.total ?? 0,
+          error: null,
+        });
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setResult({ jobs: [], lastPage: 1, total: 0, error: "Unable to load jobs right now." });
+      });
+    return () => controller.abort();
+  }, [filters]);
+
+  const set = (key: keyof typeof INITIAL, value: string) =>
+    setFilters((current) => ({ ...current, page: "1", [key]: value }));
+  const page = Number(filters.page);
+
+  const select = (key: "location" | "qualification" | "category", label: string, options: Option[]) => (
+    <select aria-label={label} value={filters[key]} onChange={(e) => set(key, e.target.value)} className={FIELD}>
+      <option value="">{label}</option>
+      {options.map((option) => (
+        <option key={option.name} value={option.name}>
+          {option.name}
+        </option>
+      ))}
+    </select>
+  );
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-6xl space-y-5 px-4 py-8">
+      <Link href="/" className="text-sm font-bold text-[#0866F5]">
+        Home
+      </Link>
+      <h1 className="text-2xl font-extrabold text-[#102B55]">All IT Jobs</h1>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <input
+          type="search"
+          aria-label="Search"
+          placeholder="Search jobs"
+          value={filters.search}
+          maxLength={120}
+          onChange={(e) => set("search", e.target.value)}
+          className={FIELD}
+        />
+        {select("location", "All states", lookups.states)}
+        {select("qualification", "All qualifications", lookups.degrees)}
+        {select("category", "All job roles", lookups.job_roles)}
+        <label className="text-xs font-bold text-slate-600">
+          Last date from
+          <input type="date" value={filters.last_date_from} onChange={(e) => set("last_date_from", e.target.value)} className={FIELD} />
+        </label>
+        <label className="text-xs font-bold text-slate-600">
+          Last date to
+          <input type="date" value={filters.last_date_to} onChange={(e) => set("last_date_to", e.target.value)} className={FIELD} />
+        </label>
+        <select aria-label="Status" value={filters.job_status} onChange={(e) => set("job_status", e.target.value)} className={FIELD}>
+          <option value="open">Open</option>
+          <option value="expired">Expired</option>
+        </select>
+        <select aria-label="Sort" value={filters.sort} onChange={(e) => set("sort", e.target.value)} className={FIELD}>
+          <option value="newest">Newest</option>
+          <option value="closing_soon">Closing soon</option>
+          <option value="most_vacancies">Most vacancies</option>
+        </select>
+      </div>
+      {!result && <p className="text-sm text-slate-500">Loading jobs...</p>}
+      {result?.error && <p role="alert" className="text-sm font-bold text-red-600">{result.error}</p>}
+      {result && !result.error && (
+        <p className="text-sm text-slate-600">{result.total} jobs found</p>
+      )}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {result?.jobs.map((job) => <JobCard key={job.id} job={job} />)}
+      </div>
+      {result && result.lastPage > 1 && (
+        <div className="flex items-center justify-center gap-4 text-sm font-bold">
+          <button type="button" disabled={page <= 1} onClick={() => setFilters({ ...filters, page: String(page - 1) })} className="disabled:opacity-40">
+            Previous
+          </button>
+          <span>
+            {page} / {result.lastPage}
+          </span>
+          <button type="button" disabled={page >= result.lastPage} onClick={() => setFilters({ ...filters, page: String(page + 1) })} className="disabled:opacity-40">
+            Next
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}
