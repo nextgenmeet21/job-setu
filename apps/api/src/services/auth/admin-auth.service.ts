@@ -88,6 +88,7 @@ export interface AdminLoginSuccessResult {
     name: string;
     email: string;
     role: string;
+    permitted_modules: string[];
     two_factor_enabled: boolean;
     last_login_at: Date | null;
   };
@@ -211,6 +212,9 @@ export class AdminAuthService {
         name: admin.name,
         email: admin.email,
         role: admin.role,
+        permitted_modules: Array.isArray(admin.permitted_modules)
+          ? admin.permitted_modules
+          : [],
         two_factor_enabled: admin.two_factor_enabled,
         last_login_at: now,
       },
@@ -272,6 +276,7 @@ export class AdminAuthService {
     name: string;
     email: string;
     role: string;
+    permitted_modules: string[];
     two_factor_enabled: boolean;
     last_login_at: Date | null;
     createdAt?: Date;
@@ -286,6 +291,9 @@ export class AdminAuthService {
       name: admin.name,
       email: admin.email,
       role: admin.role,
+      permitted_modules: Array.isArray(admin.permitted_modules)
+        ? admin.permitted_modules
+        : [],
       two_factor_enabled: admin.two_factor_enabled,
       last_login_at: admin.last_login_at,
       createdAt: admin.createdAt,
@@ -304,6 +312,7 @@ export class AdminAuthService {
     name: string;
     email: string;
     role: string;
+    permitted_modules: string[];
     two_factor_enabled: boolean;
   }> {
     const existing = await this.adminRepo.findById(adminId);
@@ -335,6 +344,9 @@ export class AdminAuthService {
       name: updated.name,
       email: updated.email,
       role: updated.role,
+      permitted_modules: Array.isArray(updated.permitted_modules)
+        ? updated.permitted_modules
+        : [],
       two_factor_enabled: updated.two_factor_enabled,
     };
   }

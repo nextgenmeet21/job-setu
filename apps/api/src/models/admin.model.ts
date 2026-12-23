@@ -29,6 +29,11 @@ const adminSchema = new Schema(
       trim: true,
     },
 
+    permitted_modules: {
+      type: [String],
+      default: [],
+    },
+
     two_factor_secret: {
       type: String,
       default: null,

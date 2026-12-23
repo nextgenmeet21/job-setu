@@ -12,6 +12,7 @@ export interface AdminAttributes {
   email: string;
   password_hash?: string;
   role: string;
+  permitted_modules?: string[];
   two_factor_secret?: string | null;
   two_factor_enabled: boolean;
   last_login_at: Date | null;
@@ -27,6 +28,7 @@ export interface CreateAdminInput {
   email: string;
   password_hash: string;
   role?: string;
+  permitted_modules?: string[];
   two_factor_secret?: string | null;
   two_factor_enabled?: boolean;
 }
@@ -111,6 +113,7 @@ export class AdminRepository {
       email: data.email.toLowerCase().trim(),
       password_hash: data.password_hash,
       role: data.role?.trim() || "super_admin",
+      permitted_modules: data.permitted_modules ?? [],
       two_factor_secret: data.two_factor_secret ?? null,
       two_factor_enabled: data.two_factor_enabled ?? false,
       last_login_at: null,

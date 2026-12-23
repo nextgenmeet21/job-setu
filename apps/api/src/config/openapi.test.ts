@@ -224,9 +224,11 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
       { path: "/me/devices", method: "delete" },
       { path: "/me/notifications", method: "get" },
       { path: "/me/notifications/{id}/read", method: "patch" },
-      // Public Site Config & Static Pages (2)
+      // Public Site Config, SEO & Static Pages (4)
       { path: "/config", method: "get" },
       { path: "/pages/{slug}", method: "get" },
+      { path: "/seo/slugs", method: "get" },
+      { path: "/seo/sitemap/jobs", method: "get" },
       // Admin Authentication & Security (11)
       { path: "/admin/auth/login", method: "post" },
       { path: "/admin/auth/logout", method: "post" },
@@ -276,6 +278,12 @@ describe("OpenAPI Documentation Specification & Contract Tests", () => {
       { path: "/admin/settings", method: "get" },
       { path: "/admin/settings", method: "put" },
       { path: "/admin/settings/test-email", method: "post" },
+      { path: "/admin/settings/regenerate-sitemap", method: "post" },
+      { path: "/admin/ads", method: "get" },
+      { path: "/admin/ads", method: "post" },
+      { path: "/admin/ads", method: "put" },
+      { path: "/admin/ads/{id}", method: "put" },
+      { path: "/admin/ads/{id}", method: "delete" },
       { path: "/admin/pages", method: "get" },
       { path: "/admin/pages/{slug}", method: "put" },
       { path: "/admin/pages/{slug}", method: "delete" },

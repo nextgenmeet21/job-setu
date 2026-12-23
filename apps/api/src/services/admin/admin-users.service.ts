@@ -20,6 +20,7 @@ export interface AdminUserDto {
   name: string;
   email: string;
   role: string;
+  permitted_modules: string[];
   two_factor_enabled: boolean;
   last_login_at: string | null;
   created_at: string | null;
@@ -30,6 +31,7 @@ interface AdminLean {
   name: string;
   email: string;
   role: string;
+  permitted_modules?: string[];
   two_factor_enabled?: boolean;
   last_login_at?: Date | null;
   createdAt?: Date;
@@ -45,6 +47,9 @@ function toDto(doc: AdminLean): AdminUserDto {
     name: doc.name,
     email: doc.email,
     role: doc.role,
+    permitted_modules: Array.isArray(doc.permitted_modules)
+      ? doc.permitted_modules
+      : [],
     two_factor_enabled: doc.two_factor_enabled ?? false,
     last_login_at: doc.last_login_at ? new Date(doc.last_login_at).toISOString() : null,
     created_at: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
@@ -117,6 +122,9 @@ export class AdminUsersService {
   public async create(input: AdminUserCreateInput, audit: AuditContext): Promise<AdminUserDto> {
     const password_hash = await this.hash(input.password);
 
+    const permittedModules =
+      input.role === "super_admin" ? [] : (input.permitted_modules ?? []);
+
     let created;
     try {
       created = await this.model.create({
@@ -124,6 +132,7 @@ export class AdminUsersService {
         email: input.email,
         password_hash,
         role: input.role,
+        permitted_modules: permittedModules,
         two_factor_enabled: false,
         last_login_at: null,
         deleted_at: null,
@@ -141,7 +150,11 @@ export class AdminUsersService {
       subject_type: "Admin",
       subject_id: created._id,
       description: `Created admin "${input.name}" (${input.role})`,
-      changes: { email: input.email, role: input.role },
+      changes: {
+        email: input.email,
+        role: input.role,
+        permitted_modules: permittedModules,
+      },
       ip_address: audit.ip ?? null,
       user_agent: audit.userAgent ?? null,
     });
@@ -175,6 +188,26 @@ export class AdminUsersService {
         set[key] = next;
         before[key] = existing[key];
         after[key] = next;
+      }
+    }
+    const effectiveRole = (input.role ?? existing.role) as string;
+    if (effectiveRole === "super_admin") {
+      if ((existing.permitted_modules?.length ?? 0) > 0) {
+        set.permitted_modules = [];
+        before.permitted_modules = existing.permitted_modules ?? [];
+        after.permitted_modules = [];
+      }
+    } else if (input.permitted_modules !== undefined) {
+      const existingMods = Array.isArray(existing.permitted_modules)
+        ? existing.permitted_modules
+        : [];
+      const sameMods =
+        existingMods.length === input.permitted_modules.length &&
+        existingMods.every((m, idx) => m === input.permitted_modules?.[idx]);
+      if (!sameMods) {
+        set.permitted_modules = input.permitted_modules;
+        before.permitted_modules = existingMods;
+        after.permitted_modules = input.permitted_modules;
       }
     }
 

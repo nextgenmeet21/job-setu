@@ -735,6 +735,102 @@ export class AdminPanelController {
       handleAdminPanelError(error, res, next);
     }
   };
+
+  public regenerateSitemap = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const data = await settingsService.regenerateSitemap(authReq.admin._id);
+      sendSuccess(res, { data, message: "Sitemap cache regenerated." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public getAdPlacements = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const items = await settingsService.getAdPlacements();
+      sendSuccess(res, { data: { items }, message: "Ad placements fetched." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public updateAdPlacements = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const items = await settingsService.updateAdPlacements(
+        authReq.admin._id,
+        req.body.items,
+      );
+      sendSuccess(res, { data: { items }, message: "Ad placements updated." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public createAdPlacement = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const item = await settingsService.createAdPlacement(
+        authReq.admin._id,
+        req.body,
+      );
+      sendCreated(res, { data: item, message: "Ad placement created." });
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public updateAdPlacementById = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const item = await settingsService.updateAdPlacementById(
+        authReq.admin._id,
+        String(req.params.id),
+        req.body,
+      );
+      sendSuccess(res, { data: item, message: "Ad placement updated." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public deleteAdPlacementById = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const result = await settingsService.deleteAdPlacementById(
+        authReq.admin._id,
+        String(req.params.id),
+      );
+      sendSuccess(res, { data: result, message: "Ad placement deleted." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
 }
 
 export const adminPanelController = new AdminPanelController();

@@ -667,6 +667,46 @@ export const extraOpenApiPaths = {
       okData: { slug: "about", title: "About Job Setu", status: "published" },
     }),
   },
+  "/seo/slugs": {
+    get: buildOp({
+      tag: "Site Settings & Pages",
+      summary: "Get active SEO hub slugs and job month buckets (W13)",
+      description:
+        "Returns active slugs for states, IT job roles, degrees/qualifications, organisation types, organisations, and published job month partitions (`YYYY-MM`) for sitemap generation.",
+      okMessage: "SEO slugs fetched.",
+      okData: {
+        states: ["gujarat"],
+        roles: ["software-engineer"],
+        qualifications: ["b-tech"],
+        organisation_types: ["central-government"],
+        organisations: ["nic"],
+        job_months: ["2026-12"],
+      },
+    }),
+  },
+  "/seo/sitemap/jobs": {
+    get: buildOp({
+      tag: "Site Settings & Pages",
+      summary: "Get published job slugs for sitemap XML (W13)",
+      description:
+        "Returns published job slugs, update timestamps, and application deadlines, optionally filtered by `month=YYYY-MM`.",
+      parameters: [
+        {
+          name: "month",
+          in: "query",
+          required: false,
+          schema: { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" },
+          description: "Optional month filter (`YYYY-MM`)",
+        },
+      ],
+      okMessage: "Sitemap jobs fetched.",
+      okData: {
+        month: null,
+        months: ["2026-12"],
+        items: [],
+      },
+    }),
+  },
 
   // ---------------------------------------------------------------------------
   // Extra Internal Cron Endpoints
@@ -1133,6 +1173,100 @@ export const extraOpenApiPaths = {
       okMessage: "Test email sent.",
     }),
   },
+  "/admin/settings/regenerate-sitemap": {
+    post: buildOp({
+      tag: "Admin Panel",
+      summary: "Regenerate sitemap and purge public web cache (AD8)",
+      description:
+        "Triggers public web cache revalidation (`REVALIDATE_SECRET`) so newly published jobs and hub slugs appear immediately in `/sitemap.xml`.",
+      security: ADMIN_SEC,
+      okMessage: "Sitemap cache regenerated.",
+      okData: { regenerated: true, regenerated_at: "2026-12-23T12:00:00.000Z" },
+    }),
+  },
+  "/admin/ads": {
+    get: buildOp({
+      tag: "Admin Panel",
+      summary: "List ad slot placements for web and app (AD7)",
+      description: "Returns configured AdSense, AdMob, and Manual banner placements across built-in and custom page routes.",
+      security: ADMIN_SEC,
+      okMessage: "Ad placements fetched.",
+      okData: { items: [] },
+    }),
+    post: buildOp({
+      tag: "Admin Panel",
+      summary: "Create a manual or network ad placement (AD7)",
+      description: "Creates a new AdSense, AdMob, or custom manual banner placement targeting built-in or custom page paths.",
+      security: ADMIN_SEC,
+      created: true,
+      body: {
+        example: {
+          placement: "hub",
+          platform: "web",
+          provider: "manual",
+          page_path: "/states/*",
+          title: "Prepare for NIC & PSU IT Exams",
+          description: "Download official notifications and track eligibility automatically.",
+          target_url: "/jobs",
+          cta_text: "Explore Jobs",
+          is_enabled: true,
+        },
+      },
+      okMessage: "Ad placement created.",
+    }),
+    put: buildOp({
+      tag: "Admin Panel",
+      summary: "Bulk update ad slot placements (AD7)",
+      description: "Upserts AdSense/AdMob/Manual placements and triggers web cache revalidation.",
+      security: ADMIN_SEC,
+      body: {
+        example: {
+          items: [
+            {
+              placement: "home",
+              platform: "web",
+              provider: "adsense",
+              ad_unit_id: "ca-pub-1234567890123456/1111111111",
+              is_enabled: true,
+            },
+          ],
+        },
+      },
+      okMessage: "Ad placements updated.",
+      okData: { items: [] },
+    }),
+  },
+  "/admin/ads/{id}": {
+    put: buildOp({
+      tag: "Admin Panel",
+      summary: "Update an existing ad placement by ID (AD7)",
+      description: "Updates a manual banner, page route target, or ad unit ID and purges web cache.",
+      security: ADMIN_SEC,
+      parameters: [idParam("id", "AdPlacement ObjectId")],
+      body: {
+        example: {
+          placement: "static_page",
+          platform: "web",
+          provider: "manual",
+          page_path: "/about",
+          title: "Official Alerts on Email",
+          target_url: "/login",
+          cta_text: "Create Account",
+          is_enabled: true,
+        },
+      },
+      okMessage: "Ad placement updated.",
+    }),
+    delete: buildOp({
+      tag: "Admin Panel",
+      summary: "Delete an ad placement permanently (AD7)",
+      description: "Removes an ad placement from MongoDB and purges public web cache.",
+      security: ADMIN_SEC,
+      parameters: [idParam("id", "AdPlacement ObjectId")],
+      okMessage: "Ad placement deleted.",
+      okData: { deleted: true },
+    }),
+  },
   "/admin/pages": {
     get: buildOp({
       tag: "Admin Panel",
@@ -1176,7 +1310,7 @@ export const extraOpenApiPaths = {
     get: buildOp({
       tag: "Admin Users",
       summary: "List admin accounts (`super_admin` only)",
-      description: "Lists active admin accounts (`super_admin` and `editor`).",
+      description: "Lists active admin accounts (`super_admin`, `editor`, and `moderator`).",
       security: ADMIN_SEC,
       okMessage: "Admin users fetched.",
       okData: [],
@@ -1184,7 +1318,7 @@ export const extraOpenApiPaths = {
     post: buildOp({
       tag: "Admin Users",
       summary: "Create admin account (`super_admin` only)",
-      description: "Creates a new `super_admin` or `editor` account with bcrypt-hashed password (min 12 chars).",
+      description: "Creates a new `super_admin`, `editor`, or `moderator` account with optional `permitted_modules` scoping and bcrypt-hashed password (min 12 chars).",
       security: ADMIN_SEC,
       created: true,
       body: {
@@ -1193,6 +1327,7 @@ export const extraOpenApiPaths = {
           email: "editor@jobsetu.in",
           password: "StrongEditorPassword123!",
           role: "editor",
+          permitted_modules: ["overview", "jobs", "organisations"],
         },
       },
       okMessage: "Admin user created.",
@@ -1209,17 +1344,23 @@ export const extraOpenApiPaths = {
     }),
     patch: buildOp({
       tag: "Admin Users",
-      summary: "Update admin name, email, or role (`super_admin` only)",
-      description: "Updates admin fields; blocks self role-change and demotion of last super admin.",
+      summary: "Update admin name, email, role, or permitted modules (`super_admin` only)",
+      description: "Updates admin fields and scoped module permissions; blocks self role-change and demotion of last super admin.",
       security: ADMIN_SEC,
       parameters: [idParam("id", "Admin ObjectId")],
-      body: { example: { name: "Updated Editor", role: "editor" } },
+      body: {
+        example: {
+          name: "Updated Editor",
+          role: "moderator",
+          permitted_modules: ["overview", "jobs", "candidates"],
+        },
+      },
       okMessage: "Admin user updated.",
     }),
     delete: buildOp({
       tag: "Admin Users",
-      summary: "Soft-delete admin account (`super_admin` only)",
-      description: "Deactivates admin and revokes sessions (blocks self-delete & last super admin).",
+      summary: "Permanently delete admin account (`super_admin` only)",
+      description: "Hard-deletes the admin record from the database and revokes all sessions (blocks self-delete & last super admin).",
       security: ADMIN_SEC,
       parameters: [idParam("id", "Admin ObjectId")],
       okMessage: "Admin user deleted.",

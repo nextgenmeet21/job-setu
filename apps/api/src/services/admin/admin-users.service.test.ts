@@ -79,6 +79,35 @@ describe("AdminUsersService", () => {
       expect(logged).not.toContain("hashed-password");
     });
 
+    it("supports moderator role with scoped permitted_modules", async () => {
+      const createdDoc = adminDoc({
+        role: "moderator",
+        permitted_modules: ["overview", "jobs"],
+      });
+      const ctx = setup();
+      ctx.model.create.mockResolvedValue({ ...createdDoc, toObject: () => createdDoc });
+
+      const result = await ctx.service.create(
+        {
+          name: "Mod One",
+          email: "mod@jobsetu.in",
+          password: "a-very-long-password",
+          role: "moderator",
+          permitted_modules: ["overview", "jobs"],
+        },
+        audit,
+      );
+
+      expect(result.role).toBe("moderator");
+      expect(result.permitted_modules).toEqual(["overview", "jobs"]);
+      expect(ctx.model.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: "moderator",
+          permitted_modules: ["overview", "jobs"],
+        }),
+      );
+    });
+
     it("maps a duplicate key error to 409 on the email field", async () => {
       const ctx = setup();
       ctx.model.create.mockRejectedValue(Object.assign(new Error("dup"), { code: 11000 }));

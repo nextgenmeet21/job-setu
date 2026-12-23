@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, BriefcaseBusiness, ChevronRight, Loader2 } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
 import { Footer } from "@/components/common/Footer";
+import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
 import { fetchLookups, type MasterLookups } from "@/features/profile/services/profile.service";
@@ -188,6 +189,8 @@ export default function HubJobsView({
             ))}
           </div>
         )}
+
+        <AdSlot placement="hub" />
 
         {relatedHubs.length > 0 && (
           <section className="rounded-[24px] border border-slate-200/80 bg-white p-6">

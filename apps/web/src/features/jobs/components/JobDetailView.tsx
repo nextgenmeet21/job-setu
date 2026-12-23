@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
 import { Footer } from "@/components/common/Footer";
+import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
 import {
@@ -209,6 +210,42 @@ export default function JobDetailView({ slug }: { slug: string }) {
           </div>
 
             {/* Hero Notification Card */}
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify([
+                  {
+                    "@context": "https://schema.org",
+                    "@type": "BreadcrumbList",
+                    itemListElement: [
+                      {
+                        "@type": "ListItem",
+                        position: 1,
+                        name: "Home",
+                        item: "https://jobsetu.in/",
+                      },
+                      {
+                        "@type": "ListItem",
+                        position: 2,
+                        name: "Jobs",
+                        item: "https://jobsetu.in/jobs",
+                      },
+                      {
+                        "@type": "ListItem",
+                        position: 3,
+                        name: job.title,
+                      },
+                    ],
+                  },
+                  {
+                    "@context": "https://schema.org",
+                    "@type": "Organization",
+                    name: job.organization,
+                    url: job.official_website ?? undefined,
+                  },
+                ]),
+              }}
+            />
             <section className="relative overflow-hidden rounded-[28px] border border-[#0866F5]/15 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(16,43,85,0.28)] sm:p-8">
               <div
                 aria-hidden="true"
@@ -519,6 +556,8 @@ export default function JobDetailView({ slug }: { slug: string }) {
                 )}
               </aside>
             </div>
+
+            <AdSlot placement="detail" />
 
             {related.length > 0 && (
               <section className="pt-4">

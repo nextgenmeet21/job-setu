@@ -31,10 +31,13 @@ import {
   Database,
   Download,
   Edit3,
+  Eye,
+  ExternalLink,
   FileSpreadsheet,
   LayoutDashboard,
   Loader2,
   LogOut,
+  Megaphone,
   Menu,
   Plus,
   RefreshCw,
@@ -99,6 +102,7 @@ import { AdminCandidateModal } from "@/features/admin/components/AdminCandidateM
 import { AdminDashboardOverview } from "@/features/admin/components/AdminDashboardOverview";
 import { AdminJobModal } from "@/features/admin/components/AdminJobModal";
 import { AdminNotificationsManager } from "@/features/admin/components/AdminNotificationsManager";
+import { AdminAdsManager } from "@/features/admin/components/AdminAdsManager";
 import { AdminSiteSettingsManager } from "@/features/admin/components/AdminSiteSettingsManager";
 import { AdminUsersManager } from "@/features/admin/components/AdminUsersManager";
 import { AmbientBackground } from "@/features/admin/components/shell/AmbientBackground";
@@ -128,6 +132,7 @@ type AdminTab =
   | "notifications"
   | "admin-users"
   | "activity"
+  | "ads"
   | "settings"
   | "profile";
 
@@ -145,9 +150,23 @@ const NAV_ITEMS: Array<{
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "admin-users", label: "Admin Users", icon: ShieldCheck },
   { id: "activity", label: "Activity Logs", icon: Activity },
+  { id: "ads", label: "Ads", icon: Megaphone },
   { id: "settings", label: "Site Settings", icon: Settings },
   { id: "profile", label: "My Profile", icon: UserCog },
 ];
+
+const TAB_TO_MODULE: Partial<Record<AdminTab, string>> = {
+  overview: "overview",
+  jobs: "jobs",
+  organisations: "organisations",
+  master: "master_data",
+  csv: "csv_import",
+  candidates: "candidates",
+  notifications: "notifications",
+  activity: "activity_logs",
+  ads: "ads",
+  settings: "settings",
+};
 
 const PAGE_HEADINGS: Record<Exclude<AdminTab, "overview">, [string, string]> = {
   jobs: ["Jobs", "Create, publish and manage government IT job listings"],
@@ -158,7 +177,8 @@ const PAGE_HEADINGS: Record<Exclude<AdminTab, "overview">, [string, string]> = {
   notifications: ["Notifications", "Send targeted email & push broadcasts to candidates"],
   "admin-users": ["Admin Users", "Create and manage admin accounts and roles"],
   activity: ["Activity Logs", "See what admins and users have been doing"],
-  settings: ["Site Settings", "Manage site branding, SMTP test mail, and static pages"],
+  ads: ["Ads", "Manage non-intrusive Google AdSense and AdMob ad placements"],
+  settings: ["Site Settings", "Manage site branding, SMTP test mail, sitemap, and static pages"],
   profile: ["My Profile", "Manage your account details and password"],
 };
 
@@ -172,6 +192,7 @@ const VALID_TABS = new Set<AdminTab>([
   "notifications",
   "admin-users",
   "activity",
+  "ads",
   "settings",
   "profile",
 ]);
@@ -234,9 +255,16 @@ export function AdminWorkspace() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
   // Admin Users management is Super Admin only (the API enforces it too).
-  const visibleNavItems = NAV_ITEMS.filter(
-    (item) => item.id !== "admin-users" || admin?.role === "super_admin",
-  );
+  // Scoped Editor/Moderator roles only see modules listed in permitted_modules when set.
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (item.id === "admin-users") return admin?.role === "super_admin";
+    if (admin?.role === "super_admin") return true;
+    const permitted = admin?.permitted_modules;
+    if (!permitted || permitted.length === 0) return true;
+    const moduleKey = TAB_TO_MODULE[item.id];
+    if (!moduleKey) return true;
+    return permitted.includes(moduleKey);
+  });
   const [tab, setTab] = useState<AdminTab>("overview");
   const [masterResource, setMasterResource] =
     useState<AdminMasterResource>("skills");
@@ -271,6 +299,7 @@ export function AdminWorkspace() {
   const [bulkBusy, setBulkBusy] = useState(false);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [editingJob, setEditingJob] = useState<AdminJobDetail | null>(null);
+  const [previewJob, setPreviewJob] = useState<AdminJobDetail | null>(null);
 
   // Organisations tab state
   const [orgItems, setOrgItems] = useState<AdminOrganisationItem[]>([]);
@@ -689,6 +718,18 @@ export function AdminWorkspace() {
       setStatusMsg({
         type: "err",
         text: err instanceof Error ? err.message : "Failed to load job details.",
+      });
+    }
+  }
+
+  async function handlePreviewJob(jobId: string) {
+    try {
+      const detail = await fetchAdminJob(jobId);
+      setPreviewJob(detail);
+    } catch (err) {
+      setStatusMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Failed to load job preview.",
       });
     }
   }
@@ -1483,6 +1524,8 @@ export function AdminWorkspace() {
             />
           )}
 
+          {tab === "ads" && <AdminAdsManager onNotify={setStatusMsg} />}
+
           {tab === "settings" && (
             <AdminSiteSettingsManager onNotify={setStatusMsg} />
           )}
@@ -1691,6 +1734,13 @@ export function AdminWorkspace() {
                             </button>
                             <button
                               type="button"
+                              onClick={() => void handlePreviewJob(job.id)}
+                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+                            >
+                              Preview
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => void handleEditJob(job.id)}
                               className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#102B55]"
                             >
@@ -1816,6 +1866,14 @@ export function AdminWorkspace() {
                                     {job.status === "published"
                                       ? "Unpublish"
                                       : "Publish"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Preview job"
+                                    onClick={() => void handlePreviewJob(job.id)}
+                                    className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:text-[#0866F5]"
+                                  >
+                                    <Eye className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     type="button"
@@ -2796,6 +2854,156 @@ export function AdminWorkspace() {
             ]);
           }}
         />
+      )}
+
+      {previewJob && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setPreviewJob(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${statusPillClass(previewJob.status)}`}
+                  >
+                    {previewJob.status}
+                  </span>
+                  {previewJob.advt_no && (
+                    <span className="text-xs font-semibold text-slate-500">
+                      Advt: {previewJob.advt_no}
+                    </span>
+                  )}
+                </div>
+                <h2 className="mt-2 text-lg font-extrabold text-[#102B55]">
+                  {previewJob.title}
+                </h2>
+                <p className="text-xs font-semibold text-slate-600">
+                  {previewJob.organisation_name}
+                  {previewJob.department ? ` · ${previewJob.department}` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close preview"
+                onClick={() => setPreviewJob(null)}
+                className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs sm:grid-cols-3">
+              <div>
+                <span className="block font-semibold text-slate-500">Vacancies</span>
+                <span className="font-bold text-[#102B55]">
+                  {previewJob.total_vacancies ?? "Not specified"}
+                </span>
+              </div>
+              <div>
+                <span className="block font-semibold text-slate-500">Last Date (IST)</span>
+                <span className="font-bold text-[#102B55]">
+                  {previewJob.last_date ? (formatDeadlineWithRemaining(previewJob.last_date)?.text ?? previewJob.last_date) : "Not specified"}
+                </span>
+              </div>
+              <div>
+                <span className="block font-semibold text-slate-500">Pay Scale</span>
+                <span className="font-bold text-[#102B55]">
+                  {previewJob.pay_scale ?? "As per rules"}
+                </span>
+              </div>
+            </div>
+
+            {previewJob.posts?.length > 0 && (
+              <div className="mt-4">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Post Breakdown
+                </h3>
+                <div className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                  {previewJob.posts.map((p, idx) => (
+                    <div
+                      key={`${p.post_name}-${idx}`}
+                      className="flex items-center justify-between px-3.5 py-2 text-xs"
+                    >
+                      <span className="font-semibold text-[#102B55]">{p.post_name}</span>
+                      <span className="font-bold text-slate-700 tabular-nums">
+                        {p.vacancies} vacancies
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {previewJob.eligibility_html && (
+              <div className="mt-4 space-y-1.5">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Eligibility Summary
+                </h3>
+                <div
+                  className="prose prose-sm max-w-none rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700"
+                  dangerouslySetInnerHTML={{ __html: previewJob.eligibility_html }}
+                />
+              </div>
+            )}
+
+            {previewJob.selection_html && (
+              <div className="mt-4 space-y-1.5">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Selection Process
+                </h3>
+                <div
+                  className="prose prose-sm max-w-none rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700"
+                  dangerouslySetInnerHTML={{ __html: previewJob.selection_html }}
+                />
+              </div>
+            )}
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+              <div className="flex flex-wrap gap-2">
+                {previewJob.notification_url && (
+                  <a
+                    href={previewJob.notification_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-[#102B55] hover:border-[#0866F5]"
+                  >
+                    Official PDF
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+                {previewJob.apply_url && (
+                  <a
+                    href={previewJob.apply_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0866F5] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0654CC]"
+                  >
+                    Apply Portal
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const jobToEdit = previewJob;
+                  setPreviewJob(null);
+                  setEditingJob(jobToEdit);
+                  setJobModalOpen(true);
+                }}
+                className="rounded-full bg-[#102B55] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0866F5]"
+              >
+                Edit This Job
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {viewCandidateId && (

@@ -226,3 +226,39 @@ export function requireAdminRole(...allowedRoles: string[]): RequestHandler {
     next();
   };
 }
+
+/**
+ * Module-level permission guard for scoped editor/moderator admins (AD10).
+ * super_admin always bypasses module checks. When an editor/moderator has
+ * no explicit permitted_modules configured, full non-user module access is
+ * preserved for backwards compatibility.
+ */
+export function requireAdminModule(moduleKey: string): RequestHandler {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.admin) {
+      sendError(res, "Admin authentication required.", [], 401);
+      return;
+    }
+
+    if (req.admin.role === "super_admin") {
+      next();
+      return;
+    }
+
+    const permitted = Array.isArray(req.admin.permitted_modules)
+      ? req.admin.permitted_modules
+      : [];
+
+    if (permitted.length > 0 && !permitted.includes(moduleKey)) {
+      sendError(
+        res,
+        `Access denied. Permission for "${moduleKey}" module is required.`,
+        [{ field: "permitted_modules", message: `Missing module access: ${moduleKey}` }],
+        403,
+      );
+      return;
+    }
+
+    next();
+  };
+}

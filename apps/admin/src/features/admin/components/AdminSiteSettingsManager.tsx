@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Globe, LayoutTemplate, Loader2, Mail, RotateCcw, Save } from "lucide-react";
+import { Globe, LayoutTemplate, Loader2, Mail, RefreshCw, RotateCcw, Save } from "lucide-react";
 import { AuthApiError } from "@/lib/api-client";
 import {
   fetchAdminSiteSettings,
   fetchAdminStaticPages,
+  regenerateAdminSitemap,
   resetAdminStaticPage,
   sendAdminSmtpTestEmail,
   updateAdminSiteSettings,
@@ -126,6 +127,8 @@ export function AdminSiteSettingsManager({
   const [loading, setLoading] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
+  const [regeneratingSitemap, setRegeneratingSitemap] = useState(false);
+  const [lastSitemapRefresh, setLastSitemapRefresh] = useState<string | null>(null);
   const [savingPage, setSavingPage] = useState(false);
   const [resettingPage, setResettingPage] = useState(false);
 
@@ -821,6 +824,53 @@ export function AdminSiteSettingsManager({
               </button>
             </div>
           </form>
+
+          {/* Sitemap & Web Cache Revalidation */}
+          <div className="surface space-y-3 p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <RefreshCw className="h-4 w-4 text-[#0866F5]" />
+                <h2 className="text-base font-extrabold text-[#102B55]">
+                  Sitemap &amp; Web Cache
+                </h2>
+              </div>
+              {lastSitemapRefresh && (
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                  Synced {new Date(lastSitemapRefresh).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-600">
+              Purge cached pages on the public portal and refresh dynamic sitemap URLs immediately after publishing changes.
+            </p>
+            <button
+              type="button"
+              disabled={regeneratingSitemap}
+              onClick={async () => {
+                setRegeneratingSitemap(true);
+                try {
+                  const res = await regenerateAdminSitemap();
+                  setLastSitemapRefresh(res.regenerated_at);
+                  onNotify({ type: "ok", text: "Sitemap and web cache regenerated successfully." });
+                } catch (err) {
+                  onNotify({
+                    type: "err",
+                    text: err instanceof AuthApiError ? err.message : "Failed to regenerate sitemap.",
+                  });
+                } finally {
+                  setRegeneratingSitemap(false);
+                }
+              }}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-slate-200 bg-white px-5 text-xs font-bold text-[#102B55] transition hover:border-[#0866F5] hover:bg-[#EFF7FF] disabled:opacity-60"
+            >
+              {regeneratingSitemap ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0866F5]" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5 text-[#0866F5]" />
+              )}
+              <span>Regenerate Sitemap &amp; Purge Cache</span>
+            </button>
+          </div>
         </div>
       </div>
 

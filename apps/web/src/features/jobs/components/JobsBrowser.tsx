@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
 import { normalizeJobRecord } from "@/services/stats.service";
 import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
+import { useLanguage } from "@/features/content/components/LanguageContext";
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/[/]+$/, "");
 const FIELD = "min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
@@ -29,6 +31,7 @@ const INITIAL = {
 
 export default function JobsBrowser() {
   const { pages_copy } = useSiteConfig();
+  const { t } = useLanguage();
   const [filters, setFilters] = useState(INITIAL);
   const [lookups, setLookups] = useState<Lookups>({ states: [], degrees: [], job_roles: [] });
   const [result, setResult] = useState<Result | null>(null);
@@ -101,15 +104,15 @@ export default function JobsBrowser() {
         <input
           type="search"
           aria-label="Search"
-          placeholder="Search jobs"
+          placeholder={t("jobs.searchPlaceholder")}
           value={filters.search}
           maxLength={120}
           onChange={(e) => set("search", e.target.value)}
           className={FIELD}
         />
-        {select("location", "All states", lookups.states)}
-        {select("qualification", "All qualifications", lookups.degrees)}
-        {select("category", "All job roles", lookups.job_roles)}
+        {select("location", t("jobs.allStates"), lookups.states)}
+        {select("qualification", t("jobs.allQualifications"), lookups.degrees)}
+        {select("category", t("jobs.allRoles"), lookups.job_roles)}
         <label className="text-xs font-bold text-slate-600">
           Last date from
           <input type="date" value={filters.last_date_from} onChange={(e) => set("last_date_from", e.target.value)} className={FIELD} />
@@ -136,10 +139,11 @@ export default function JobsBrowser() {
             }
             className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
           />
-          <span>Only show jobs eligible for my profile</span>
+          <span>{t("jobs.eligibleOnly")}</span>
         </label>
       </div>
-      {!result && <p className="text-sm text-slate-500">Loading jobs...</p>}
+      <AdSlot placement="listing" className="!my-2" />
+      {!result && <p className="text-sm text-slate-500">{t("jobs.loading")}</p>}
       {result?.error && <p role="alert" className="text-sm font-bold text-red-600">{result.error}</p>}
       {result && !result.error && (
         <p className="text-sm text-slate-600">{result.total} jobs found</p>

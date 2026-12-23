@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AdSlot } from "@/components/common/AdSlot";
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/[/]+$/, "");
 
@@ -57,6 +58,7 @@ export default function OrganisationView({ slug }: { slug: string }) {
               </li>
             ))}
           </ul>
+          <AdSlot placement="organisation" />
         </>
       )}
     </main>

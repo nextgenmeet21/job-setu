@@ -1,6 +1,18 @@
 import { Types } from "mongoose";
-import { ActivityLog, Page, Setting } from "../../models/index.js";
+import {
+  ActivityLog,
+  AdPlacement,
+  Degree,
+  Job,
+  JobRoleMaster,
+  Organisation,
+  OrganisationType,
+  Page,
+  Setting,
+  State,
+} from "../../models/index.js";
 import { sanitizeJobHtml } from "../../utils/sanitize-job-html.js";
+import { AdminPanelError } from "../admin/admin-panel.service.js";
 import { mailerService } from "../email/mailer.service.js";
 import { renderNotificationEmail } from "../email/email-template.js";
 import { revalidateWebCache } from "../jobs/revalidate-web.js";
@@ -90,6 +102,113 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
     },
   },
 };
+
+export const AD_PLACEMENTS = [
+  "home",
+  "listing",
+  "detail",
+  "hub",
+  "organisation",
+  "static_page",
+  "interstitial",
+] as const;
+export type AdPlacementSlot = (typeof AD_PLACEMENTS)[number];
+
+export const AD_PLATFORMS = ["web", "app"] as const;
+export type AdPlatform = (typeof AD_PLATFORMS)[number];
+
+export const AD_PROVIDERS = ["adsense", "admob", "manual"] as const;
+export type AdProvider = (typeof AD_PROVIDERS)[number];
+
+export interface AdPlacementRecord {
+  id: string | null;
+  placement: string;
+  platform: AdPlatform;
+  provider: AdProvider;
+  ad_unit_id: string | null;
+  page_path: string | null;
+  title: string | null;
+  description: string | null;
+  image_url: string | null;
+  target_url: string | null;
+  cta_text: string | null;
+  is_enabled: boolean;
+  updated_at: string | null;
+}
+
+export interface AdPlacementUpsertInput {
+  placement: string;
+  platform: AdPlatform;
+  provider: AdProvider;
+  ad_unit_id?: string | null;
+  page_path?: string | null;
+  title?: string | null;
+  description?: string | null;
+  image_url?: string | null;
+  target_url?: string | null;
+  cta_text?: string | null;
+  is_enabled: boolean;
+}
+
+export interface PublicAdSlotConfig {
+  id: string | null;
+  placement: string;
+  is_enabled: boolean;
+  provider: AdProvider;
+  ad_unit_id: string | null;
+  page_path: string | null;
+  title: string | null;
+  description: string | null;
+  image_url: string | null;
+  target_url: string | null;
+  cta_text: string | null;
+}
+
+export type PublicAdsConfig = Record<AdPlacementSlot, PublicAdSlotConfig>;
+
+export interface PublicSiteConfig extends SiteSettingsData {
+  ads: PublicAdsConfig;
+  ad_items: PublicAdSlotConfig[];
+}
+
+export interface SeoSlugsPayload {
+  states: string[];
+  roles: string[];
+  qualifications: string[];
+  organisation_types: string[];
+  organisations: string[];
+  job_months: string[];
+}
+
+export interface SeoSitemapJobItem {
+  slug: string;
+  updated_at: string;
+  last_date: string | null;
+}
+
+export interface SeoSitemapJobsPayload {
+  month: string | null;
+  months: string[];
+  items: SeoSitemapJobItem[];
+}
+
+const DEFAULT_AD_SLOT: PublicAdSlotConfig = {
+  id: null,
+  placement: "home",
+  is_enabled: false,
+  provider: "adsense",
+  ad_unit_id: null,
+  page_path: null,
+  title: null,
+  description: null,
+  image_url: null,
+  target_url: null,
+  cta_text: null,
+};
+
+function makeDefaultSlot(placement: AdPlacementSlot): PublicAdSlotConfig {
+  return { ...DEFAULT_AD_SLOT, placement };
+}
 
 export const STATIC_PAGE_SLUGS = [
   "about",
@@ -188,11 +307,17 @@ function strOrFallback(value: unknown, fallback: string): string {
 }
 
 export class SettingsService {
-  public async getPublicConfig(): Promise<SiteSettingsData> {
-    const row = await Setting.findOne({
-      key: "site_config",
-      deleted_at: null,
-    }).lean();
+  public async getPublicConfig(): Promise<PublicSiteConfig> {
+    const [row, webAds] = await Promise.all([
+      Setting.findOne({
+        key: "site_config",
+        deleted_at: null,
+      }).lean(),
+      AdPlacement.find({
+        platform: "web",
+        deleted_at: null,
+      }).lean(),
+    ]);
 
     const stored =
       row?.value && typeof row.value === "object"
@@ -201,6 +326,40 @@ export class SettingsService {
 
     const storedPages = stored.pages_copy;
     const defPages = DEFAULT_SITE_SETTINGS.pages_copy;
+
+    const ads: PublicAdsConfig = {
+      home: makeDefaultSlot("home"),
+      listing: makeDefaultSlot("listing"),
+      detail: makeDefaultSlot("detail"),
+      hub: makeDefaultSlot("hub"),
+      organisation: makeDefaultSlot("organisation"),
+      static_page: makeDefaultSlot("static_page"),
+      interstitial: makeDefaultSlot("interstitial"),
+    };
+
+    const ad_items: PublicAdSlotConfig[] = [];
+    for (const item of webAds) {
+      const publicItem: PublicAdSlotConfig = {
+        id: item._id.toString(),
+        placement: item.placement,
+        is_enabled: Boolean(item.is_enabled),
+        provider: (item.provider as AdProvider) || "adsense",
+        ad_unit_id: item.ad_unit_id ?? null,
+        page_path: item.page_path ?? null,
+        title: item.title ?? null,
+        description: item.description ?? null,
+        image_url: item.image_url ?? null,
+        target_url: item.target_url ?? null,
+        cta_text: item.cta_text ?? null,
+      };
+      if (publicItem.is_enabled) {
+        ad_items.push(publicItem);
+      }
+      const slot = item.placement as AdPlacementSlot;
+      if (AD_PLACEMENTS.includes(slot)) {
+        ads[slot] = publicItem;
+      }
+    }
 
     return {
       site_name: strOrFallback(stored.site_name, DEFAULT_SITE_SETTINGS.site_name),
@@ -283,6 +442,8 @@ export class SettingsService {
           ),
         },
       },
+      ads,
+      ad_items,
     };
   }
 
@@ -479,6 +640,327 @@ export class SettingsService {
 
     void revalidateWebCache();
     return this.mapPageRecord(slug, null);
+  }
+
+  private mapAdRecord(doc: {
+    _id?: Types.ObjectId;
+    placement: string;
+    platform: string;
+    provider: string;
+    ad_unit_id?: string | null;
+    page_path?: string | null;
+    title?: string | null;
+    description?: string | null;
+    image_url?: string | null;
+    target_url?: string | null;
+    cta_text?: string | null;
+    is_enabled?: boolean;
+    updatedAt?: Date;
+  }): AdPlacementRecord {
+    return {
+      id: doc._id ? doc._id.toString() : null,
+      placement: doc.placement,
+      platform: (doc.platform as AdPlatform) || "web",
+      provider: (doc.provider as AdProvider) || "adsense",
+      ad_unit_id: doc.ad_unit_id ?? null,
+      page_path: doc.page_path ?? null,
+      title: doc.title ?? null,
+      description: doc.description ?? null,
+      image_url: doc.image_url ?? null,
+      target_url: doc.target_url ?? null,
+      cta_text: doc.cta_text ?? null,
+      is_enabled: Boolean(doc.is_enabled),
+      updated_at: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : null,
+    };
+  }
+
+  public async getAdPlacements(): Promise<AdPlacementRecord[]> {
+    const rows = await AdPlacement.find({ deleted_at: null })
+      .sort({ updatedAt: -1, placement: 1 })
+      .lean();
+    const byKey = new Map<string, (typeof rows)[number]>(
+      rows.map((r) => [`${r.platform}:${r.placement}`, r]),
+    );
+
+    const items: AdPlacementRecord[] = [];
+    const seen = new Set<string>();
+    for (const platform of AD_PLATFORMS) {
+      const defaultProvider: AdProvider = platform === "web" ? "adsense" : "admob";
+      for (const placement of AD_PLACEMENTS) {
+        const key = `${platform}:${placement}`;
+        seen.add(key);
+        const stored = byKey.get(key);
+        items.push(
+          stored
+            ? this.mapAdRecord(stored)
+            : this.mapAdRecord({
+                placement,
+                platform,
+                provider: defaultProvider,
+                is_enabled: false,
+              }),
+        );
+      }
+    }
+
+    for (const row of rows) {
+      const key = `${row.platform}:${row.placement}`;
+      if (!seen.has(key)) {
+        items.push(this.mapAdRecord(row));
+      }
+    }
+    return items;
+  }
+
+  private normalizeAdFields(input: AdPlacementUpsertInput) {
+    const rawPlacement = input.placement.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+    const safePlacement =
+      rawPlacement === "custom"
+        ? `custom-${(input.page_path || input.title || Date.now().toString(36))
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "")
+            .slice(0, 40) || Date.now().toString(36)}`
+        : rawPlacement || `custom-${Date.now().toString(36)}`;
+
+    return {
+      placement: safePlacement,
+      platform: input.platform,
+      provider: input.provider,
+      ad_unit_id: input.ad_unit_id?.trim() || null,
+      page_path: input.page_path?.trim() || null,
+      title: input.title?.trim() || null,
+      description: input.description?.trim() || null,
+      image_url: input.image_url?.trim() || null,
+      target_url: input.target_url?.trim() || null,
+      cta_text: input.cta_text?.trim() || null,
+      is_enabled: Boolean(input.is_enabled),
+      deleted_at: null,
+    };
+  }
+
+  public async createAdPlacement(
+    adminId: Types.ObjectId | string,
+    input: AdPlacementUpsertInput,
+  ): Promise<AdPlacementRecord> {
+    const data = this.normalizeAdFields(input);
+    const existing = await AdPlacement.findOne({
+      platform: data.platform,
+      placement: data.placement,
+      deleted_at: null,
+    }).lean();
+
+    if (existing) {
+      throw new AdminPanelError(
+        `An ad already exists for ${data.platform} slot "${data.placement}". Edit it or use a unique slot key.`,
+        409,
+        "placement",
+      );
+    }
+
+    const created = await AdPlacement.create(data);
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "create",
+      subject_type: "AdPlacement",
+      subject_id: created._id,
+      description: `Created ${data.provider} ad for ${data.platform}:${data.placement}`,
+    });
+
+    void revalidateWebCache();
+    return this.mapAdRecord(created.toObject());
+  }
+
+  public async updateAdPlacementById(
+    adminId: Types.ObjectId | string,
+    id: string,
+    input: AdPlacementUpsertInput,
+  ): Promise<AdPlacementRecord> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new AdminPanelError("Invalid ad placement id.", 400);
+    }
+    const data = this.normalizeAdFields(input);
+    const duplicate = await AdPlacement.findOne({
+      _id: { $ne: new Types.ObjectId(id) },
+      platform: data.platform,
+      placement: data.placement,
+      deleted_at: null,
+    }).lean();
+
+    if (duplicate) {
+      throw new AdminPanelError(
+        `Another ad already uses ${data.platform} slot "${data.placement}".`,
+        409,
+        "placement",
+      );
+    }
+
+    const updated = await AdPlacement.findOneAndUpdate(
+      { _id: new Types.ObjectId(id), deleted_at: null },
+      { $set: data },
+      { returnDocument: "after" },
+    ).lean();
+
+    if (!updated) {
+      throw new AdminPanelError("Ad placement not found.", 404);
+    }
+
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "update",
+      subject_type: "AdPlacement",
+      subject_id: updated._id,
+      description: `Updated ${data.provider} ad for ${data.platform}:${data.placement}`,
+    });
+
+    void revalidateWebCache();
+    return this.mapAdRecord(updated);
+  }
+
+  public async deleteAdPlacementById(
+    adminId: Types.ObjectId | string,
+    id: string,
+  ): Promise<{ deleted: true; id: string }> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new AdminPanelError("Invalid ad placement id.", 400);
+    }
+
+    const deleted = await AdPlacement.findOneAndDelete({
+      _id: new Types.ObjectId(id),
+    }).lean();
+
+    if (!deleted) {
+      throw new AdminPanelError("Ad placement not found.", 404);
+    }
+
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "delete",
+      subject_type: "AdPlacement",
+      subject_id: deleted._id,
+      description: `Deleted ad placement ${deleted.platform}:${deleted.placement}`,
+    });
+
+    void revalidateWebCache();
+    return { deleted: true, id };
+  }
+
+  public async updateAdPlacements(
+    adminId: Types.ObjectId | string,
+    items: AdPlacementUpsertInput[],
+  ): Promise<AdPlacementRecord[]> {
+    for (const item of items) {
+      const data = this.normalizeAdFields(item);
+      await AdPlacement.findOneAndUpdate(
+        {
+          platform: data.platform,
+          placement: data.placement,
+          deleted_at: null,
+        },
+        { $set: data },
+        { upsert: true, returnDocument: "after" },
+      ).exec();
+    }
+
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "update",
+      subject_type: "AdPlacement",
+      description: `Updated ${items.length} ad placement configuration(s)`,
+      changes: {
+        updated_slots: items.map(
+          (i) => `${i.platform}:${i.placement}=${i.is_enabled ? "on" : "off"}`,
+        ),
+      },
+    });
+
+    void revalidateWebCache();
+    return this.getAdPlacements();
+  }
+
+  public async regenerateSitemap(
+    adminId: Types.ObjectId | string,
+  ): Promise<{ regenerated: boolean; regenerated_at: string }> {
+    await revalidateWebCache();
+
+    const regenerated_at = new Date().toISOString();
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "update",
+      subject_type: "Setting",
+      description: "Regenerated sitemap and purged public web cache",
+    });
+
+    return { regenerated: true, regenerated_at };
+  }
+
+  public async getSeoSlugs(): Promise<SeoSlugsPayload> {
+    const activeFilter = { is_active: true, deleted_at: null };
+    const [states, roles, degrees, orgTypes, orgs, jobDates] = await Promise.all([
+      State.find(activeFilter).select("slug").sort({ slug: 1 }).lean(),
+      JobRoleMaster.find(activeFilter).select("slug").sort({ slug: 1 }).lean(),
+      Degree.find(activeFilter).select("slug").sort({ slug: 1 }).lean(),
+      OrganisationType.find(activeFilter).select("slug").sort({ slug: 1 }).lean(),
+      Organisation.find(activeFilter).select("slug").sort({ slug: 1 }).lean(),
+      Job.find({ status: "published", deleted_at: null })
+        .select("published_at createdAt")
+        .lean(),
+    ]);
+
+    const monthSet = new Set<string>();
+    for (const j of jobDates) {
+      const dt = j.published_at ?? j.createdAt;
+      if (dt) {
+        const iso = new Date(dt).toISOString();
+        monthSet.add(iso.slice(0, 7));
+      }
+    }
+
+    return {
+      states: states.map((s) => s.slug).filter(Boolean),
+      roles: roles.map((r) => r.slug).filter(Boolean),
+      qualifications: degrees.map((d) => d.slug).filter(Boolean),
+      organisation_types: orgTypes.map((o) => o.slug).filter(Boolean),
+      organisations: orgs.map((o) => o.slug).filter(Boolean),
+      job_months: Array.from(monthSet).sort((a, b) => b.localeCompare(a)),
+    };
+  }
+
+  public async getSeoSitemapJobs(month?: string): Promise<SeoSitemapJobsPayload> {
+    const normalizedMonth =
+      month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month.trim())
+        ? month.trim()
+        : null;
+
+    const allPublished = await Job.find({
+      status: "published",
+      deleted_at: null,
+    })
+      .select("slug updatedAt published_at createdAt last_date")
+      .sort({ published_at: -1, updatedAt: -1 })
+      .lean();
+
+    const monthSet = new Set<string>();
+    const items: SeoSitemapJobItem[] = [];
+
+    for (const row of allPublished) {
+      const refDate = row.published_at ?? row.createdAt ?? row.updatedAt;
+      const monthKey = refDate ? new Date(refDate).toISOString().slice(0, 7) : null;
+      if (monthKey) monthSet.add(monthKey);
+      if (normalizedMonth && monthKey !== normalizedMonth) continue;
+
+      items.push({
+        slug: row.slug,
+        updated_at: new Date(row.updatedAt ?? refDate ?? Date.now()).toISOString(),
+        last_date: row.last_date ? new Date(row.last_date).toISOString() : null,
+      });
+    }
+
+    return {
+      month: normalizedMonth,
+      months: Array.from(monthSet).sort((a, b) => b.localeCompare(a)),
+      items,
+    };
   }
 }
 

@@ -49,6 +49,34 @@ export function createSettingsRouter(): ExpressRouter {
     },
   );
 
+  router.get(
+    "/seo/slugs",
+    noStore,
+    async (_req: Request, res: Response, next: NextFunction) => {
+      try {
+        const data = await settingsService.getSeoSlugs();
+        sendSuccess(res, { data, message: "SEO slugs fetched." }, 200);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  router.get(
+    "/seo/sitemap/jobs",
+    noStore,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const month =
+          typeof req.query.month === "string" ? req.query.month : undefined;
+        const data = await settingsService.getSeoSitemapJobs(month);
+        sendSuccess(res, { data, message: "Sitemap jobs fetched." }, 200);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
   return router;
 }
 

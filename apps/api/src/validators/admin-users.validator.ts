@@ -5,10 +5,25 @@ const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
 /**
  * Roles an admin account can hold.
  * - super_admin: full access, including admin user management and deletes.
- * - editor: reserved for content editing (no admin management, no deletes).
+ * - editor: content creation/editing scoped by permitted_modules.
+ * - moderator: review/moderation scoped by permitted_modules.
  */
-export const ADMIN_ROLES = ["super_admin", "editor"] as const;
+export const ADMIN_ROLES = ["super_admin", "editor", "moderator"] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
+
+export const ADMIN_MODULES = [
+  "overview",
+  "jobs",
+  "organisations",
+  "csv_import",
+  "candidates",
+  "master_data",
+  "notifications",
+  "settings",
+  "ads",
+  "activity_logs",
+] as const;
+export type AdminModuleKey = (typeof ADMIN_MODULES)[number];
 
 const emptyToUndefined = (val: unknown) =>
   typeof val === "string" && val.trim() === "" ? undefined : val;
@@ -38,8 +53,13 @@ const passwordSchema = z
   .max(128, "Password cannot exceed 128 characters.");
 
 const roleSchema = z.enum(ADMIN_ROLES, {
-  error: "Role must be super_admin or editor.",
+  error: "Role must be super_admin, editor, or moderator.",
 });
+
+const permittedModulesSchema = z
+  .array(z.enum(ADMIN_MODULES))
+  .max(ADMIN_MODULES.length)
+  .transform((mods) => Array.from(new Set(mods)));
 
 export const adminUserIdParamSchema = z.object({
   id: z.string().trim().regex(OBJECT_ID_REGEX, "Invalid identifier format."),
@@ -57,6 +77,7 @@ export const adminUserCreateSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   role: roleSchema.default("editor"),
+  permitted_modules: permittedModulesSchema.optional(),
 });
 
 export const adminUserUpdateSchema = z
@@ -64,10 +85,14 @@ export const adminUserUpdateSchema = z
     name: nameSchema.optional(),
     email: emailSchema.optional(),
     role: roleSchema.optional(),
+    permitted_modules: permittedModulesSchema.optional(),
   })
   .refine(
     (data) =>
-      data.name !== undefined || data.email !== undefined || data.role !== undefined,
+      data.name !== undefined ||
+      data.email !== undefined ||
+      data.role !== undefined ||
+      data.permitted_modules !== undefined,
     { message: "Provide at least one field to update." },
   );
 

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import type { Request, Response } from "express";
 import {
   createAdminAuthMiddleware,
+  requireAdminModule,
   requireAdminRole,
   verifyAdminSession,
 } from "./admin-auth.middleware.js";
@@ -232,6 +233,41 @@ describe("admin-auth middleware", () => {
       middleware(req, res, next);
 
       expect(next).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(403);
+    });
+  });
+
+  describe("requireAdminModule middleware", () => {
+    it("allows super_admin to access any module", () => {
+      const req = {
+        admin: { role: "super_admin", permitted_modules: [] },
+      } as unknown as Request;
+      const res = {
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn(),
+      } as unknown as Response;
+      const next = vi.fn();
+
+      requireAdminModule("ads")(req, res, next);
+      expect(next).toHaveBeenCalled();
+    });
+
+    it("restricts scoped editor/moderator to permitted_modules when configured", () => {
+      const req = {
+        admin: { role: "moderator", permitted_modules: ["overview", "jobs"] },
+      } as unknown as Request;
+      const res = {
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn(),
+      } as unknown as Response;
+      const nextAllowed = vi.fn();
+      const nextBlocked = vi.fn();
+
+      requireAdminModule("jobs")(req, res, nextAllowed);
+      expect(nextAllowed).toHaveBeenCalled();
+
+      requireAdminModule("ads")(req, res, nextBlocked);
+      expect(nextBlocked).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(403);
     });
   });

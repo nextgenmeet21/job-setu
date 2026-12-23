@@ -3,10 +3,11 @@
 
 import { useState, useEffect } from "react";
 import { Accessibility, ChevronDown, Check } from "lucide-react";
+import { useLanguage, type SupportedLocale } from "@/features/content/components/LanguageContext";
 
 export function TopAccessibilityBar() {
+  const { locale, setLocale, t } = useLanguage();
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
-  const [selectedLang, setSelectedLang] = useState("English");
   const [isLangOpen, setIsLangOpen] = useState(false);
 
   useEffect(() => {
@@ -25,13 +26,14 @@ export function TopAccessibilityBar() {
     setFontSize(size);
   };
 
-  const languages = [
-    { code: "en", label: "English" },
-    { code: "hi", label: "हिन्दी (Hindi)" },
-    { code: "gu", label: "ગુજરાતી (Gujarati)" },
-    { code: "mr", label: "मराठी (Marathi)" },
-    { code: "ta", label: "தமிழ் (Tamil)" },
+  const languages: Array<{ code: SupportedLocale; label: string; short: string }> = [
+    { code: "en", label: "English", short: "English" },
+    { code: "hi", label: "हिन्दी (Hindi)", short: "हिन्दी" },
+    { code: "gu", label: "ગુજરાતી (Gujarati)", short: "ગુજરાતી" },
   ];
+
+  const activeLanguage =
+    languages.find((l) => l.code === locale) ?? languages[0];
 
   return (
     <div className="relative z-50 w-full border-b border-white/10 bg-[#102f57] text-white">
@@ -47,7 +49,7 @@ export function TopAccessibilityBar() {
           </a>
 
           <span className="text-xs font-medium tracking-wide sm:text-sm">
-            A Government IT Jobs Discovery Platform
+            {t("topbar.tagline")}
           </span>
         </div>
 
@@ -59,7 +61,7 @@ export function TopAccessibilityBar() {
             <Accessibility className="h-4 w-4 sm:h-5 sm:w-5" />
 
             <span className="hidden sm:inline">
-              Accessibility
+              {t("topbar.accessibility")}
             </span>
           </div>
 
@@ -109,7 +111,7 @@ export function TopAccessibilityBar() {
               aria-expanded={isLangOpen}
               aria-haspopup="true"
             >
-              <span>{selectedLang}</span>
+              <span>{activeLanguage.short}</span>
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
 
@@ -124,14 +126,14 @@ export function TopAccessibilityBar() {
                     type="button"
                     role="menuitem"
                     onClick={() => {
-                      setSelectedLang(lang.label.split(" ")[0]);
+                      setLocale(lang.code);
                       setIsLangOpen(false);
                     }}
                     className="flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors hover:bg-slate-100"
                   >
                     <span>{lang.label}</span>
 
-                    {selectedLang === lang.label.split(" ")[0] && (
+                    {locale === lang.code && (
                       <Check className="h-4 w-4 text-green-600" />
                     )}
                   </button>

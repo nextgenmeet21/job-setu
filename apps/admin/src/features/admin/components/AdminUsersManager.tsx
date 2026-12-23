@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Edit3, KeyRound, Loader2, Plus, Search, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import {
+  ADMIN_MODULE_OPTIONS,
   createAdminUser,
   deleteAdminUser,
   fetchAdminUsers,
@@ -17,6 +18,7 @@ import {
 const ROLE_LABELS: Record<AdminUserRole, string> = {
   super_admin: "Super Admin",
   editor: "Editor",
+  moderator: "Moderator",
 };
 
 const EMPTY_META: PaginationMeta = {
@@ -66,6 +68,7 @@ export function AdminUsersManager({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<AdminUserRole>("editor");
+  const [permittedModules, setPermittedModules] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
   const [resetTarget, setResetTarget] = useState<AdminUserItem | null>(null);
@@ -114,6 +117,15 @@ export function AdminUsersManager({
     setEmail("");
     setPassword("");
     setRole("editor");
+    setPermittedModules([]);
+  };
+
+  const toggleModulePermission = (moduleKey: string) => {
+    setPermittedModules((prev) =>
+      prev.includes(moduleKey)
+        ? prev.filter((k) => k !== moduleKey)
+        : [...prev, moduleKey],
+    );
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -137,7 +149,12 @@ export function AdminUsersManager({
           name: name.trim(),
           email: email.trim(),
           // Role is locked for your own account; the API rejects it anyway.
-          ...(editing.id === currentAdminId ? {} : { role }),
+          ...(editing.id === currentAdminId
+            ? {}
+            : {
+                role,
+                permitted_modules: role === "super_admin" ? [] : permittedModules,
+              }),
         });
         onNotify({ type: "ok", text: `Updated admin "${name.trim()}".` });
       } else {
@@ -146,6 +163,7 @@ export function AdminUsersManager({
           email: email.trim(),
           password,
           role,
+          permitted_modules: role === "super_admin" ? [] : permittedModules,
         });
         onNotify({ type: "ok", text: `Created admin "${name.trim()}".` });
       }
@@ -292,6 +310,7 @@ export function AdminUsersManager({
               className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm font-medium disabled:bg-slate-100 disabled:text-slate-500"
             >
               <option value="editor">Editor</option>
+              <option value="moderator">Moderator</option>
               <option value="super_admin">Super Admin</option>
             </select>
             {isEditingSelf && (
@@ -300,6 +319,44 @@ export function AdminUsersManager({
               </p>
             )}
           </div>
+
+          {role !== "super_admin" && !isEditingSelf && (
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase text-slate-600">
+                  Permitted Modules
+                </span>
+                {permittedModules.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPermittedModules([])}
+                    className="text-[11px] font-semibold text-[#0866F5] hover:underline"
+                  >
+                    Allow all
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Leave unchecked to allow all non-user modules, or pick specific sections.
+              </p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {ADMIN_MODULE_OPTIONS.map((mod) => (
+                  <label
+                    key={mod.key}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#102B55]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={permittedModules.includes(mod.key)}
+                      onChange={() => toggleModulePermission(mod.key)}
+                      className="h-3.5 w-3.5 accent-[#0866F5]"
+                    />
+                    <span className="truncate">{mod.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex gap-2">
             {editing && (
@@ -356,6 +413,7 @@ export function AdminUsersManager({
               <option value="">All roles</option>
               <option value="super_admin">Super Admin</option>
               <option value="editor">Editor</option>
+              <option value="moderator">Moderator</option>
             </select>
             <span className="ml-auto rounded-full border border-blue-200 bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5] tabular-nums">
               {meta.total} {meta.total === 1 ? "admin" : "admins"}
@@ -405,11 +463,20 @@ export function AdminUsersManager({
                             className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                               item.role === "super_admin"
                                 ? "border-blue-200 bg-blue-50 text-blue-700"
-                                : "border-slate-200 bg-slate-100 text-slate-600"
+                                : item.role === "moderator"
+                                  ? "border-amber-200 bg-amber-50 text-amber-800"
+                                  : "border-slate-200 bg-slate-100 text-slate-600"
                             }`}
                           >
                             {ROLE_LABELS[item.role] ?? item.role}
                           </span>
+                          {item.role !== "super_admin" && (
+                            <p className="mt-1 text-[11px] text-slate-500">
+                              {item.permitted_modules?.length
+                                ? `${item.permitted_modules.length} module${item.permitted_modules.length === 1 ? "" : "s"}`
+                                : "All editor modules"}
+                            </p>
+                          )}
                         </td>
                         <td className="py-3 pr-4 text-xs text-slate-600">
                           {formatDateTime(item.last_login_at)}
@@ -425,6 +492,7 @@ export function AdminUsersManager({
                                 setName(item.name);
                                 setEmail(item.email);
                                 setRole(item.role);
+                                setPermittedModules(item.permitted_modules ?? []);
                                 setPassword("");
                               }}
                               className="rounded-lg border border-slate-200 p-1.5 text-[#102B55] hover:bg-slate-50"
@@ -551,7 +619,7 @@ export function AdminUsersManager({
         open={pendingDelete !== null}
         busy={isDeleting}
         title="Delete this admin?"
-        message={`"${pendingDelete?.name ?? ""}" (${pendingDelete?.email ?? ""}) will lose access immediately and be signed out everywhere. The record is kept only for the audit trail.`}
+        message={`"${pendingDelete?.name ?? ""}" (${pendingDelete?.email ?? ""}) will be permanently deleted from the database and signed out everywhere. This cannot be undone.`}
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => void confirmDelete()}
       />

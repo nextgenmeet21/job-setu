@@ -15,9 +15,39 @@ const adPlacementSchema = new Schema(
     provider: {
       type: String,
       required: true,
-      enum: ["adsense", "admob"],
+      enum: ["adsense", "admob", "manual"],
     },
     ad_unit_id: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    page_path: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    title: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    description: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    image_url: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    target_url: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    cta_text: {
       type: String,
       default: null,
       trim: true,

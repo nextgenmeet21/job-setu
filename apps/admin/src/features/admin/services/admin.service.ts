@@ -11,6 +11,7 @@ export interface AdminProfile {
   name: string;
   email: string;
   role: string;
+  permitted_modules?: string[];
   two_factor_enabled: boolean;
   last_login_at: string | null;
 }
@@ -868,13 +869,27 @@ export async function changeAdminPassword(input: {
   });
 }
 
-export type AdminUserRole = "super_admin" | "editor";
+export type AdminUserRole = "super_admin" | "editor" | "moderator";
+
+export const ADMIN_MODULE_OPTIONS: Array<{ key: string; label: string }> = [
+  { key: "overview", label: "Dashboard" },
+  { key: "jobs", label: "Jobs" },
+  { key: "organisations", label: "Organisations" },
+  { key: "master_data", label: "Master Data" },
+  { key: "csv_import", label: "CSV Import" },
+  { key: "candidates", label: "Candidates" },
+  { key: "notifications", label: "Notifications" },
+  { key: "activity_logs", label: "Activity Logs" },
+  { key: "settings", label: "Site Settings" },
+  { key: "ads", label: "Ads" },
+];
 
 export interface AdminUserItem {
   id: string;
   name: string;
   email: string;
   role: AdminUserRole;
+  permitted_modules: string[];
   two_factor_enabled: boolean;
   last_login_at: string | null;
   created_at: string | null;
@@ -899,6 +914,7 @@ export async function createAdminUser(payload: {
   email: string;
   password: string;
   role: AdminUserRole;
+  permitted_modules?: string[];
 }): Promise<AdminUserItem> {
   const res = await adminFetchJson<AdminUserItem>("/api/v1/admin/users", {
     method: "POST",
@@ -909,7 +925,12 @@ export async function createAdminUser(payload: {
 
 export async function updateAdminUser(
   id: string,
-  payload: { name?: string; email?: string; role?: AdminUserRole },
+  payload: {
+    name?: string;
+    email?: string;
+    role?: AdminUserRole;
+    permitted_modules?: string[];
+  },
 ): Promise<AdminUserItem> {
   const res = await adminFetchJson<AdminUserItem>(`/api/v1/admin/users/${id}`, {
     method: "PATCH",
@@ -1205,4 +1226,99 @@ export async function resetAdminStaticPage(
     method: "DELETE",
   });
   return res.data;
+}
+
+export async function regenerateAdminSitemap(): Promise<{
+  regenerated: boolean;
+  regenerated_at: string;
+}> {
+  const res = await adminFetchJson<{ regenerated: boolean; regenerated_at: string }>(
+    "/api/v1/admin/settings/regenerate-sitemap",
+    { method: "POST" },
+  );
+  return res.data;
+}
+
+export type AdminAdPlatform = "web" | "app";
+export type AdminAdProvider = "adsense" | "admob" | "manual";
+export type AdminAdSlot =
+  | "home"
+  | "listing"
+  | "detail"
+  | "hub"
+  | "organisation"
+  | "static_page"
+  | "interstitial"
+  | (string & {});
+
+export interface AdminAdPlacement {
+  id: string | null;
+  placement: string;
+  platform: AdminAdPlatform;
+  provider: AdminAdProvider;
+  ad_unit_id: string | null;
+  page_path: string | null;
+  title: string | null;
+  description: string | null;
+  image_url: string | null;
+  target_url: string | null;
+  cta_text: string | null;
+  is_enabled: boolean;
+  updated_at: string | null;
+}
+
+export interface AdminAdPayload {
+  placement: string;
+  platform: AdminAdPlatform;
+  provider: AdminAdProvider;
+  ad_unit_id?: string | null;
+  page_path?: string | null;
+  title?: string | null;
+  description?: string | null;
+  image_url?: string | null;
+  target_url?: string | null;
+  cta_text?: string | null;
+  is_enabled: boolean;
+}
+
+export async function fetchAdminAds(): Promise<AdminAdPlacement[]> {
+  const res = await adminFetchJson<{ items: AdminAdPlacement[] }>("/api/v1/admin/ads");
+  return res.data.items;
+}
+
+export async function createAdminAd(
+  payload: AdminAdPayload,
+): Promise<AdminAdPlacement> {
+  const res = await adminFetchJson<AdminAdPlacement>("/api/v1/admin/ads", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function updateAdminAdById(
+  id: string,
+  payload: AdminAdPayload,
+): Promise<AdminAdPlacement> {
+  const res = await adminFetchJson<AdminAdPlacement>(`/api/v1/admin/ads/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function deleteAdminAdById(id: string): Promise<void> {
+  await adminFetchJson(`/api/v1/admin/ads/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function updateAdminAds(
+  items: AdminAdPayload[],
+): Promise<AdminAdPlacement[]> {
+  const res = await adminFetchJson<{ items: AdminAdPlacement[] }>("/api/v1/admin/ads", {
+    method: "PUT",
+    body: JSON.stringify({ items }),
+  });
+  return res.data.items;
 }

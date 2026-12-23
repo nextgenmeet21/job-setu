@@ -43,6 +43,29 @@ export interface PublicSitePagesCopy {
   };
 }
 
+export type AdPlacementSlot =
+  | "home"
+  | "listing"
+  | "detail"
+  | "hub"
+  | "organisation"
+  | "static_page"
+  | "interstitial";
+
+export interface PublicAdSlotConfig {
+  id: string | null;
+  placement: string;
+  is_enabled: boolean;
+  provider: "adsense" | "admob" | "manual";
+  ad_unit_id: string | null;
+  page_path: string | null;
+  title: string | null;
+  description: string | null;
+  image_url: string | null;
+  target_url: string | null;
+  cta_text: string | null;
+}
+
 export interface PublicSiteConfig {
   site_name: string;
   logo_url: string;
@@ -51,6 +74,8 @@ export interface PublicSiteConfig {
   disclaimer_text: string;
   social_links: PublicSiteSocialLinks;
   pages_copy: PublicSitePagesCopy;
+  ads?: Partial<Record<AdPlacementSlot, PublicAdSlotConfig>>;
+  ad_items?: PublicAdSlotConfig[];
 }
 
 export const DEFAULT_SITE_CONFIG: PublicSiteConfig = {
@@ -205,6 +230,8 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
               ),
             },
           },
+          ads: data.ads,
+          ad_items: Array.isArray(data.ad_items) ? data.ad_items : [],
         });
       })
       .catch(() => {

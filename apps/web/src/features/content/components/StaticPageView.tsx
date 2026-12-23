@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
 import { Footer } from "@/components/common/Footer";
+import { AdSlot } from "@/components/common/AdSlot";
 import { getAuthApiBaseUrl } from "@/features/auth/services/auth.service";
 import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 
@@ -248,6 +249,8 @@ export default function StaticPageView({ slug }: { slug: StaticPageSlug }) {
             </>
           )}
         </article>
+
+        <AdSlot placement="static_page" />
       </main>
 
       <Footer />

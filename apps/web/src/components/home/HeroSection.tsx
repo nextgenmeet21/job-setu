@@ -22,6 +22,7 @@ import {
   dispatchJobFilter,
 } from "@/data/home-data";
 import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
+import { useLanguage } from "@/features/content/components/LanguageContext";
 
 const ROTATING_TRACKS = [
   "Central & State",
@@ -41,6 +42,7 @@ const PORTAL_NAV_ITEMS = [
 
 export function HeroSection() {
   const { pages_copy } = useSiteConfig();
+  const { t } = useLanguage();
   const homeCopy = pages_copy.home;
   const [wordIndex, setWordIndex] = useState(0);
   const [heroSearch, setHeroSearch] = useState("");
@@ -142,7 +144,7 @@ export function HeroSection() {
         <div className="animate-rise animation-delay-300 mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-bold text-[#102B55] sm:text-sm">
           <span className="inline-flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[#12B76A]" aria-hidden="true" />
-            Verified Sources
+            {t("hero.verified")}
           </span>
           <span
             className="hidden h-3.5 w-px bg-slate-300 sm:inline-block"
@@ -150,7 +152,7 @@ export function HeroSection() {
           />
           <span className="inline-flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-[#FF8A00]" aria-hidden="true" />
-            Daily Updates
+            {t("hero.daily")}
           </span>
           <span
             className="hidden h-3.5 w-px bg-slate-300 sm:inline-block"
@@ -158,7 +160,7 @@ export function HeroSection() {
           />
           <span className="inline-flex items-center gap-2">
             <IndianRupee className="h-4 w-4 text-[#0866F5]" aria-hidden="true" />
-            Free Platform
+            {t("hero.free")}
           </span>
         </div>
 

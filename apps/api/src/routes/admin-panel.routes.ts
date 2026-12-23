@@ -7,8 +7,13 @@ import {
 } from "../controllers/admin-panel.controller.js";
 import {
   authenticateAdmin,
+  requireAdminModule,
   requireAdminRole,
 } from "../middleware/admin-auth.middleware.js";
+import {
+  AD_PLATFORMS,
+  AD_PROVIDERS,
+} from "../services/settings/settings.service.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   adminCandidateStatusSchema,
@@ -41,7 +46,8 @@ export function createAdminPanelRouter(
   const controller = dependencies.controller ?? adminPanelController;
   const authMiddleware = dependencies.authMiddleware ?? authenticateAdmin;
   const roleMiddleware =
-    dependencies.roleMiddleware ?? requireAdminRole("super_admin", "editor");
+    dependencies.roleMiddleware ??
+    requireAdminRole("super_admin", "editor", "moderator");
   const protectedMiddlewares: RequestHandler[] = [
     (_req, res, next) => {
       res.setHeader(
@@ -53,32 +59,36 @@ export function createAdminPanelRouter(
     authMiddleware,
     roleMiddleware,
   ];
+  const withModule = (moduleKey: string): RequestHandler[] => [
+    ...protectedMiddlewares,
+    requireAdminModule(moduleKey),
+  ];
 
   // Dashboard
-  router.get("/admin/dashboard", ...protectedMiddlewares, controller.getDashboard);
+  router.get("/admin/dashboard", ...withModule("overview"), controller.getDashboard);
 
   // Organisations CRUD
   router.get(
     "/admin/organisations",
-    ...protectedMiddlewares,
+    ...withModule("organisations"),
     validate({ query: adminOrganisationQuerySchema }),
     controller.listOrganisations,
   );
   router.post(
     "/admin/organisations",
-    ...protectedMiddlewares,
+    ...withModule("organisations"),
     validate({ body: adminOrganisationBodySchema }),
     controller.createOrganisation,
   );
   router.put(
     "/admin/organisations/:id",
-    ...protectedMiddlewares,
+    ...withModule("organisations"),
     validate({ params: adminIdParamSchema, body: adminOrganisationBodySchema }),
     controller.updateOrganisation,
   );
   router.delete(
     "/admin/organisations/:id",
-    ...protectedMiddlewares,
+    ...withModule("organisations"),
     validate({ params: adminIdParamSchema }),
     controller.deleteOrganisation,
   );
@@ -86,49 +96,49 @@ export function createAdminPanelRouter(
   // Jobs CRUD
   router.get(
     "/admin/jobs",
-    ...protectedMiddlewares,
+    ...withModule("jobs"),
     validate({ query: adminJobsQuerySchema }),
     controller.listJobs,
   );
   router.get(
     "/admin/jobs/:id",
-    ...protectedMiddlewares,
+    ...withModule("jobs"),
     validate({ params: adminIdParamSchema }),
     controller.getJob,
   );
   router.post(
     "/admin/jobs/bulk",
-    ...protectedMiddlewares,
+    ...withModule("jobs"),
     validate({ body: adminJobBulkSchema }),
     controller.bulkJobAction,
   );
   router.post(
     "/admin/jobs",
-    ...protectedMiddlewares,
+    ...withModule("jobs"),
     validate({ body: adminJobBodySchema }),
     controller.createJob,
   );
   router.put(
     "/admin/jobs/:id",
-    ...protectedMiddlewares,
+    ...withModule("jobs"),
     validate({ params: adminIdParamSchema, body: adminJobBodySchema }),
     controller.updateJob,
   );
   router.patch(
     "/admin/jobs/:id/status",
-    ...protectedMiddlewares,
+    ...withModule("jobs"),
     validate({ params: adminIdParamSchema, body: adminJobStatusPatchSchema }),
     controller.patchJobStatus,
   );
   router.post(
     "/admin/jobs/:id/duplicate",
-    ...protectedMiddlewares,
+    ...withModule("jobs"),
     validate({ params: adminIdParamSchema }),
     controller.duplicateJob,
   );
   router.delete(
     "/admin/jobs/:id",
-    ...protectedMiddlewares,
+    ...withModule("jobs"),
     validate({ params: adminIdParamSchema }),
     controller.deleteJob,
   );
@@ -136,45 +146,45 @@ export function createAdminPanelRouter(
   // CSV Bulk Import
   router.get(
     "/admin/csv-imports/template",
-    ...protectedMiddlewares,
+    ...withModule("csv_import"),
     controller.downloadCsvTemplate,
   );
   router.get(
     "/admin/csv-imports",
-    ...protectedMiddlewares,
+    ...withModule("csv_import"),
     controller.listCsvImports,
   );
   router.post(
     "/admin/csv-imports",
-    ...protectedMiddlewares,
+    ...withModule("csv_import"),
     validate({ body: adminCsvImportSchema }),
     controller.importCsv,
   );
 
-  router.get("/admin/csv-imports/:id", ...protectedMiddlewares, controller.getCsvImport);
+  router.get("/admin/csv-imports/:id", ...withModule("csv_import"), controller.getCsvImport);
   router.get(
     "/admin/csv-imports/:id/errors",
-    ...protectedMiddlewares,
+    ...withModule("csv_import"),
     controller.downloadCsvImportErrors,
   );
 
   // Candidates Directory
   router.get(
     "/admin/candidates",
-    ...protectedMiddlewares,
+    ...withModule("candidates"),
     validate({ query: adminCandidatesQuerySchema }),
     controller.listCandidates,
   );
   router.get(
     "/admin/candidates/export",
-    ...protectedMiddlewares,
+    ...withModule("candidates"),
     validate({ query: adminCandidatesQuerySchema }),
     controller.exportCandidates,
   );
-  router.get("/admin/candidates/:id", ...protectedMiddlewares, controller.getCandidateDetail);
+  router.get("/admin/candidates/:id", ...withModule("candidates"), controller.getCandidateDetail);
   router.post(
     "/admin/candidates",
-    ...protectedMiddlewares,
+    ...withModule("candidates"),
     validate({
       body: z.object({
         name: z.string().trim().min(2).max(120),
@@ -190,7 +200,7 @@ export function createAdminPanelRouter(
   );
   router.put(
     "/admin/candidates/:id",
-    ...protectedMiddlewares,
+    ...withModule("candidates"),
     validate({
       params: adminIdParamSchema,
       body: z.object({
@@ -207,19 +217,19 @@ export function createAdminPanelRouter(
   );
   router.delete(
     "/admin/candidates/:id",
-    ...protectedMiddlewares,
+    ...withModule("candidates"),
     validate({ params: adminIdParamSchema }),
     controller.deleteCandidate,
   );
   router.patch(
     "/admin/candidates/:id/status",
-    ...protectedMiddlewares,
+    ...withModule("candidates"),
     validate({ params: adminIdParamSchema, body: adminCandidateStatusSchema }),
     controller.updateCandidateStatus,
   );
   router.get(
     "/admin/candidates/:id/resume",
-    ...protectedMiddlewares,
+    ...withModule("candidates"),
     validate({ params: adminIdParamSchema }),
     controller.getCandidateResume,
   );
@@ -228,7 +238,7 @@ export function createAdminPanelRouter(
   // categories, qualification levels, degrees, specialisations, org types)
   router.get(
     "/admin/master/:resource",
-    ...protectedMiddlewares,
+    ...withModule("master_data"),
     validate({
       params: adminMasterResourceParamSchema,
       query: adminMasterQuerySchema,
@@ -237,13 +247,13 @@ export function createAdminPanelRouter(
   );
   router.post(
     "/admin/master/:resource",
-    ...protectedMiddlewares,
+    ...withModule("master_data"),
     validate({ params: adminMasterResourceParamSchema, body: adminMasterBodySchema }),
     controller.createMasterItem,
   );
   router.put(
     "/admin/master/:resource/:id",
-    ...protectedMiddlewares,
+    ...withModule("master_data"),
     validate({
       params: adminMasterIdParamSchema,
       body: adminMasterBodySchema,
@@ -252,16 +262,16 @@ export function createAdminPanelRouter(
   );
   router.delete(
     "/admin/master/:resource/:id",
-    ...protectedMiddlewares,
+    ...withModule("master_data"),
     validate({ params: adminMasterIdParamSchema }),
     controller.deleteMasterItem,
   );
 
   // Notifications Broadcast & History (AD6)
-  router.get("/admin/notifications", ...protectedMiddlewares, controller.listNotifications);
+  router.get("/admin/notifications", ...withModule("notifications"), controller.listNotifications);
   router.post(
     "/admin/notifications",
-    ...protectedMiddlewares,
+    ...withModule("notifications"),
     validate({
       body: z.object({
         title: z.string().trim().min(2).max(160),
@@ -285,16 +295,16 @@ export function createAdminPanelRouter(
   );
   router.delete(
     "/admin/notifications/:id",
-    ...protectedMiddlewares,
+    ...withModule("notifications"),
     validate({ params: adminIdParamSchema }),
     controller.deleteNotification,
   );
 
   // Site Settings & Static Pages (AD8)
-  router.get("/admin/settings", ...protectedMiddlewares, controller.getSettings);
+  router.get("/admin/settings", ...withModule("settings"), controller.getSettings);
   router.put(
     "/admin/settings",
-    ...protectedMiddlewares,
+    ...withModule("settings"),
     validate({
       body: z.object({
         site_name: z.string().trim().min(2).max(80),
@@ -347,14 +357,19 @@ export function createAdminPanelRouter(
   );
   router.post(
     "/admin/settings/test-email",
-    ...protectedMiddlewares,
+    ...withModule("settings"),
     validate({ body: z.object({ to: z.email() }) }),
     controller.sendTestEmail,
   );
-  router.get("/admin/pages", ...protectedMiddlewares, controller.listPages);
+  router.post(
+    "/admin/settings/regenerate-sitemap",
+    ...withModule("settings"),
+    controller.regenerateSitemap,
+  );
+  router.get("/admin/pages", ...withModule("settings"), controller.listPages);
   router.put(
     "/admin/pages/:slug",
-    ...protectedMiddlewares,
+    ...withModule("settings"),
     validate({
       body: z.object({
         title: z.string().trim().min(2).max(160),
@@ -379,8 +394,53 @@ export function createAdminPanelRouter(
   );
   router.delete(
     "/admin/pages/:slug",
-    ...protectedMiddlewares,
+    ...withModule("settings"),
     controller.resetPage,
+  );
+
+  // Ads Placements Management (AD7 - Manual & Network CRUD across pages)
+  const adminAdItemSchema = z.object({
+    placement: z.string().trim().min(2).max(60),
+    platform: z.enum(AD_PLATFORMS),
+    provider: z.enum(AD_PROVIDERS),
+    ad_unit_id: z.string().trim().max(180).nullable().optional(),
+    page_path: z.string().trim().max(180).nullable().optional(),
+    title: z.string().trim().max(160).nullable().optional(),
+    description: z.string().trim().max(400).nullable().optional(),
+    image_url: z.string().trim().max(500).nullable().optional(),
+    target_url: z.string().trim().max(500).nullable().optional(),
+    cta_text: z.string().trim().max(60).nullable().optional(),
+    is_enabled: z.boolean(),
+  });
+
+  router.get("/admin/ads", ...withModule("ads"), controller.getAdPlacements);
+  router.post(
+    "/admin/ads",
+    ...withModule("ads"),
+    validate({ body: adminAdItemSchema }),
+    controller.createAdPlacement,
+  );
+  router.put(
+    "/admin/ads",
+    ...withModule("ads"),
+    validate({
+      body: z.object({
+        items: z.array(adminAdItemSchema).min(1).max(30),
+      }),
+    }),
+    controller.updateAdPlacements,
+  );
+  router.put(
+    "/admin/ads/:id",
+    ...withModule("ads"),
+    validate({ params: adminIdParamSchema, body: adminAdItemSchema }),
+    controller.updateAdPlacementById,
+  );
+  router.delete(
+    "/admin/ads/:id",
+    ...withModule("ads"),
+    validate({ params: adminIdParamSchema }),
+    controller.deleteAdPlacementById,
   );
 
   return router;
