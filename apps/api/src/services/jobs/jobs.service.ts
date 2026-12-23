@@ -1,3 +1,4 @@
+import { sanitizeJobHtml } from "../../utils/sanitize-job-html.js";
 import { Types } from "mongoose";
 import {
   Degree,
@@ -609,9 +610,9 @@ export class JobsService {
       min_percent: job.min_percent ?? null,
       final_year_allowed: job.final_year_allowed ?? false,
       min_experience_months: job.min_experience_months ?? null,
-      eligibility_html: job.eligibility_html ?? null,
-      selection_html: job.selection_html ?? null,
-      how_to_apply_html: job.how_to_apply_html ?? null,
+      eligibility_html: sanitizeJobHtml(job.eligibility_html),
+      selection_html: sanitizeJobHtml(job.selection_html),
+      how_to_apply_html: sanitizeJobHtml(job.how_to_apply_html),
       notification_url: job.notification_url ?? null,
       apply_url: job.apply_url ?? null,
       official_website: job.official_website ?? org?.website ?? null,

@@ -38,6 +38,8 @@ import {
 import { activityLogRepository } from "../../repositories/index.js";
 import { authService } from "../auth/auth.service.js";
 import { AuthError } from "../auth/auth.types.js";
+import { sanitizeJobHtml } from "../../utils/sanitize-job-html.js";
+import { revalidateWebCache } from "../jobs/revalidate-web.js";
 import { recomputeMatchesForJob } from "../jobs/matching.service.js";
 
 const ACTIVE_MASTER_FILTER = { is_active: true, deleted_at: null };
@@ -190,7 +192,7 @@ export function parseCsvText(csvText: string): {
 }
 
 export const CSV_TEMPLATE_HEADER =
-  "title,organisation_slug,department,advt_no,notification_date,total_vacancies,pay_scale,start_date,last_date,fee_last_date,exam_date_text,fee_text,min_age,max_age,age_cutoff_date,min_percent,final_year_allowed,min_experience_months,degrees,specialisations,states,domicile_states,roles,certifications,eligibility_html,selection_html,how_to_apply_html,notification_url,apply_url,official_website,is_featured";
+  "title,organisation_slug,department,advt_no,notification_date,total_vacancies,pay_scale,start_date,last_date,fee_last_date,exam_date_text,fee_text,min_age,max_age,age_cutoff_date,min_percent,final_year_allowed,min_experience_months,degrees,specialisations,states,domicile_states,roles,certifications,eligibility_html,selection_html,how_to_apply_html,notification_url,apply_url,official_website,is_featured,salary_min,salary_max,meta_title,meta_description,post_vacancies,age_relaxations";
 
 export const CSV_TEMPLATE_SAMPLE_ROW = [
   '"Scientist/Engineer SC (Computer Science)"',
@@ -224,6 +226,12 @@ export const CSV_TEMPLATE_SAMPLE_ROW = [
   "https://www.isro.gov.in/",
   "https://www.isro.gov.in/",
   "true",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
 ].join(",");
 
 // =========================================================================
@@ -1300,9 +1308,9 @@ export class AdminPanelService {
       min_percent: input.min_percent,
       final_year_allowed: input.final_year_allowed,
       min_experience_months: input.min_experience_months,
-      eligibility_html: input.eligibility_html,
-      selection_html: input.selection_html,
-      how_to_apply_html: input.how_to_apply_html,
+      eligibility_html: sanitizeJobHtml(input.eligibility_html),
+      selection_html: sanitizeJobHtml(input.selection_html),
+      how_to_apply_html: sanitizeJobHtml(input.how_to_apply_html),
       notification_url: input.notification_url,
       apply_url: input.apply_url,
       official_website: input.official_website,
@@ -1331,6 +1339,7 @@ export class AdminPanelService {
     });
 
     void recomputeMatchesForJob(created._id);
+    await revalidateWebCache();
     return this.getHydratedJob(created._id);
   }
 
@@ -1390,9 +1399,9 @@ export class AdminPanelService {
           min_percent: input.min_percent,
           final_year_allowed: input.final_year_allowed,
           min_experience_months: input.min_experience_months,
-          eligibility_html: input.eligibility_html,
-          selection_html: input.selection_html,
-          how_to_apply_html: input.how_to_apply_html,
+          eligibility_html: sanitizeJobHtml(input.eligibility_html),
+          selection_html: sanitizeJobHtml(input.selection_html),
+          how_to_apply_html: sanitizeJobHtml(input.how_to_apply_html),
           notification_url: input.notification_url,
           apply_url: input.apply_url,
           official_website: input.official_website,
@@ -1448,6 +1457,7 @@ export class AdminPanelService {
     });
 
     void recomputeMatchesForJob(jid);
+    await revalidateWebCache();
     return this.getHydratedJob(jid);
   }
 
@@ -1490,7 +1500,30 @@ export class AdminPanelService {
     });
 
     void recomputeMatchesForJob(jid);
+    await revalidateWebCache();
     return this.getHydratedJob(jid);
+  }
+
+  public async bulkJobAction(
+    ids: string[],
+    action: "publish" | "unpublish" | "archive" | "delete",
+    audit: AuditContext,
+  ) {
+    const status = { publish: "published", unpublish: "draft", archive: "archived" } as const;
+    let done = 0;
+    const failed: Array<{ id: string; message: string }> = [];
+    // One at a time, so every job gets its own activity log and match refresh
+    for (const id of new Set(ids)) {
+      try {
+        if (action === "delete") await this.deleteJob(id, audit);
+        else await this.updateJobStatus(id, { status: status[action] }, audit);
+        done += 1;
+      } catch (error) {
+        if (!(error instanceof AdminPanelError)) throw error;
+        failed.push({ id, message: error.message });
+      }
+    }
+    return { done, failed };
   }
 
   public async duplicateJob(jobId: string, audit: AuditContext) {
@@ -1567,6 +1600,8 @@ export class AdminPanelService {
       SavedJob.deleteMany({ job_id: jid }),
     ]);
 
+    await revalidateWebCache();
+
     await activityLogRepository.logActivity({
       admin_id: audit.adminId,
       action: "delete",
@@ -1604,14 +1639,20 @@ export class AdminPanelService {
       );
     }
 
-    const [orgs, degrees, specs, states, roles, certs] = await Promise.all([
+    const [orgs, degrees, specs, states, roles, certs, categories] = await Promise.all([
       Organisation.find({ deleted_at: null }).select("_id slug name").lean(),
       Degree.find(ACTIVE_MASTER_FILTER).select("_id slug name").lean(),
       Specialisation.find(ACTIVE_MASTER_FILTER).select("_id name").lean(),
       State.find(ACTIVE_MASTER_FILTER).select("_id slug name code").lean(),
       JobRoleMaster.find(ACTIVE_MASTER_FILTER).select("_id slug name").lean(),
       Certification.find(ACTIVE_MASTER_FILTER).select("_id name").lean(),
+      Category.find(ACTIVE_MASTER_FILTER).select("_id name code").lean(),
     ]);
+    const categoryByKey = new Map<string, string>();
+    categories.forEach((c) => {
+      categoryByKey.set(c.name.toLowerCase(), c._id.toString());
+      if (c.code) categoryByKey.set(c.code.toLowerCase(), c._id.toString());
+    });
 
     const orgBySlug = new Map(orgs.map((o) => [o.slug.toLowerCase(), o]));
     const degreeByKey = new Map<string, string>();
@@ -1727,6 +1768,35 @@ export class AdminPanelService {
       const feeLastDate = parseOptionalDateStr(r.fee_last_date, "fee_last_date", rowErrors);
       const ageCutoffDate = parseOptionalDateStr(r.age_cutoff_date, "age_cutoff_date", rowErrors);
 
+      const salaryMin = parseOptionalInt(r.salary_min, "salary_min", rowErrors);
+      const salaryMax = parseOptionalInt(r.salary_max, "salary_max", rowErrors);
+
+      // "Name:number|Name:number"
+      const parsePairs = (raw: string | undefined, label: string) =>
+        splitPipe(raw).flatMap((token) => {
+          const at = token.lastIndexOf(":");
+          const name = token.slice(0, at).trim();
+          const value = Number(token.slice(at + 1).trim() || Number.NaN);
+          if (at < 1 || !name || !Number.isInteger(value) || value < 0) {
+            rowErrors.push(`${label} must look like "Name:number", got "${token}".`);
+            return [];
+          }
+          return [{ name, value }];
+        });
+      const posts = parsePairs(r.post_vacancies, "post_vacancies").map((p) => ({
+        post_name: p.name,
+        vacancies: p.value,
+        category_split: null,
+      }));
+      const ageRelaxations = parsePairs(r.age_relaxations, "age_relaxations").flatMap((p) => {
+        const categoryId = categoryByKey.get(p.name.toLowerCase());
+        if (!categoryId) {
+          rowErrors.push(`Unknown category: "${p.name}".`);
+          return [];
+        }
+        return [{ category_id: categoryId, years: p.value }];
+      });
+
       const advtNo = r.advt_no ? r.advt_no.trim() : null;
       let existingMatchId: string | undefined;
       if (org && advtNo) {
@@ -1761,8 +1831,8 @@ export class AdminPanelService {
                 notification_date: notifDate,
                 total_vacancies: totalVacancies,
                 pay_scale: r.pay_scale || null,
-                salary_min: null,
-                salary_max: null,
+                salary_min: salaryMin,
+                salary_max: salaryMax,
                 start_date: startDate,
                 last_date: lastDate,
                 fee_last_date: feeLastDate,
@@ -1780,8 +1850,8 @@ export class AdminPanelService {
                 notification_url: r.notification_url || null,
                 apply_url: r.apply_url || null,
                 official_website: r.official_website || null,
-                meta_title: null,
-                meta_description: null,
+                meta_title: r.meta_title || null,
+                meta_description: r.meta_description || null,
                 status: input.publish_on_import ? "published" : "draft",
                 is_featured: r.is_featured?.toLowerCase() === "true",
                 degree_ids: degreeIds,
@@ -1790,8 +1860,8 @@ export class AdminPanelService {
                 domicile_state_ids: domicileIds,
                 job_role_ids: roleIds,
                 certification_ids: certIds,
-                posts: [],
-                age_relaxations: [],
+                posts,
+                age_relaxations: ageRelaxations,
               }
             : undefined,
       });
@@ -1835,7 +1905,29 @@ export class AdminPanelService {
 
       try {
         if (item.existingJobId) {
-          await this.updateJob(item.existingJobId, item.payload, audit);
+          // A blank or absent column keeps the value already saved on the job
+          const current = await this.getHydratedJob(item.existingJobId);
+          const row = rows[item.row_number - 2];
+          const columnFor: Record<string, string> = {
+            organisation_id: "organisation_slug",
+            degree_ids: "degrees",
+            specialisation_ids: "specialisations",
+            state_ids: "states",
+            domicile_state_ids: "domicile_states",
+            job_role_ids: "roles",
+            certification_ids: "certifications",
+            posts: "post_vacancies",
+            status: "",
+          };
+          const merged = Object.fromEntries(
+            Object.entries(item.payload).map(([key, value]) => {
+              const column = columnFor[key] ?? key;
+              const provided =
+                key === "status" ? input.publish_on_import : Boolean(row[column]);
+              return [key, provided ? value : current[key as keyof typeof current]];
+            }),
+          ) as typeof item.payload;
+          await this.updateJob(item.existingJobId, merged, audit);
           updatedCount += 1;
         } else {
           await this.createJob(item.payload, audit);

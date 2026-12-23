@@ -211,6 +211,13 @@ export const adminJobStatusPatchSchema = z
     { message: "Provide status or is_featured to update." },
   );
 
+export const adminJobBulkSchema = z
+  .object({
+    ids: z.array(objectIdSchema).min(1).max(100),
+    action: z.enum(["publish", "unpublish", "archive", "delete"]),
+  })
+  .strict();
+
 export const adminCsvImportSchema = z
   .object({
     csv_text: z

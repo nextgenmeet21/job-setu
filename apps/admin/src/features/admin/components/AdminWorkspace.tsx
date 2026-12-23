@@ -62,6 +62,7 @@ import {
   fetchAdminCandidates,
   fetchAdminCsvImports,
   fetchAdminDashboard,
+  bulkAdminJobAction,
   fetchAdminJob,
   fetchAdminJobs,
   fetchAdminOrganisations,
@@ -246,6 +247,9 @@ export function AdminWorkspace() {
     AdminJobAttentionFilter | ""
   >("");
   const [jobModalOpen, setJobModalOpen] = useState(false);
+  const [selectedJobIds, setSelectedJobIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [editingJob, setEditingJob] = useState<AdminJobDetail | null>(null);
 
   // Organisations tab state
@@ -671,6 +675,36 @@ export function AdminWorkspace() {
         type: "err",
         text: err instanceof Error ? err.message : "Failed to update job.",
       });
+    }
+  }
+
+  // Only rows on screen count, so a filter change can never act on hidden jobs
+  const selected = jobs.filter((j) => selectedJobIds.includes(j.id)).map((j) => j.id);
+
+  const toggleJobSelection = (id: string) =>
+    setSelectedJobIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+
+  async function handleBulk(action: "publish" | "unpublish" | "archive" | "delete") {
+    setBulkBusy(true);
+    try {
+      const res = await bulkAdminJobAction(selected, action);
+      setSelectedJobIds([]);
+      setStatusMsg(
+        res.failed.length
+          ? { type: "err", text: `${res.done} done, ${res.failed.length} failed: ${res.failed[0].message}` }
+          : { type: "ok", text: `${res.done} job(s) done.` },
+      );
+    } catch (err) {
+      setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Bulk action failed." });
+    } finally {
+      await Promise.all([
+        loadJobs(1, jobSearch, jobStatusFilter, jobAttentionFilter),
+        loadOverviewAndMaster(),
+      ]);
+      setBulkBusy(false);
+      setConfirmBulkDelete(false);
     }
   }
 
@@ -1488,6 +1522,40 @@ export function AdminWorkspace() {
                 </div>
               ) : (
                 <>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#102B55]">
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={selected.length === jobs.length}
+                        onChange={(e) => setSelectedJobIds(e.target.checked ? jobs.map((j) => j.id) : [])}
+                      />
+                      Select all on this page
+                    </label>
+                    {selected.length > 0 && (
+                      <>
+                        <span>{selected.length} selected</span>
+                        {(["publish", "unpublish", "archive"] as const).map((action) => (
+                          <button
+                            key={action}
+                            type="button"
+                            disabled={bulkBusy}
+                            onClick={() => void handleBulk(action)}
+                            className="rounded-lg border border-slate-300 px-2.5 py-1 capitalize disabled:opacity-60"
+                          >
+                            {action}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          disabled={bulkBusy}
+                          onClick={() => setConfirmBulkDelete(true)}
+                          className="rounded-lg border border-red-200 px-2.5 py-1 text-red-700 disabled:opacity-60"
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
+                  </div>
                   {/* Mobile cards */}
                   <div className="space-y-3 md:hidden">
                     {jobs.map((job) => {
@@ -1500,6 +1568,13 @@ export function AdminWorkspace() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <div className="text-xs font-bold text-[#102B55] break-words">
+                                <input
+                                type="checkbox"
+                                aria-label={`Select ${job.title}`}
+                                checked={selectedJobIds.includes(job.id)}
+                                onChange={() => toggleJobSelection(job.id)}
+                                className="mr-2"
+                              />
                                 {job.title}
                               </div>
                               <div className="text-[11px] text-slate-600">
@@ -1601,6 +1676,13 @@ export function AdminWorkspace() {
                             <tr key={job.id} className="hover:bg-slate-50/70">
                               <td className="py-3 pr-4">
                                 <div className="font-semibold text-[#102B55]">
+                                  <input
+                                type="checkbox"
+                                aria-label={`Select ${job.title}`}
+                                checked={selectedJobIds.includes(job.id)}
+                                onChange={() => toggleJobSelection(job.id)}
+                                className="mr-2"
+                              />
                                   {job.title}
                                 </div>
                                 {job.advt_no && (
@@ -2608,6 +2690,15 @@ export function AdminWorkspace() {
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={confirmBulkDelete}
+        busy={bulkBusy}
+        title={`Delete ${selected.length} job(s)?`}
+        message="These jobs will be permanently deleted. This cannot be undone."
+        onCancel={() => setConfirmBulkDelete(false)}
+        onConfirm={() => void handleBulk("delete")}
+      />
 
       <ConfirmDialog
         open={pendingDelete !== null}

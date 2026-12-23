@@ -39,6 +39,9 @@ export const basicProfileSchema = z
       .trim()
       .refine((val) => !Number.isNaN(Date.parse(val)), {
         message: "Please provide a valid date of birth.",
+      })
+      .refine((val) => !(Date.parse(val) > Date.now()), {
+        message: "Date of birth cannot be in the future.",
       }),
     gender: z.enum(["male", "female", "other"]),
     mobile: z

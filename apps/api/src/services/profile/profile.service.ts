@@ -435,6 +435,7 @@ export class ProfileService {
       ),
     ]);
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -475,6 +476,7 @@ export class ProfileService {
       this.advanceOnboardingStep(uid, 2),
     ]);
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -559,6 +561,7 @@ export class ProfileService {
 
     await this.advanceOnboardingStep(uid, 3);
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -602,6 +605,7 @@ export class ProfileService {
       throw new ProfileNotFoundError("Education entry not found.");
     }
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -618,6 +622,7 @@ export class ProfileService {
       throw new ProfileNotFoundError("Education entry not found.");
     }
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -717,6 +722,7 @@ export class ProfileService {
       );
     }
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -769,6 +775,7 @@ export class ProfileService {
       this.advanceOnboardingStep(uid, 5),
     ]);
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -803,6 +810,7 @@ export class ProfileService {
     }
 
     await this.syncTotalExperienceMonths(uid);
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -820,6 +828,7 @@ export class ProfileService {
     }
 
     await this.syncTotalExperienceMonths(uid);
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -903,6 +912,7 @@ export class ProfileService {
       this.advanceOnboardingStep(uid, 6),
     ]);
 
+    void recomputeMatchesForCandidate(uid);
     return this.getHydratedProfile(uid);
   }
 

@@ -15,6 +15,7 @@ import {
   adminCsvImportSchema,
   adminIdParamSchema,
   adminJobBodySchema,
+  adminJobBulkSchema,
   adminJobStatusPatchSchema,
   adminJobsQuerySchema,
   adminMasterBodySchema,
@@ -92,6 +93,12 @@ export function createAdminPanelRouter(
     ...protectedMiddlewares,
     validate({ params: adminIdParamSchema }),
     controller.getJob,
+  );
+  router.post(
+    "/admin/jobs/bulk",
+    ...protectedMiddlewares,
+    validate({ body: adminJobBulkSchema }),
+    controller.bulkJobAction,
   );
   router.post(
     "/admin/jobs",

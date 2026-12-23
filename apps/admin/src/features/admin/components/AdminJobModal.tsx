@@ -10,6 +10,17 @@ import {
   type AdminJobSavePayload,
   type AdminOrganisationItem,
 } from "@/features/admin/services/admin.service";
+import { RichTextEditor } from "./RichTextEditor";
+
+// Drops anything that is not a plain formatting tag from stored HTML before previewing it
+function previewHtml(html: string) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("script,style,iframe,object,embed,img,svg,form").forEach((n) => n.remove());
+  doc.body.querySelectorAll("*").forEach((n) => {
+    for (const attr of Array.from(n.attributes)) n.removeAttribute(attr.name);
+  });
+  return doc.body.innerHTML;
+}
 import { AuthApiError } from "@/lib/api-client";
 
 const INPUT_CLASS =
@@ -165,6 +176,18 @@ export function AdminJobModal({
     initialJob?.is_featured ?? false,
   );
 
+  const [posts, setPosts] = useState(initialJob?.posts ?? []);
+  const [relaxations, setRelaxations] = useState<Record<string, string>>(
+    Object.fromEntries(
+      (initialJob?.age_relaxations ?? []).map((r) => [r.category_id, String(r.years)]),
+    ),
+  );
+  const [metaTitle, setMetaTitle] = useState(initialJob?.meta_title ?? "");
+  const [metaDescription, setMetaDescription] = useState(initialJob?.meta_description ?? "");
+  const [showPreview, setShowPreview] = useState(false);
+  const editPost = (index: number, change: { post_name?: string; vacancies?: number }) =>
+    setPosts(posts.map((p, n) => (n === index ? { ...p, ...change } : p)));
+
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -182,6 +205,11 @@ export function AdminJobModal({
     setError(null);
     if (!title.trim() || !organisationId) {
       setError("Title and Organisation are required.");
+      return;
+    }
+
+    if (posts.some((p) => p.post_name.trim() && !(p.vacancies >= 1))) {
+      setError("Enter the number of vacancies for every post.");
       return;
     }
 
@@ -217,8 +245,12 @@ export function AdminJobModal({
       notification_url: notificationUrl.trim() || null,
       apply_url: applyUrl.trim() || null,
       official_website: officialWebsite.trim() || null,
-      meta_title: null,
-      meta_description: null,
+      meta_title: metaTitle.trim() || null,
+      meta_description: metaDescription.trim() || null,
+      posts: posts.filter((p) => p.post_name.trim()),
+      age_relaxations: Object.entries(relaxations)
+        .filter(([, years]) => years !== "")
+        .map(([category_id, years]) => ({ category_id, years: Number(years) })),
       status,
       is_featured: isFeatured,
       degree_ids: degreeIds,
@@ -663,44 +695,116 @@ export function AdminJobModal({
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div>
-                <label htmlFor="job-elig-html" className={LABEL_CLASS}>
-                  Eligibility Summary
-                </label>
-                <textarea
-                  id="job-elig-html"
-                  rows={3}
-                  value={eligibilityHtml}
-                  onChange={(e) => setEligibilityHtml(e.target.value)}
-                  className={`${INPUT_CLASS} min-h-[84px]`}
-                />
-              </div>
-              <div>
-                <label htmlFor="job-sel-html" className={LABEL_CLASS}>
-                  Selection Process
-                </label>
-                <textarea
-                  id="job-sel-html"
-                  rows={3}
-                  value={selectionHtml}
-                  onChange={(e) => setSelectionHtml(e.target.value)}
-                  className={`${INPUT_CLASS} min-h-[84px]`}
-                />
-              </div>
-              <div>
-                <label htmlFor="job-apply-html" className={LABEL_CLASS}>
-                  How to Apply
-                </label>
-                <textarea
-                  id="job-apply-html"
-                  rows={3}
-                  value={howToApplyHtml}
-                  onChange={(e) => setHowToApplyHtml(e.target.value)}
-                  className={`${INPUT_CLASS} min-h-[84px]`}
-                />
-              </div>
+            <div className="space-y-4">
+              <RichTextEditor label="Eligibility" value={eligibilityHtml} onChange={setEligibilityHtml} />
+              <RichTextEditor label="Selection process" value={selectionHtml} onChange={setSelectionHtml} />
+              <RichTextEditor label="How to apply" value={howToApplyHtml} onChange={setHowToApplyHtml} />
             </div>
+
+            <fieldset className="space-y-2">
+              <legend className={LABEL_CLASS}>Post-wise vacancies</legend>
+              {posts.map((post, index) => (
+                <div key={index} className="flex gap-2">
+                  <input
+                    aria-label="Post name"
+                    placeholder="Post name"
+                    maxLength={160}
+                    value={post.post_name}
+                    onChange={(e) => editPost(index, { post_name: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                  <input
+                    aria-label="Vacancies"
+                    placeholder="Vacancies"
+                    type="number"
+                    min={1}
+                    value={post.vacancies || ""}
+                    onChange={(e) => editPost(index, { vacancies: Number(e.target.value) })}
+                    className={`${INPUT_CLASS} max-w-32`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPosts(posts.filter((_, n) => n !== index))}
+                    className="text-xs font-bold text-red-700"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setPosts([...posts, { post_name: "", vacancies: 0, category_split: null }])}
+                className="text-xs font-bold text-[#0866F5]"
+              >
+                Add post
+              </button>
+            </fieldset>
+
+            <fieldset>
+              <legend className={LABEL_CLASS}>Age relaxation for this job (years, blank = default)</legend>
+              <div className="grid gap-3 sm:grid-cols-4">
+                {lookups.categories.map((category) => (
+                  <label key={category.id} className="text-xs font-semibold text-[#102B55]">
+                    {category.name}
+                    <input
+                      type="number"
+                      min={0}
+                      max={50}
+                      value={relaxations[category.id] ?? ""}
+                      onChange={(e) => setRelaxations({ ...relaxations, [category.id]: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="grid gap-4">
+              <label className={LABEL_CLASS}>
+                SEO title
+                <input maxLength={180} value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} className={INPUT_CLASS} />
+              </label>
+              <label className={LABEL_CLASS}>
+                SEO description
+                <textarea maxLength={320} rows={2} value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} className={INPUT_CLASS} />
+              </label>
+            </div>
+
+            {showPreview && (
+              <section aria-label="Preview" className="rounded-2xl border border-blue-200 bg-[#EFF7FF]/60 p-5">
+                <h3 className="text-lg font-extrabold text-[#102B55]">{title || "Untitled job"}</h3>
+                <p className="text-sm text-slate-600">
+                  {organisations.find((o) => o.id === organisationId)?.name}
+                </p>
+                <p className="mt-2 text-sm text-[#102B55]">
+                  Vacancies: {totalVacancies || "not set"}. Last date: {lastDate || "not set"}.
+                </p>
+                {posts.some((p) => p.post_name.trim()) && (
+                  <ul className="mt-2 text-sm text-[#102B55]">
+                    {posts.filter((p) => p.post_name.trim()).map((p, n) => (
+                      <li key={n}>{p.post_name}: {p.vacancies}</li>
+                    ))}
+                  </ul>
+                )}
+                {([
+                  ["Eligibility", eligibilityHtml],
+                  ["Selection process", selectionHtml],
+                  ["How to apply", howToApplyHtml],
+                ] as const).map(([heading, html]) =>
+                  html ? (
+                    <div key={heading} className="mt-3">
+                      <h4 className="font-bold text-[#102B55]">{heading}</h4>
+                      {/* Editor output is safe; untouched plain text is shown as text */}
+                      {/<\/?[a-z!][\s\S]*>/i.test(html) ? (
+                        <div className="rich-text text-sm text-slate-700" dangerouslySetInnerHTML={{ __html: previewHtml(html) }} />
+                      ) : (
+                        <p className="whitespace-pre-line text-sm text-slate-700">{html}</p>
+                      )}
+                    </div>
+                  ) : null,
+                )}
+              </section>
+            )}
 
             {/* Publish Controls */}
           </div>
@@ -744,6 +848,14 @@ export function AdminJobModal({
               </div>
 
               <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  aria-pressed={showPreview}
+                  onClick={() => setShowPreview(!showPreview)}
+                  className="min-h-[44px] rounded-full border border-slate-300 bg-white px-5 text-sm font-bold text-[#102B55] hover:bg-slate-50"
+                >
+                  {showPreview ? "Hide preview" : "Preview"}
+                </button>
                 <button
                   type="button"
                   onClick={onClose}

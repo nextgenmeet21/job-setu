@@ -42,6 +42,16 @@ import {
   type JobDetailData,
 } from "@/services/stats.service";
 
+// The API sanitises these fields; plain-text values keep their line breaks
+function RichText({ value }: { value: string }) {
+  const base = "mt-2 text-sm leading-relaxed text-slate-700";
+  return /<\/?[a-z!][\s\S]*>/i.test(value) ? (
+    <div className={`rich-text ${base}`} dangerouslySetInnerHTML={{ __html: value }} />
+  ) : (
+    <p className={`${base} whitespace-pre-line`}>{value}</p>
+  );
+}
+
 export default function JobDetailView({ slug }: { slug: string }) {
   const router = useRouter();
   const [job, setJob] = useState<JobDetailData | null>(null);
@@ -184,7 +194,7 @@ export default function JobDetailView({ slug }: { slug: string }) {
                       job.locations.length > 0 ? job.locations.join(", ") : "All India",
                   },
                 },
-              }),
+              }).replace(/</g, "\\u003c"),
             }}
           />
 
@@ -403,9 +413,7 @@ export default function JobDetailView({ slug }: { slug: string }) {
                         <h3 className="font-display text-base font-extrabold text-[#102B55]">
                           Eligibility Criteria
                         </h3>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                          {job.eligibility_html}
-                        </p>
+                        <RichText value={job.eligibility_html} />
                       </div>
                     )}
                     {job.selection_html && (
@@ -413,9 +421,7 @@ export default function JobDetailView({ slug }: { slug: string }) {
                         <h3 className="font-display text-base font-extrabold text-[#102B55]">
                           Selection Process
                         </h3>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                          {job.selection_html}
-                        </p>
+                        <RichText value={job.selection_html} />
                       </div>
                     )}
                     {job.how_to_apply_html && (
@@ -423,9 +429,7 @@ export default function JobDetailView({ slug }: { slug: string }) {
                         <h3 className="font-display text-base font-extrabold text-[#102B55]">
                           How to Apply
                         </h3>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                          {job.how_to_apply_html}
-                        </p>
+                        <RichText value={job.how_to_apply_html} />
                       </div>
                     )}
                   </section>

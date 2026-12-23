@@ -222,6 +222,19 @@ export class AdminPanelController {
     }
   };
 
+  public bulkJobAction = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const data = await this.service.bulkJobAction(req.body.ids, req.body.action, getAuditContext(req));
+      sendSuccess(res, { data, message: `${data.done} job(s) updated.` }, 200);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   public duplicateJob = async (
     req: Request,
     res: Response,

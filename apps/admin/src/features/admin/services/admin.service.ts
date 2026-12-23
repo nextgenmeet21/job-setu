@@ -446,6 +446,8 @@ export type AdminJobSavePayload = {
   domicile_state_ids: string[];
   job_role_ids: string[];
   certification_ids: string[];
+  posts?: AdminJobDetail["posts"];
+  age_relaxations?: AdminJobDetail["age_relaxations"];
 };
 
 export async function createAdminJob(
@@ -851,4 +853,15 @@ export async function disableAdminTwoFactor(password: string): Promise<void> {
     method: "POST",
     body: JSON.stringify({ password }),
   });
+}
+
+export async function bulkAdminJobAction(
+  ids: string[],
+  action: "publish" | "unpublish" | "archive" | "delete",
+): Promise<{ done: number; failed: Array<{ id: string; message: string }> }> {
+  const res = await adminFetchJson<{ done: number; failed: Array<{ id: string; message: string }> }>(
+    "/api/v1/admin/jobs/bulk",
+    { method: "POST", body: JSON.stringify({ ids, action }) },
+  );
+  return res.data;
 }
