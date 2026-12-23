@@ -132,6 +132,8 @@ export interface AdminJobDetail extends AdminJobListItem {
 }
 
 export interface AdminCandidateItem {
+  matched_count?: number;
+  saved_count?: number;
   id: string;
   name: string | null;
   email: string;
@@ -391,19 +393,30 @@ export type AdminJobAttentionFilter =
   | "expired_published"
   | "incomplete";
 
+export interface AdminJobExtraFilters {
+  organisation_id?: string;
+  organisation_type_id?: string;
+  last_date_from?: string;
+  last_date_to?: string;
+}
+
 export async function fetchAdminJobs(params: {
   page?: number;
   per_page?: number;
   search?: string;
   status?: string;
   attention?: AdminJobAttentionFilter;
-} = {}): Promise<{ items: AdminJobListItem[]; meta: PaginationMeta }> {
+} & AdminJobExtraFilters = {}): Promise<{ items: AdminJobListItem[]; meta: PaginationMeta }> {
   const qs = new URLSearchParams();
   if (params.page) qs.set("page", String(params.page));
   if (params.per_page) qs.set("per_page", String(params.per_page));
   if (params.search) qs.set("search", params.search);
   if (params.status) qs.set("status", params.status);
   if (params.attention) qs.set("attention", params.attention);
+  for (const key of ["organisation_id", "organisation_type_id", "last_date_from", "last_date_to"] as const) {
+    const value = params[key];
+    if (value) qs.set(key, value);
+  }
   const res = await adminFetchJson<AdminJobListItem[]>(
     `/api/v1/admin/jobs?${qs.toString()}`,
   );
@@ -576,7 +589,43 @@ export async function fetchAdminCsvImports(): Promise<CsvImportHistoryItem[]> {
   return res.data.items;
 }
 
-export interface AdminCandidateFilters {
+const CANDIDATE_EXTRA_KEYS = ["state_id", "degree_id", "signup_from", "signup_to"] as const;
+
+export type AdminCandidateExtraFilters = Partial<Record<(typeof CANDIDATE_EXTRA_KEYS)[number], string>>;
+
+export interface AdminCandidateDetail {
+  id: string;
+  name: string | null;
+  email: string;
+  basic: Record<string, string | number | boolean | null>;
+  educations: Array<Record<string, string | number | null>>;
+  experiences: Array<Record<string, string | boolean | null>>;
+  skills: string[];
+  certifications: string[];
+  preferences: {
+    open_to_all_india: boolean;
+    states: string[];
+    organisation_types: string[];
+    job_roles: string[];
+  };
+  matched_jobs: AdminCandidateJob[];
+  saved_jobs: AdminCandidateJob[];
+}
+
+export interface AdminCandidateJob {
+  id: string;
+  title: string;
+  status: string;
+  last_date: string | null;
+  score: number | null;
+}
+
+export async function fetchAdminCandidateDetail(id: string): Promise<AdminCandidateDetail> {
+  const res = await adminFetchJson<AdminCandidateDetail>(`/api/v1/admin/candidates/${id}`);
+  return res.data;
+}
+
+export interface AdminCandidateFilters extends AdminCandidateExtraFilters {
   search?: string;
   status?: "active" | "blocked";
   onboarding_completed?: "true" | "false";
@@ -593,6 +642,10 @@ export async function fetchAdminCandidates(params: {
   if (params.status) qs.set("status", params.status);
   if (params.onboarding_completed) {
     qs.set("onboarding_completed", params.onboarding_completed);
+  }
+  for (const key of CANDIDATE_EXTRA_KEYS) {
+    const value = params[key];
+    if (value) qs.set(key, value);
   }
   const res = await adminFetchJson<AdminCandidateItem[]>(
     `/api/v1/admin/candidates?${qs.toString()}`,
@@ -617,6 +670,10 @@ export async function downloadAdminCandidatesCsv(
   if (filters.status) qs.set("status", filters.status);
   if (filters.onboarding_completed) {
     qs.set("onboarding_completed", filters.onboarding_completed);
+  }
+  for (const key of CANDIDATE_EXTRA_KEYS) {
+    const value = filters[key];
+    if (value) qs.set(key, value);
   }
   const res = await fetch(
     `${getApiBase()}/api/v1/admin/candidates/export?${qs.toString()}`,

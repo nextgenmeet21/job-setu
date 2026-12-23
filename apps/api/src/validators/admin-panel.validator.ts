@@ -103,9 +103,14 @@ export const adminJobAgeRelaxationInputSchema = z.object({
   years: z.coerce.number().int().min(0).max(50),
 });
 
+const filterDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD.").optional();
+
 export const adminJobsQuerySchema = adminListQuerySchema.extend({
   status: z.enum(["draft", "published", "expired", "archived"]).optional(),
   organisation_id: objectIdSchema.optional(),
+  organisation_type_id: objectIdSchema.optional(),
+  last_date_from: filterDate,
+  last_date_to: filterDate,
   attention: z
     .enum(["closing_7d", "expired_published", "incomplete"])
     .optional(),
@@ -232,6 +237,10 @@ export const adminCsvImportSchema = z
   .strict();
 
 export const adminCandidatesQuerySchema = adminListQuerySchema.extend({
+  state_id: objectIdSchema.optional(),
+  degree_id: objectIdSchema.optional(),
+  signup_from: filterDate,
+  signup_to: filterDate,
   status: z.enum(["active", "blocked"]).optional(),
   onboarding_completed: z
     .enum(["true", "false"])

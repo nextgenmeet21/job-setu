@@ -60,6 +60,8 @@ import {
   downloadAdminCandidatesCsv,
   fetchAdminCandidateResume,
   fetchAdminCandidates,
+  type AdminJobExtraFilters,
+  type AdminCandidateExtraFilters,
   fetchAdminCsvImports,
   fetchAdminDashboard,
   bulkAdminJobAction,
@@ -88,6 +90,8 @@ import {
   type CsvImportPreviewResponse,
   type PaginationMeta,
 } from "@/features/admin/services/admin.service";
+import { CandidateListFilters, JobListFilters } from "./ListFilters";
+import { CandidateDetailModal } from "./CandidateDetailModal";
 import { AdminDashboardOverview } from "@/features/admin/components/AdminDashboardOverview";
 import { AdminJobModal } from "@/features/admin/components/AdminJobModal";
 import { AdminUsersManager } from "@/features/admin/components/AdminUsersManager";
@@ -285,6 +289,10 @@ export function AdminWorkspace() {
     "all",
   );
 
+  const [jobExtra, setJobExtra] = useState<AdminJobExtraFilters>({});
+  const [candidateExtra, setCandidateExtra] = useState<AdminCandidateExtraFilters>({});
+  const [viewCandidateId, setViewCandidateId] = useState<string | null>(null);
+
   // Candidates tab state
   const [candidates, setCandidates] = useState<AdminCandidateItem[]>([]);
   const [candidateMeta, setCandidateMeta] =
@@ -382,6 +390,7 @@ export function AdminWorkspace() {
           search: searchVal || undefined,
           status: statusVal || undefined,
           attention: attentionVal || undefined,
+          ...jobExtra,
         });
         setJobs(res.items);
         setJobsMeta(res.meta);
@@ -396,7 +405,7 @@ export function AdminWorkspace() {
         setJobsLoading(false);
       }
     },
-    [handleAuthError, jobAttentionFilter, jobSearch, jobStatusFilter],
+    [handleAuthError, jobAttentionFilter, jobExtra, jobSearch, jobStatusFilter],
   );
 
   const loadOrganisations = useCallback(
@@ -451,6 +460,7 @@ export function AdminWorkspace() {
           search: searchVal || undefined,
           status: statusVal || undefined,
           onboarding_completed: onboardingVal || undefined,
+          ...candidateExtra,
         });
         setCandidates(res.items);
         setCandidateMeta(res.meta);
@@ -468,8 +478,19 @@ export function AdminWorkspace() {
         setCandidatesLoading(false);
       }
     },
-    [candidateSearch, candidateStatus, candidateOnboarding, handleAuthError],
+    [candidateSearch, candidateStatus, candidateOnboarding, candidateExtra, handleAuthError],
   );
+
+  useEffect(() => {
+    if (tab === "jobs") void loadJobs(1);
+    // Reload only when the filters change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jobExtra]);
+
+  useEffect(() => {
+    if (tab === "candidates") void loadCandidates(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [candidateExtra]);
 
   const loadActivityLogs = useCallback(async () => {
     const requestId = ++activityRequestId.current;
@@ -944,6 +965,7 @@ export function AdminWorkspace() {
         search: candidateSearch || undefined,
         status: candidateStatus || undefined,
         onboarding_completed: candidateOnboarding || undefined,
+        ...candidateExtra,
       });
     } catch (err) {
       setStatusMsg({
@@ -1511,6 +1533,7 @@ export function AdminWorkspace() {
                   </div>
                 </div>
               </div>
+              <JobListFilters value={jobExtra} onChange={setJobExtra} />
             </div>
 
             <div className="surface space-y-4 p-3 sm:p-4">
@@ -2340,6 +2363,7 @@ export function AdminWorkspace() {
                 >
                   Search
                 </button>
+                <CandidateListFilters value={candidateExtra} onChange={setCandidateExtra} />
                 <select
                   aria-label="Filter by status"
                   value={candidateStatus}
@@ -2483,6 +2507,14 @@ export function AdminWorkspace() {
                                   Resume
                                 </button>
                               )}
+                              <button
+                                type="button"
+                                onClick={() => setViewCandidateId(c.id)}
+                                title={`Matched ${c.matched_count ?? 0}, saved ${c.saved_count ?? 0}`}
+                                className="rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#102B55] hover:bg-white"
+                              >
+                                View ({c.matched_count ?? 0}/{c.saved_count ?? 0})
+                              </button>
                               <button
                                 type="button"
                                 onClick={() =>
@@ -2710,6 +2742,9 @@ export function AdminWorkspace() {
         />
       )}
 
+      {viewCandidateId && (
+        <CandidateDetailModal candidateId={viewCandidateId} onClose={() => setViewCandidateId(null)} />
+      )}
       <ConfirmDialog
         open={confirmBulkDelete}
         busy={bulkBusy}

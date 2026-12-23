@@ -12,6 +12,7 @@ import {
   City,
   BgJob,
   CsvImport,
+  CandidateExperience,
   Degree,
   Job,
   JobAgeRelaxation,
@@ -1154,6 +1155,9 @@ export class AdminPanelService {
     search: string;
     status?: "draft" | "published" | "expired" | "archived";
     organisation_id?: string;
+    organisation_type_id?: string;
+    last_date_from?: string;
+    last_date_to?: string;
     attention?: "closing_7d" | "expired_published" | "incomplete";
     is_featured?: boolean;
   }) {
@@ -1177,6 +1181,22 @@ export class AdminPanelService {
         this.buildAttentionJobFilter(query.attention, this.getIstWindowBounds()),
       );
     }
+
+    const extra: Record<string, unknown>[] = [];
+    if (query.organisation_type_id) {
+      const orgIds = await Organisation.find({
+        organisation_type_id: new Types.ObjectId(query.organisation_type_id),
+        deleted_at: null,
+      }).distinct("_id");
+      extra.push({ organisation_id: { $in: orgIds } });
+    }
+    if (query.last_date_from) {
+      extra.push({ last_date: { $gte: new Date(`${query.last_date_from}T00:00:00.000Z`) } });
+    }
+    if (query.last_date_to) {
+      extra.push({ last_date: { $lte: new Date(`${query.last_date_to}T23:59:59.999Z`) } });
+    }
+    if (extra.length > 0) filter.$and = extra;
 
     const skip = (query.page - 1) * query.per_page;
     const [jobs, total] = await Promise.all([
@@ -2341,18 +2361,12 @@ export class AdminPanelService {
     search: string;
     status?: "active" | "blocked";
     onboarding_completed?: boolean;
+    state_id?: string;
+    degree_id?: string;
+    signup_from?: string;
+    signup_to?: string;
   }) {
-    const filter: Record<string, unknown> = { deleted_at: null };
-    if (query.search) {
-      const regex = new RegExp(escapeRegex(query.search), "i");
-      filter.$or = [{ email: regex }, { name: regex }];
-    }
-    if (query.status) {
-      filter.status = query.status;
-    }
-    if (query.onboarding_completed !== undefined) {
-      filter.onboarding_completed_at = query.onboarding_completed ? { $ne: null } : null;
-    }
+    const filter = await this.buildCandidateFilter(query);
 
     const skip = (query.page - 1) * query.per_page;
     const [users, total] = await Promise.all([
@@ -2378,6 +2392,22 @@ export class AdminPanelService {
       Category.find(ACTIVE_MASTER_FILTER).select("_id name").lean(),
     ]);
 
+    const [matches, saved] = await Promise.all([
+      userIds.length > 0
+        ? JobMatch.find({ user_id: { $in: userIds }, deleted_at: null }).select("user_id").lean()
+        : Promise.resolve([]),
+      userIds.length > 0
+        ? SavedJob.find({ user_id: { $in: userIds }, deleted_at: null }).select("user_id").lean()
+        : Promise.resolve([]),
+    ]);
+    const countByUser = (rows: Array<{ user_id: Types.ObjectId }>) =>
+      rows.reduce(
+        (map, row) => map.set(row.user_id.toString(), (map.get(row.user_id.toString()) ?? 0) + 1),
+        new Map<string, number>(),
+      );
+    const matchCounts = countByUser(matches);
+    const savedCounts = countByUser(saved);
+
     const profileMap = new Map(profiles.map((p) => [p.user_id.toString(), p]));
     const resumeMap = new Map(resumes.map((r) => [r.user_id.toString(), r]));
     const stateMap = new Map(states.map((s) => [s._id.toString(), s.name]));
@@ -2402,6 +2432,8 @@ export class AdminPanelService {
           category: prof?.category_id
             ? categoryMap.get(prof.category_id.toString()) ?? null
             : null,
+          matched_count: matchCounts.get(uid) ?? 0,
+          saved_count: savedCounts.get(uid) ?? 0,
           has_resume: Boolean(res),
           resume_name: res?.original_name ?? null,
           last_login_at: u.last_login_at ? u.last_login_at.toISOString() : null,
@@ -2414,6 +2446,168 @@ export class AdminPanelService {
         total,
         last_page: Math.max(1, Math.ceil(total / query.per_page)),
       },
+    };
+  }
+
+  private async buildCandidateFilter(query: {
+    search?: string;
+    status?: "active" | "blocked";
+    onboarding_completed?: boolean;
+    state_id?: string;
+    degree_id?: string;
+    signup_from?: string;
+    signup_to?: string;
+  }) {
+    const filter: Record<string, unknown> = { deleted_at: null };
+    if (query.search) {
+      const regex = new RegExp(escapeRegex(query.search), "i");
+      filter.$or = [{ email: regex }, { name: regex }];
+    }
+    if (query.status) filter.status = query.status;
+    if (query.onboarding_completed !== undefined) {
+      filter.onboarding_completed_at = query.onboarding_completed ? { $ne: null } : null;
+    }
+    // Signup dates are calendar days in IST
+    if (query.signup_from || query.signup_to) {
+      filter.createdAt = {
+        ...(query.signup_from ? { $gte: new Date(`${query.signup_from}T00:00:00.000+05:30`) } : {}),
+        ...(query.signup_to ? { $lte: new Date(`${query.signup_to}T23:59:59.999+05:30`) } : {}),
+      };
+    }
+    const idSets: Record<string, unknown>[] = [];
+    if (query.state_id) {
+      const ids = await CandidateProfile.find({
+        domicile_state_id: new Types.ObjectId(query.state_id),
+        deleted_at: null,
+      }).distinct("user_id");
+      idSets.push({ _id: { $in: ids } });
+    }
+    if (query.degree_id) {
+      const ids = await CandidateEducation.find({
+        degree_id: new Types.ObjectId(query.degree_id),
+        deleted_at: null,
+      }).distinct("user_id");
+      idSets.push({ _id: { $in: ids } });
+    }
+    if (idSets.length > 0) filter.$and = idSets;
+    return filter;
+  }
+
+  /** Full read-only profile with matched and saved jobs. */
+  public async getCandidateDetail(userId: string) {
+    const user = Types.ObjectId.isValid(userId)
+      ? await User.findOne({ _id: userId, deleted_at: null }).lean()
+      : null;
+    if (!user) throw new AdminPanelError("Candidate not found.", 404);
+    const own = { user_id: user._id, deleted_at: null };
+
+    const [profile, educations, experiences, skills, certifications, preference, matches, saved] =
+      await Promise.all([
+        CandidateProfile.findOne(own).lean(),
+        CandidateEducation.find(own).sort({ passing_year: -1 }).lean(),
+        CandidateExperience.find(own).sort({ from: -1 }).lean(),
+        CandidateSkill.find(own).lean(),
+        CandidateCertification.find(own).lean(),
+        CandidatePreference.findOne(own).lean(),
+        JobMatch.find(own).sort({ score: -1 }).limit(50).lean(),
+        SavedJob.find(own).sort({ createdAt: -1 }).limit(50).lean(),
+      ]);
+
+    const nameMap = async (
+      model: { find: (q: object) => { select: (f: string) => { lean: () => Promise<unknown> } } },
+      ids: unknown[],
+    ) => {
+      const wanted = ids.filter(Boolean);
+      const docs = wanted.length
+        ? ((await model.find({ _id: { $in: wanted } }).select("name").lean()) as Array<{
+            _id: Types.ObjectId;
+            name: string;
+          }>)
+        : [];
+      const map = new Map(docs.map((d) => [d._id.toString(), d.name]));
+      return (id: unknown) => (id ? (map.get(String(id)) ?? null) : null);
+    };
+
+    const [state, city, category, degree, specialisation, skill, certification, orgType, role] =
+      await Promise.all([
+        nameMap(State as never, [profile?.domicile_state_id, ...(preference?.state_ids ?? [])]),
+        nameMap(City as never, [profile?.city_id]),
+        nameMap(Category as never, [profile?.category_id]),
+        nameMap(Degree as never, educations.map((e) => e.degree_id)),
+        nameMap(Specialisation as never, educations.map((e) => e.specialisation_id)),
+        nameMap(Skill as never, skills.map((s) => s.skill_id)),
+        nameMap(Certification as never, certifications.map((c) => c.certification_id)),
+        nameMap(OrganisationType as never, preference?.org_type_ids ?? []),
+        nameMap(JobRoleMaster as never, preference?.job_role_ids ?? []),
+      ]);
+
+    const jobs = await Job.find({
+      _id: { $in: [...matches, ...saved].map((row) => row.job_id) },
+      deleted_at: null,
+    })
+      .select("title status last_date")
+      .lean();
+    const jobMap = new Map(jobs.map((j) => [j._id.toString(), j]));
+    const jobRows = (rows: Array<{ job_id: Types.ObjectId; score?: number | null }>) =>
+      rows.flatMap((row) => {
+        const job = jobMap.get(row.job_id.toString());
+        return job
+          ? [{
+              id: row.job_id.toString(),
+              title: job.title,
+              status: job.status,
+              last_date: job.last_date ? job.last_date.toISOString().slice(0, 10) : null,
+              score: row.score ?? null,
+            }]
+          : [];
+      });
+
+    const day = (value: Date | null | undefined) => (value ? value.toISOString().slice(0, 10) : null);
+    const names = (ids: unknown[], lookup: (id: unknown) => string | null) =>
+      ids.map(lookup).filter((n): n is string => Boolean(n));
+
+    return {
+      id: user._id.toString(),
+      name: user.name ?? null,
+      email: user.email,
+      basic: {
+        dob: day(profile?.dob),
+        gender: profile?.gender ?? null,
+        mobile: profile?.mobile ?? null,
+        domicile_state: state(profile?.domicile_state_id),
+        city: city(profile?.city_id),
+        category: category(profile?.category_id),
+        is_pwbd: profile?.is_pwbd ?? false,
+        is_ex_serviceman: profile?.is_ex_serviceman ?? false,
+        completion_percent: profile?.completion_percent ?? 0,
+      },
+      educations: educations.map((e) => ({
+        level: e.level,
+        degree: degree(e.degree_id),
+        specialisation: specialisation(e.specialisation_id),
+        institution: e.institution,
+        passing_year: e.passing_year,
+        score: e.score ?? null,
+        score_type: e.score_type ?? null,
+        status: e.status,
+      })),
+      experiences: experiences.map((e) => ({
+        organisation: e.organisation,
+        title: e.title,
+        from: day(e.from),
+        to: day(e.to),
+        is_current: e.is_current,
+      })),
+      skills: skills.map((s) => skill(s.skill_id) ?? s.custom_name).filter(Boolean) as string[],
+      certifications: names(certifications.map((c) => c.certification_id), certification),
+      preferences: {
+        open_to_all_india: profile?.open_to_all_india ?? false,
+        states: names(preference?.state_ids ?? [], state),
+        organisation_types: names(preference?.org_type_ids ?? [], orgType),
+        job_roles: names(preference?.job_role_ids ?? [], role),
+      },
+      matched_jobs: jobRows(matches),
+      saved_jobs: jobRows(saved),
     };
   }
 
@@ -2501,18 +2695,12 @@ export class AdminPanelService {
     search?: string;
     status?: "active" | "blocked";
     onboarding_completed?: boolean;
+    state_id?: string;
+    degree_id?: string;
+    signup_from?: string;
+    signup_to?: string;
   }): Promise<string> {
-    const filter: Record<string, unknown> = { deleted_at: null };
-    if (query.search) {
-      const regex = new RegExp(escapeRegex(query.search), "i");
-      filter.$or = [{ email: regex }, { name: regex }];
-    }
-    if (query.status) {
-      filter.status = query.status;
-    }
-    if (query.onboarding_completed !== undefined) {
-      filter.onboarding_completed_at = query.onboarding_completed ? { $ne: null } : null;
-    }
+    const filter = await this.buildCandidateFilter(query);
 
     const users = await User.find(filter)
       .sort({ createdAt: -1 })

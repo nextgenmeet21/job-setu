@@ -169,6 +169,7 @@ export function createAdminPanelRouter(
     validate({ query: adminCandidatesQuerySchema }),
     controller.exportCandidates,
   );
+  router.get("/admin/candidates/:id", ...protectedMiddlewares, controller.getCandidateDetail);
   router.delete(
     "/admin/candidates/:id",
     ...protectedMiddlewares,

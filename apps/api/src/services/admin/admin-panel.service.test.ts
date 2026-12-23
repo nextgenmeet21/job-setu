@@ -1,3 +1,4 @@
+import { adminCandidatesQuerySchema } from "../../validators/admin-panel.validator.js";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { Types } from "mongoose";
 import {
@@ -421,5 +422,12 @@ describe("AdminPanelService", () => {
     expect(bounds.sevenDaysEndIst.toISOString()).toBe("2026-12-24T18:29:59.999Z");
     expect(bounds.dayKeys30).toHaveLength(30);
     expect(bounds.dayKeys30[29]).toBe("2026-12-17");
+  });
+});
+
+describe("Admin list filters", () => {
+  it("accepts candidate signup dates and rejects malformed ones", () => {
+    expect(adminCandidatesQuerySchema.safeParse({ signup_from: "2026-12-01" }).success).toBe(true);
+    expect(adminCandidatesQuerySchema.safeParse({ signup_from: "01/12/2026" }).success).toBe(false);
   });
 });

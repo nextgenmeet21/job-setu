@@ -345,6 +345,19 @@ export class AdminPanelController {
     }
   };
 
+  public getCandidateDetail = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const data = await this.service.getCandidateDetail(String(req.params.id));
+      sendSuccess(res, { data, message: "Candidate profile fetched." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
   public listCandidates = async (
     req: Request,
     res: Response,
