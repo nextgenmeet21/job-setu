@@ -335,11 +335,18 @@ export class JobsService {
 
     if (query.organization) {
       const orgRegex = new RegExp(escapeRegex(query.organization), "i");
+      const orgSlug = query.organization.toLowerCase().trim();
       const [matchingTypes, matchingOrgs] = await Promise.all([
-        OrganisationType.find({ name: orgRegex, deleted_at: null })
+        OrganisationType.find({
+          $or: [{ name: orgRegex }, { slug: orgSlug }],
+          deleted_at: null,
+        })
           .select("_id")
           .lean(),
-        Organisation.find({ name: orgRegex, deleted_at: null })
+        Organisation.find({
+          $or: [{ name: orgRegex }, { slug: orgSlug }],
+          deleted_at: null,
+        })
           .select("_id")
           .lean(),
       ]);
@@ -373,10 +380,16 @@ export class JobsService {
 
     if (query.location && !/pan india/i.test(query.location)) {
       const stateRegex = new RegExp(escapeRegex(query.location), "i");
-      const states = await State.find({ name: stateRegex, deleted_at: null })
+      const stateSlug = query.location.toLowerCase().trim();
+      const states = await State.find({
+        $or: [{ name: stateRegex }, { slug: stateSlug }],
+        deleted_at: null,
+      })
         .select("_id")
         .lean();
-      if (states.length > 0) {
+      if (states.length === 0) {
+        filter._id = { $in: [] };
+      } else {
         const jobStateRows = await JobState.find({
           state_id: { $in: states.map((s) => s._id) },
           deleted_at: null,
@@ -389,11 +402,20 @@ export class JobsService {
     }
 
     if (query.qualification) {
-      const degRegex = new RegExp(escapeRegex(query.qualification.split("(")[0].trim()), "i");
-      const degrees = await Degree.find({ name: degRegex, deleted_at: null })
+      const degRegex = new RegExp(
+        escapeRegex(query.qualification.split("(")[0].trim()),
+        "i",
+      );
+      const degSlug = query.qualification.toLowerCase().trim();
+      const degrees = await Degree.find({
+        $or: [{ name: degRegex }, { slug: degSlug }],
+        deleted_at: null,
+      })
         .select("_id")
         .lean();
-      if (degrees.length > 0) {
+      if (degrees.length === 0) {
+        filter._id = { $in: [] };
+      } else {
         const jdRows = await JobDegree.find({
           degree_id: { $in: degrees.map((d) => d._id) },
           deleted_at: null,
@@ -414,10 +436,16 @@ export class JobsService {
 
     if (query.category) {
       const catRegex = new RegExp(escapeRegex(query.category), "i");
-      const roles = await JobRoleMaster.find({ name: catRegex, deleted_at: null })
+      const catSlug = query.category.toLowerCase().trim();
+      const roles = await JobRoleMaster.find({
+        $or: [{ name: catRegex }, { slug: catSlug }],
+        deleted_at: null,
+      })
         .select("_id")
         .lean();
-      if (roles.length > 0) {
+      if (roles.length === 0) {
+        filter._id = { $in: [] };
+      } else {
         const jrRows = await JobRoleLink.find({
           job_role_id: { $in: roles.map((r) => r._id) },
           deleted_at: null,

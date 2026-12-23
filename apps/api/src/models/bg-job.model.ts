@@ -2,7 +2,11 @@ import mongoose, { Schema } from "mongoose";
 
 const bgJobSchema = new Schema(
   {
-    type: { type: String, required: true, enum: ["csv_import"] },
+    type: {
+      type: String,
+      required: true,
+      enum: ["csv_import", "broadcast_send", "deadline_reminders"],
+    },
     payload: { type: Schema.Types.Mixed, default: null },
     status: {
       type: String,

@@ -1,0 +1,294 @@
+import { Types } from "mongoose";
+import { ActivityLog, Page, Setting } from "../../models/index.js";
+import { sanitizeJobHtml } from "../../utils/sanitize-job-html.js";
+import { mailerService } from "../email/mailer.service.js";
+import { renderNotificationEmail } from "../email/email-template.js";
+import { revalidateWebCache } from "../jobs/revalidate-web.js";
+
+export interface SiteSettingsData {
+  site_name: string;
+  logo_url: string;
+  tagline: string;
+  support_email: string;
+  disclaimer_text: string;
+  social_links: {
+    facebook: string;
+    twitter: string;
+    linkedin: string;
+    telegram: string;
+    instagram: string;
+    youtube: string;
+  };
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
+  site_name: "Job Setu",
+  logo_url: "/job-setu-logo.png",
+  tagline: "Indian Government IT Jobs Discovery Platform",
+  support_email: "support@jobsetu.in",
+  disclaimer_text:
+    "Job Setu is an independent platform and is not affiliated with any government department. Always verify recruitment notices on the hiring organisation's official portal.",
+  social_links: {
+    facebook: "",
+    twitter: "",
+    linkedin: "",
+    telegram: "",
+    instagram: "",
+    youtube: "",
+  },
+};
+
+export const STATIC_PAGE_SLUGS = [
+  "about",
+  "privacy",
+  "terms",
+  "disclaimer",
+  "contact",
+] as const;
+
+export type StaticPageSlug = (typeof STATIC_PAGE_SLUGS)[number];
+
+export interface StaticPageRecord {
+  slug: StaticPageSlug;
+  title: string;
+  content: string;
+  meta_title: string | null;
+  meta_description: string | null;
+  status: "draft" | "published";
+  updated_at: string | null;
+}
+
+const DEFAULT_STATIC_PAGES: Record<
+  StaticPageSlug,
+  { title: string; content: string; meta_description: string }
+> = {
+  about: {
+    title: "About Job Setu",
+    meta_description:
+      "Learn how Job Setu helps IT candidates discover verified Government, PSU, and Public Sector Bank jobs across India.",
+    content:
+      "<p><strong>Job Setu</strong> is an independent Indian Government IT Job Discovery Platform built to help software developers, network engineers, cybersecurity analysts, and IT officers track verified public-sector recruitment drives in one place.</p><p>We aggregate notifications strictly from official central and state recruitment portals (.gov.in / .nic.in), Public Sector Undertakings (PSUs), and Public Sector Banks, and help candidates match eligibility criteria against their academic profile.</p>",
+  },
+  privacy: {
+    title: "Privacy Policy",
+    meta_description:
+      "How Job Setu collects, stores, protects, and deletes candidate personal data in compliance with the DPDP Act 2023.",
+    content:
+      "<p>Job Setu respects your privacy and processes candidate profile details, education records, and resumes strictly to compute job eligibility and deliver requested job alerts.</p><p>Resumes are stored privately with short-lived signed downloads. In line with the <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong>, you can edit your profile anytime or request account deletion from your Profile settings (triggering immediate session revocation and a 30-day soft-deletion grace period before permanent purge).</p>",
+  },
+  terms: {
+    title: "Terms of Service",
+    meta_description: "Terms of using the Job Setu Government IT job discovery platform.",
+    content:
+      "<p>By creating an account or browsing Job Setu, you agree to provide accurate academic and eligibility details and to verify every recruitment deadline and instruction directly on the official hiring department website before applying.</p><p>Job Setu does not charge any fee to browse notifications or apply on official portals.</p>",
+  },
+  disclaimer: {
+    title: "Official Sources & Disclaimer",
+    meta_description:
+      "Important independence disclaimer: Job Setu is not affiliated with any government department.",
+    content:
+      "<p><strong>Important Disclaimer:</strong> Job Setu is an independent private platform and is <strong>not affiliated with, endorsed by, or owned by any Central or State Government ministry, department, PSU, or recruitment commission</strong>.</p><p>While we strive to structure official gazettes and recruitment PDFs accurately, candidates must always read and rely upon the official recruitment advertisement hosted on the respective organisation&apos;s official website.</p>",
+  },
+  contact: {
+    title: "Contact Us",
+    meta_description:
+      "Reach the Job Setu support team for notification corrections, data privacy requests, or technical feedback.",
+    content:
+      "<p>Have a correction for an official notification, feedback on eligibility matching, or a DPDP privacy inquiry?</p><p>Write to our support desk at <strong>support@jobsetu.in</strong>. We review reported links and candidate support requests every business day.</p>",
+  },
+};
+
+export class SettingsService {
+  public async getPublicConfig(): Promise<SiteSettingsData> {
+    const row = await Setting.findOne({
+      key: "site_config",
+      deleted_at: null,
+    }).lean();
+
+    const stored =
+      row?.value && typeof row.value === "object"
+        ? (row.value as Partial<SiteSettingsData>)
+        : {};
+
+    return {
+      site_name:
+        typeof stored.site_name === "string" && stored.site_name.trim()
+          ? stored.site_name
+          : DEFAULT_SITE_SETTINGS.site_name,
+      logo_url:
+        typeof stored.logo_url === "string" && stored.logo_url.trim()
+          ? stored.logo_url
+          : DEFAULT_SITE_SETTINGS.logo_url,
+      tagline:
+        typeof stored.tagline === "string" && stored.tagline.trim()
+          ? stored.tagline
+          : DEFAULT_SITE_SETTINGS.tagline,
+      support_email:
+        typeof stored.support_email === "string" && stored.support_email.trim()
+          ? stored.support_email
+          : DEFAULT_SITE_SETTINGS.support_email,
+      disclaimer_text:
+        typeof stored.disclaimer_text === "string" && stored.disclaimer_text.trim()
+          ? stored.disclaimer_text
+          : DEFAULT_SITE_SETTINGS.disclaimer_text,
+      social_links: {
+        ...DEFAULT_SITE_SETTINGS.social_links,
+        ...(stored.social_links ?? {}),
+      },
+    };
+  }
+
+  public async updateAdminSettings(
+    adminId: Types.ObjectId | string,
+    payload: SiteSettingsData,
+  ): Promise<SiteSettingsData> {
+    await Setting.findOneAndUpdate(
+      { key: "site_config", deleted_at: null },
+      {
+        $set: {
+          key: "site_config",
+          group: "general",
+          description: "Global site branding, contact email, social URLs, and disclaimer",
+          value: payload,
+          deleted_at: null,
+        },
+      },
+      { upsert: true, returnDocument: "after" },
+    ).exec();
+
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "update",
+      subject_type: "Setting",
+      description: `Updated site settings (${payload.site_name})`,
+    });
+
+    void revalidateWebCache();
+    return this.getPublicConfig();
+  }
+
+  public async sendSmtpTestEmail(
+    adminId: Types.ObjectId | string,
+    toEmail: string,
+  ): Promise<{ messageId: string }> {
+    const config = await this.getPublicConfig();
+    const tpl = renderNotificationEmail({
+      title: `${config.site_name} SMTP Test Email`,
+      message: `Your SMTP mail server configuration for ${config.site_name} is working properly. Transactional OTPs, broadcast updates, and deadline reminders can be delivered.`,
+    });
+
+    const result = await mailerService.sendEmail({
+      to: toEmail,
+      subject: tpl.subject,
+      html: tpl.html,
+      text: tpl.text,
+    });
+
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "create",
+      subject_type: "Setting",
+      description: `Sent SMTP test email to ${toEmail}`,
+    });
+
+    return { messageId: result.messageId };
+  }
+
+  public async listAdminPages(): Promise<StaticPageRecord[]> {
+    const rows = await Page.find({
+      slug: { $in: [...STATIC_PAGE_SLUGS] },
+      deleted_at: null,
+    }).lean();
+
+    const bySlug = new Map(rows.map((r) => [r.slug, r]));
+    return STATIC_PAGE_SLUGS.map((slug) => {
+      const saved = bySlug.get(slug);
+      const fallback = DEFAULT_STATIC_PAGES[slug];
+      return {
+        slug,
+        title: saved?.title ?? fallback.title,
+        content: saved?.content ?? fallback.content,
+        meta_title: saved?.meta_title ?? fallback.title,
+        meta_description: saved?.meta_description ?? fallback.meta_description,
+        status: saved ? (saved.status as "draft" | "published") : "published",
+        updated_at: saved?.updatedAt ? saved.updatedAt.toISOString() : null,
+      };
+    });
+  }
+
+  public async getPublicPageBySlug(slug: string): Promise<StaticPageRecord | null> {
+    const normalized = slug.toLowerCase().trim() as StaticPageSlug;
+    if (!STATIC_PAGE_SLUGS.includes(normalized)) return null;
+
+    const saved = await Page.findOne({
+      slug: normalized,
+      deleted_at: null,
+    }).lean();
+
+    const fallback = DEFAULT_STATIC_PAGES[normalized];
+    if (saved && saved.status === "draft") {
+      return null;
+    }
+
+    return {
+      slug: normalized,
+      title: saved?.title ?? fallback.title,
+      content: saved?.content ?? fallback.content,
+      meta_title: saved?.meta_title ?? fallback.title,
+      meta_description: saved?.meta_description ?? fallback.meta_description,
+      status: "published",
+      updated_at: saved?.updatedAt ? saved.updatedAt.toISOString() : null,
+    };
+  }
+
+  public async updateAdminPage(
+    adminId: Types.ObjectId | string,
+    slug: StaticPageSlug,
+    input: {
+      title: string;
+      content: string;
+      meta_title?: string | null;
+      meta_description?: string | null;
+      status: "draft" | "published";
+    },
+  ): Promise<StaticPageRecord> {
+    const cleanHtml = sanitizeJobHtml(input.content);
+    const updated = await Page.findOneAndUpdate(
+      { slug, deleted_at: null },
+      {
+        $set: {
+          slug,
+          title: input.title.trim(),
+          content: cleanHtml,
+          meta_title: input.meta_title?.trim() || null,
+          meta_description: input.meta_description?.trim() || null,
+          status: input.status,
+          published_at: input.status === "published" ? new Date() : null,
+          deleted_at: null,
+        },
+      },
+      { upsert: true, returnDocument: "after" },
+    ).lean();
+
+    await ActivityLog.create({
+      admin_id: new Types.ObjectId(adminId),
+      action: "update",
+      subject_type: "Page",
+      subject_id: updated._id,
+      description: `Updated static page "/${slug}" (${input.status})`,
+    });
+
+    void revalidateWebCache();
+    return {
+      slug,
+      title: updated.title,
+      content: updated.content,
+      meta_title: updated.meta_title ?? null,
+      meta_description: updated.meta_description ?? null,
+      status: updated.status as "draft" | "published",
+      updated_at: updated.updatedAt ? updated.updatedAt.toISOString() : null,
+    };
+  }
+}
+
+export const settingsService = new SettingsService();

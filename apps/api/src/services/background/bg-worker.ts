@@ -1,13 +1,15 @@
 import { BgJob } from "../../models/bg-job.model.js";
+import { Broadcast } from "../../models/broadcast.model.js";
 import { CsvImport } from "../../models/csv-import.model.js";
 import { AdminPanelService } from "../admin/admin-panel.service.js";
+import { notificationsService } from "../notifications/notifications.service.js";
 import { logger } from "../../utils/logger.js";
 
 const STALE_AFTER_MS = 10 * 60 * 1000;
 const HEARTBEAT_MS = 60 * 1000;
 const POLL_MS = 5000;
 
-/** A job whose worker died is failed, not retried: re-running a CSV can duplicate rows. */
+/** A job whose worker died is failed, not retried: re-running a CSV or broadcast can duplicate delivery. */
 async function failStaleJobs(): Promise<void> {
   for (;;) {
     const stale = await BgJob.findOneAndUpdate(
@@ -15,8 +17,13 @@ async function failStaleJobs(): Promise<void> {
       { $set: { status: "failed", error: "Worker stopped before finishing.", payload: null } },
     ).lean();
     if (!stale) return;
-    const importId = (stale.payload as { import_id?: string } | null)?.import_id;
-    if (importId) await CsvImport.updateOne({ _id: importId }, { $set: { status: "failed" } });
+    const payload = stale.payload as { import_id?: string; broadcast_id?: string } | null;
+    if (payload?.import_id) {
+      await CsvImport.updateOne({ _id: payload.import_id }, { $set: { status: "failed" } });
+    }
+    if (payload?.broadcast_id) {
+      await Broadcast.updateOne({ _id: payload.broadcast_id }, { $set: { status: "failed" } });
+    }
   }
 }
 
@@ -37,13 +44,25 @@ export async function processNextBgJob(
   }, HEARTBEAT_MS);
 
   try {
-    await service.runQueuedCsvImport(
-      job.payload as Parameters<AdminPanelService["runQueuedCsvImport"]>[0],
-    );
+    if (job.type === "broadcast_send") {
+      await notificationsService.runQueuedBroadcast(
+        job.payload as Parameters<typeof notificationsService.runQueuedBroadcast>[0],
+      );
+    } else if (job.type === "deadline_reminders") {
+      await notificationsService.runDeadlineReminders();
+    } else {
+      await service.runQueuedCsvImport(
+        job.payload as Parameters<AdminPanelService["runQueuedCsvImport"]>[0],
+      );
+    }
     await BgJob.updateOne({ _id: job._id }, { $set: { status: "completed", payload: null } });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     logger.error({ context: "BG_JOBS", err: message }, "Background job failed");
+    const payload = job.payload as { broadcast_id?: string } | null;
+    if (payload?.broadcast_id) {
+      await Broadcast.updateOne({ _id: payload.broadcast_id }, { $set: { status: "failed" } });
+    }
     await BgJob.updateOne(
       { _id: job._id },
       { $set: { status: "failed", error: message, payload: null } },

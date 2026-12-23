@@ -137,7 +137,7 @@ export default function JobDetailView({ slug }: { slug: string }) {
   };
 
   const applyTarget = job?.apply_url || job?.notification_url || job?.official_website;
-  const backHref = portalUser ? "/dashboard#jobs" : "/#latest-jobs";
+  const backHref = portalUser ? "/dashboard/jobs" : "/#latest-jobs";
   const backLabel = portalUser
     ? "Back to Candidate Dashboard"
     : "Back to Latest Government IT Jobs";

@@ -19,8 +19,10 @@ import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertCircle,
+  Bell,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   UserCog,
   BriefcaseBusiness,
   Building2,
@@ -94,6 +96,8 @@ import { CandidateListFilters, JobListFilters } from "./ListFilters";
 import { CandidateDetailModal } from "./CandidateDetailModal";
 import { AdminDashboardOverview } from "@/features/admin/components/AdminDashboardOverview";
 import { AdminJobModal } from "@/features/admin/components/AdminJobModal";
+import { AdminNotificationsManager } from "@/features/admin/components/AdminNotificationsManager";
+import { AdminSiteSettingsManager } from "@/features/admin/components/AdminSiteSettingsManager";
 import { AdminUsersManager } from "@/features/admin/components/AdminUsersManager";
 import { AmbientBackground } from "@/features/admin/components/shell/AmbientBackground";
 import { AdminTopBar } from "@/features/admin/components/shell/AdminTopBar";
@@ -119,8 +123,10 @@ type AdminTab =
   | "master"
   | "csv"
   | "candidates"
+  | "notifications"
   | "admin-users"
   | "activity"
+  | "settings"
   | "profile";
 
 const NAV_ITEMS: Array<{
@@ -134,8 +140,10 @@ const NAV_ITEMS: Array<{
   { id: "master", label: "Master Data", icon: Database },
   { id: "csv", label: "CSV Import", icon: FileSpreadsheet },
   { id: "candidates", label: "Candidates", icon: Users },
+  { id: "notifications", label: "Notifications", icon: Bell },
   { id: "admin-users", label: "Admin Users", icon: ShieldCheck },
   { id: "activity", label: "Activity Logs", icon: Activity },
+  { id: "settings", label: "Site Settings", icon: Settings },
   { id: "profile", label: "My Profile", icon: UserCog },
 ];
 
@@ -145,8 +153,10 @@ const PAGE_HEADINGS: Record<Exclude<AdminTab, "overview">, [string, string]> = {
   master: ["Master Data", "Manage the lookup values used across jobs and profiles"],
   csv: ["CSV Import", "Validate and import jobs in bulk"],
   candidates: ["Candidates", "View and manage registered users"],
+  notifications: ["Notifications", "Send targeted email & push broadcasts to candidates"],
   "admin-users": ["Admin Users", "Create and manage admin accounts and roles"],
   activity: ["Activity Logs", "See what admins and users have been doing"],
+  settings: ["Site Settings", "Manage site branding, SMTP test mail, and static pages"],
   profile: ["My Profile", "Manage your account details and password"],
 };
 
@@ -157,8 +167,10 @@ const VALID_TABS = new Set<AdminTab>([
   "master",
   "csv",
   "candidates",
+  "notifications",
   "admin-users",
   "activity",
+  "settings",
   "profile",
 ]);
 
@@ -1452,6 +1464,17 @@ export function AdminWorkspace() {
               onRetry={() => void loadOverviewAndMaster()}
               onNavigateUrl={handleDashboardNavigateUrl}
             />
+          )}
+
+          {tab === "notifications" && (
+            <AdminNotificationsManager
+              lookups={lookups}
+              onNotify={setStatusMsg}
+            />
+          )}
+
+          {tab === "settings" && (
+            <AdminSiteSettingsManager onNotify={setStatusMsg} />
           )}
 
           {/* JOBS TAB */}

@@ -14,6 +14,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   ShieldCheck,
   UserCheck,
   X,
@@ -32,7 +33,8 @@ export type PortalNavKey =
   | "saved"
   | "alerts"
   | "profile"
-  | "checklist";
+  | "checklist"
+  | "settings";
 
 interface PortalNavItem {
   key: PortalNavKey;
@@ -46,7 +48,7 @@ const PORTAL_NAV_ITEMS: PortalNavItem[] = [
   { key: "dashboard", href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   {
     key: "jobs",
-    href: "/dashboard#jobs",
+    href: "/dashboard/jobs",
     label: "Eligible Jobs",
     icon: BriefcaseBusiness,
     badgeKey: "matched",
@@ -60,7 +62,7 @@ const PORTAL_NAV_ITEMS: PortalNavItem[] = [
   },
   {
     key: "alerts",
-    href: "/dashboard#alerts",
+    href: "/dashboard/alerts",
     label: "Closing Soon Alerts",
     icon: Bell,
     badgeKey: "closing",
@@ -68,9 +70,15 @@ const PORTAL_NAV_ITEMS: PortalNavItem[] = [
   { key: "profile", href: "/profile", label: "Profile & Resume", icon: UserCheck },
   {
     key: "checklist",
-    href: "/dashboard#checklist",
+    href: "/dashboard/checklist",
     label: "Profile Checklist",
     icon: FileText,
+  },
+  {
+    key: "settings",
+    href: "/settings/notifications",
+    label: "Notification Settings",
+    icon: Settings,
   },
 ];
 

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { RequestHandler, Router as ExpressRouter } from "express";
+import { z } from "zod";
 import {
   adminPanelController,
   type AdminPanelController,
@@ -220,6 +221,79 @@ export function createAdminPanelRouter(
     ...protectedMiddlewares,
     validate({ params: adminMasterIdParamSchema }),
     controller.deleteMasterItem,
+  );
+
+  // Notifications Broadcast & History (AD6)
+  router.get("/admin/notifications", ...protectedMiddlewares, controller.listNotifications);
+  router.post(
+    "/admin/notifications",
+    ...protectedMiddlewares,
+    validate({
+      body: z.object({
+        title: z.string().trim().min(2).max(160),
+        message: z.string().trim().min(2).max(2000),
+        channels: z.array(z.enum(["push", "email"])).min(1).max(2),
+        audience: z.enum(["all", "filtered"]).default("all"),
+        filters: z
+          .object({
+            state_id: z.string().nullable().optional(),
+            degree_id: z.string().nullable().optional(),
+            job_role_id: z.string().nullable().optional(),
+          })
+          .nullable()
+          .optional(),
+        setting_type: z
+          .enum(["job_alerts", "deadline_reminders", "announcements", "marketing"])
+          .optional(),
+      }),
+    }),
+    controller.createBroadcast,
+  );
+
+  // Site Settings & Static Pages (AD8)
+  router.get("/admin/settings", ...protectedMiddlewares, controller.getSettings);
+  router.put(
+    "/admin/settings",
+    ...protectedMiddlewares,
+    validate({
+      body: z.object({
+        site_name: z.string().trim().min(2).max(80),
+        logo_url: z.string().trim().max(500).default("/job-setu-logo.png"),
+        tagline: z.string().trim().max(200),
+        support_email: z.email().max(160),
+        disclaimer_text: z.string().trim().max(1000),
+        social_links: z.object({
+          facebook: z.string().trim().max(300).default(""),
+          twitter: z.string().trim().max(300).default(""),
+          linkedin: z.string().trim().max(300).default(""),
+          telegram: z.string().trim().max(300).default(""),
+          instagram: z.string().trim().max(300).default(""),
+          youtube: z.string().trim().max(300).default(""),
+        }),
+      }),
+    }),
+    controller.updateSettings,
+  );
+  router.post(
+    "/admin/settings/test-email",
+    ...protectedMiddlewares,
+    validate({ body: z.object({ to: z.email() }) }),
+    controller.sendTestEmail,
+  );
+  router.get("/admin/pages", ...protectedMiddlewares, controller.listPages);
+  router.put(
+    "/admin/pages/:slug",
+    ...protectedMiddlewares,
+    validate({
+      body: z.object({
+        title: z.string().trim().min(2).max(160),
+        content: z.string().max(40000),
+        meta_title: z.string().trim().max(180).nullable().optional(),
+        meta_description: z.string().trim().max(350).nullable().optional(),
+        status: z.enum(["draft", "published"]).default("published"),
+      }),
+    }),
+    controller.updatePage,
   );
 
   return router;

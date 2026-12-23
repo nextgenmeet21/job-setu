@@ -112,7 +112,7 @@ export default function SavedJobsView() {
               Tap the bookmark icon on any Government IT notification to save it here.
             </p>
             <Link
-              href="/dashboard#jobs"
+              href="/dashboard/jobs"
               className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
             >
               Browse Latest Jobs

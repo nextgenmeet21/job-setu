@@ -1,4 +1,5 @@
 import { processNextBgJob } from "../services/background/bg-worker.js";
+import { notificationsService } from "../services/notifications/notifications.service.js";
 import { Router } from "express";
 import type { Request, Response, NextFunction, Router as ExpressRouter } from "express";
 import { authService, AuthService } from "../services/auth/index.js";
@@ -184,6 +185,29 @@ export function createInternalRouter(
   };
   router.get("/internal/cron/process-bg-jobs", cronAuth, bgJobsHandler);
   router.post("/internal/cron/process-bg-jobs", cronAuth, bgJobsHandler);
+
+  // Saved-job closing deadline reminders (3 days & 1 day before last_date)
+  const deadlineRemindersHandler = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const result = await notificationsService.runDeadlineReminders();
+      sendSuccess(
+        res,
+        {
+          data: result,
+          message: `Deadline reminders checked: ${result.reminders_sent} sent, ${result.reminders_failed} failed.`,
+        },
+        200,
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+  router.get("/internal/cron/deadline-reminders", cronAuth, deadlineRemindersHandler);
+  router.post("/internal/cron/deadline-reminders", cronAuth, deadlineRemindersHandler);
 
   // Machine-to-machine manual recovery endpoint
   router.post(

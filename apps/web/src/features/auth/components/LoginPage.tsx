@@ -22,11 +22,49 @@ import { OtpModal } from "@/features/auth/components/OtpModal";
 import {
   AuthApiError,
   getAuthenticatedCandidate,
+  loginWithAppleIdToken,
+  loginWithGoogleIdToken,
   logoutCandidate,
   requestEmailOtp,
   type AuthUser,
   type VerifyOtpResult,
 } from "@/features/auth/services/auth.service";
+
+interface GoogleAccountsApi {
+  id: {
+    initialize: (cfg: {
+      client_id: string;
+      callback: (response: { credential?: string }) => void;
+    }) => void;
+    prompt: (cb?: (notification: { isNotDisplayed?: () => boolean; isSkippedMoment?: () => boolean }) => void) => void;
+    renderButton: (el: HTMLElement, options: Record<string, unknown>) => void;
+  };
+}
+
+interface AppleIdApi {
+  auth: {
+    init: (cfg: Record<string, unknown>) => void;
+    signIn: () => Promise<{
+      authorization?: { id_token?: string };
+      user?: { name?: { firstName?: string; lastName?: string } };
+    }>;
+  };
+}
+
+function loadExternalScript(src: string): Promise<void> {
+  if (typeof document === "undefined") return Promise.reject(new Error("No document"));
+  const existing = document.querySelector(`script[src="${src}"]`);
+  if (existing) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.appendChild(script);
+  });
+}
 
 const floatingItems = [
   {
@@ -114,6 +152,9 @@ export default function LoginPage() {
   const [emailError, setEmailError] = useState<string | null>(null);
   const [socialNotice, setSocialNotice] = useState<string | null>(null);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isSocialLoading, setIsSocialLoading] = useState<"google" | "apple" | null>(
+    null,
+  );
 
   // OTP Modal state
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
@@ -375,36 +416,148 @@ export default function LoginPage() {
               {/* Google Login */}
               <button
                 type="button"
-                onClick={() =>
-                  setSocialNotice(
-                    "Google Sign-In requires Google OAuth client configuration. Please sign in with Email OTP below.",
-                  )
-                }
-                className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 transition hover:border-blue-400 hover:bg-blue-50/50 sm:text-base"
+                disabled={isSocialLoading !== null}
+                onClick={() => {
+                  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
+                  if (!clientId) {
+                    setSocialNotice(
+                      "Google Sign-In requires NEXT_PUBLIC_GOOGLE_CLIENT_ID configuration. Please sign in with Email OTP below.",
+                    );
+                    return;
+                  }
+                  setSocialNotice(null);
+                  setIsSocialLoading("google");
+                  void loadExternalScript("https://accounts.google.com/gsi/client")
+                    .then(() => {
+                      const g = (
+                        window as unknown as {
+                          google?: { accounts?: GoogleAccountsApi };
+                        }
+                      ).google?.accounts;
+                      if (!g) {
+                        throw new Error("Google Identity Services did not initialize.");
+                      }
+                      g.id.initialize({
+                        client_id: clientId,
+                        callback: (resp) => {
+                          if (!resp.credential) {
+                            setIsSocialLoading(null);
+                            setSocialNotice("Google sign-in did not return a token.");
+                            return;
+                          }
+                          void loginWithGoogleIdToken(resp.credential)
+                            .then((res) => {
+                              setAuthenticatedUser(res.user);
+                              router.replace(
+                                resolvePostAuthPath(res.onboarding_completed, nextIntent),
+                              );
+                            })
+                            .catch((err: unknown) => {
+                              setSocialNotice(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Google sign-in failed.",
+                              );
+                            })
+                            .finally(() => setIsSocialLoading(null));
+                        },
+                      });
+                      g.id.prompt((notif) => {
+                        if (notif.isNotDisplayed?.() || notif.isSkippedMoment?.()) {
+                          setIsSocialLoading(null);
+                          setSocialNotice(
+                            "Google prompt was dismissed or blocked by browser settings. You can sign in using Email OTP below.",
+                          );
+                        }
+                      });
+                    })
+                    .catch((err: unknown) => {
+                      setIsSocialLoading(null);
+                      setSocialNotice(
+                        err instanceof Error
+                          ? err.message
+                          : "Unable to load Google Sign-In.",
+                      );
+                    });
+                }}
+                className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 transition hover:border-blue-400 hover:bg-blue-50/50 disabled:opacity-60 sm:text-base"
               >
-                <GoogleIcon />
+                {isSocialLoading === "google" ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+                ) : (
+                  <GoogleIcon />
+                )}
                 Continue with Google
               </button>
 
               {/* Apple Login */}
               <button
                 type="button"
-                onClick={() =>
-                  setSocialNotice(
-                    "Sign in with Apple requires Apple Services ID configuration. Please sign in with Email OTP below.",
+                disabled={isSocialLoading !== null}
+                onClick={() => {
+                  const clientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID?.trim();
+                  if (!clientId) {
+                    setSocialNotice(
+                      "Sign in with Apple requires NEXT_PUBLIC_APPLE_CLIENT_ID configuration. Please sign in with Email OTP below.",
+                    );
+                    return;
+                  }
+                  setSocialNotice(null);
+                  setIsSocialLoading("apple");
+                  void loadExternalScript(
+                    "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js",
                   )
-                }
-                className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 transition hover:border-slate-500 hover:bg-slate-50 sm:text-base"
+                    .then(async () => {
+                      const apple = (window as unknown as { AppleID?: AppleIdApi })
+                        .AppleID;
+                      if (!apple) {
+                        throw new Error("Apple Sign-In SDK unavailable.");
+                      }
+                      apple.auth.init({
+                        clientId,
+                        scope: "name email",
+                        redirectURI: window.location.origin + "/login",
+                        usePopup: true,
+                      });
+                      const resp = await apple.auth.signIn();
+                      const idToken = resp.authorization?.id_token;
+                      if (!idToken) {
+                        throw new Error("Apple did not return an identity token.");
+                      }
+                      const res = await loginWithAppleIdToken({
+                        identity_token: idToken,
+                        first_name: resp.user?.name?.firstName,
+                        last_name: resp.user?.name?.lastName,
+                      });
+                      setAuthenticatedUser(res.user);
+                      router.replace(
+                        resolvePostAuthPath(res.onboarding_completed, nextIntent),
+                      );
+                    })
+                    .catch((err: unknown) => {
+                      setSocialNotice(
+                        err instanceof Error
+                          ? err.message
+                          : "Apple sign-in was cancelled or failed.",
+                      );
+                    })
+                    .finally(() => setIsSocialLoading(null));
+                }}
+                className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 transition hover:border-slate-500 hover:bg-slate-50 disabled:opacity-60 sm:text-base"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="21"
-                  height="21"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M16.37 12.04c.02 2.08 1.83 2.77 1.85 2.78-.02.05-.29 1.01-.96 2-.58.86-1.19 1.71-2.14 1.73-.93.02-1.23-.56-2.29-.56-1.05 0-1.38.54-2.26.58-.91.03-1.6-.93-.88-1.79-1.19-1.72-2.1-4.87-.88-7 .6-1.05 1.67-1.71 2.83-1.73.88-.02 1.71.61 2.26.61.54 0 1.56-.75 2.63-.64.45.02 1.71.18 2.52 1.38-.06.04-1.51.88-1.48 2.64ZM14.7 6.44c.48-.58.81-1.38.72-2.18-.69.03-1.53.46-2.03 1.04-.45.52-.84 1.34-.73 2.12.77.06 1.56-.39 2.04-.98Z" />
-                </svg>
+                {isSocialLoading === "apple" ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="21"
+                    height="21"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M16.37 12.04c.02 2.08 1.83 2.77 1.85 2.78-.02.05-.29 1.01-.96 2-.58.86-1.19 1.71-2.14 1.73-.93.02-1.23-.56-2.29-.56-1.05 0-1.38.54-2.26.58-.91.03-1.6-.93-.88-1.79-1.19-1.72-2.1-4.87-.88-7 .6-1.05 1.67-1.71 2.83-1.73.88-.02 1.71.61 2.26.61.54 0 1.56-.75 2.63-.64.45.02 1.71.18 2.52 1.38-.06.04-1.51.88-1.48 2.64ZM14.7 6.44c.48-.58.81-1.38.72-2.18-.69.03-1.53.46-2.03 1.04-.45.52-.84 1.34-.73 2.12.77.06 1.56-.39 2.04-.98Z" />
+                  </svg>
+                )}
                 Continue with Apple
               </button>
 

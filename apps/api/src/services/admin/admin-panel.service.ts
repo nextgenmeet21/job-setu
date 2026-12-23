@@ -26,6 +26,7 @@ import {
   CandidatePreference,
   JobSpecialisation,
   JobState,
+  Notification,
   Organisation,
   OrganisationType,
   QualificationLevel,
@@ -487,6 +488,10 @@ export class AdminPanelService {
       topSavedAgg,
       recentLogs,
       signupsAgg,
+      emailSentToday,
+      pushSentToday,
+      notificationFailedToday,
+      failedBgJobs,
     ] = await Promise.all([
       User.countDocuments({ deleted_at: null }),
       User.countDocuments({ deleted_at: null, createdAt: { $gte: bounds.todayStartIst } }),
@@ -558,6 +563,24 @@ export class AdminPanelService {
           },
         },
       ]),
+      Notification.countDocuments({
+        deleted_at: null,
+        channel: "email",
+        delivery_status: "sent",
+        createdAt: { $gte: bounds.todayStartIst },
+      }),
+      Notification.countDocuments({
+        deleted_at: null,
+        channel: "push",
+        delivery_status: "sent",
+        createdAt: { $gte: bounds.todayStartIst },
+      }),
+      Notification.countDocuments({
+        deleted_at: null,
+        delivery_status: "failed",
+        createdAt: { $gte: bounds.todayStartIst },
+      }),
+      BgJob.countDocuments({ status: "failed" }),
     ]);
 
     const masterTotal = masterCounts.reduce((sum, count) => sum + count, 0);
@@ -633,6 +656,12 @@ export class AdminPanelService {
         drafts: draftJobs,
         failed_imports: failedImports,
         incomplete_listings: incompleteJobs,
+        failed_bg_jobs: failedBgJobs,
+      },
+      notifications_today: {
+        email_sent: emailSentToday,
+        push_sent: pushSentToday,
+        failed: notificationFailedToday,
       },
       signups_30d: signups30d,
       top_saved_jobs: topSavedAgg

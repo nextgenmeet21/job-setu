@@ -40,6 +40,12 @@ export interface AdminDashboardStats {
     drafts: number;
     failed_imports: number;
     incomplete_listings: number;
+    failed_bg_jobs?: number;
+  };
+  notifications_today?: {
+    email_sent: number;
+    push_sent: number;
+    failed: number;
   };
   signups_30d?: Array<{
     date: string;
@@ -959,5 +965,146 @@ export async function bulkAdminJobAction(
     "/api/v1/admin/jobs/bulk",
     { method: "POST", body: JSON.stringify({ ids, action }) },
   );
+  return res.data;
+}
+
+export interface AdminBroadcastItem {
+  id: string;
+  title: string;
+  message: string;
+  channels: Array<"push" | "email">;
+  audience: "all" | "filtered";
+  filters: {
+    state_id?: string | null;
+    degree_id?: string | null;
+    job_role_id?: string | null;
+  } | null;
+  status: string;
+  delivery_counts: {
+    targeted: number;
+    email_sent: number;
+    email_failed: number;
+    push_sent: number;
+    push_failed: number;
+    skipped_quiet_hours: number;
+  };
+  sent_at: string | null;
+  created_at: string | null;
+}
+
+export async function fetchAdminBroadcasts(page = 1): Promise<{
+  items: AdminBroadcastItem[];
+  today_summary: { email_sent: number; push_sent: number; failed: number };
+  meta: PaginationMeta;
+}> {
+  const res = await adminFetchJson<AdminBroadcastItem[]>(
+    `/api/v1/admin/notifications?page=${page}&per_page=20`,
+  );
+  const raw = res as unknown as {
+    data: AdminBroadcastItem[];
+    today_summary?: { email_sent: number; push_sent: number; failed: number };
+    meta: PaginationMeta;
+  };
+  return {
+    items: raw.data ?? [],
+    today_summary: raw.today_summary ?? { email_sent: 0, push_sent: 0, failed: 0 },
+    meta: raw.meta,
+  };
+}
+
+export async function createAdminBroadcast(payload: {
+  title: string;
+  message: string;
+  channels: Array<"push" | "email">;
+  audience: "all" | "filtered";
+  filters?: {
+    state_id?: string | null;
+    degree_id?: string | null;
+    job_role_id?: string | null;
+  } | null;
+  setting_type?: "job_alerts" | "deadline_reminders" | "announcements" | "marketing";
+}): Promise<{ id: string; title: string; status: string }> {
+  const res = await adminFetchJson<{ id: string; title: string; status: string }>(
+    "/api/v1/admin/notifications",
+    { method: "POST", body: JSON.stringify(payload) },
+  );
+  return res.data;
+}
+
+export interface AdminSiteSettings {
+  site_name: string;
+  logo_url: string;
+  tagline: string;
+  support_email: string;
+  disclaimer_text: string;
+  social_links: {
+    facebook: string;
+    twitter: string;
+    linkedin: string;
+    telegram: string;
+    instagram: string;
+    youtube: string;
+  };
+}
+
+export type AdminStaticPageSlug =
+  | "about"
+  | "privacy"
+  | "terms"
+  | "disclaimer"
+  | "contact";
+
+export interface AdminStaticPage {
+  slug: AdminStaticPageSlug;
+  title: string;
+  content: string;
+  meta_title: string | null;
+  meta_description: string | null;
+  status: "draft" | "published";
+  updated_at: string | null;
+}
+
+export async function fetchAdminSiteSettings(): Promise<AdminSiteSettings> {
+  const res = await adminFetchJson<AdminSiteSettings>("/api/v1/admin/settings");
+  return res.data;
+}
+
+export async function updateAdminSiteSettings(
+  payload: AdminSiteSettings,
+): Promise<AdminSiteSettings> {
+  const res = await adminFetchJson<AdminSiteSettings>("/api/v1/admin/settings", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function sendAdminSmtpTestEmail(to: string): Promise<{ messageId: string }> {
+  const res = await adminFetchJson<{ messageId: string }>(
+    "/api/v1/admin/settings/test-email",
+    { method: "POST", body: JSON.stringify({ to }) },
+  );
+  return res.data;
+}
+
+export async function fetchAdminStaticPages(): Promise<AdminStaticPage[]> {
+  const res = await adminFetchJson<{ items: AdminStaticPage[] }>("/api/v1/admin/pages");
+  return res.data.items;
+}
+
+export async function updateAdminStaticPage(
+  slug: AdminStaticPageSlug,
+  payload: {
+    title: string;
+    content: string;
+    meta_title?: string | null;
+    meta_description?: string | null;
+    status: "draft" | "published";
+  },
+): Promise<AdminStaticPage> {
+  const res = await adminFetchJson<AdminStaticPage>(`/api/v1/admin/pages/${slug}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
   return res.data;
 }

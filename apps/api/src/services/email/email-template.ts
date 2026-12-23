@@ -303,3 +303,131 @@ This is an automated administrative notification.`;
   };
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export interface NotificationEmailParams {
+  title: string;
+  message: string;
+  actionUrl?: string | null;
+  actionLabel?: string;
+  unsubscribeUrl?: string | null;
+}
+
+/**
+ * Renders branded HTML + plain-text notification / broadcast emails matching Job Setu UI.
+ */
+export function renderNotificationEmail(
+  params: NotificationEmailParams,
+): EmailTemplateResult {
+  const currentYear = new Date().getFullYear();
+  const safeTitle = escapeHtml(params.title);
+  const safeMessage = escapeHtml(params.message).replace(/\n/g, "<br>");
+  const safeActionUrl = params.actionUrl ? escapeHtml(params.actionUrl) : null;
+  const safeActionLabel = escapeHtml(params.actionLabel || "View on Job Setu");
+  const safeUnsubscribeUrl = params.unsubscribeUrl
+    ? escapeHtml(params.unsubscribeUrl)
+    : null;
+
+  const subject = `${params.title} — Job Setu`;
+  const text = `${params.title}
+========================================
+
+${params.message}
+${params.actionUrl ? `\n${params.actionLabel || "View on Job Setu"}: ${params.actionUrl}\n` : ""}
+${params.unsubscribeUrl ? `\nUnsubscribe from these emails: ${params.unsubscribeUrl}\n` : ""}
+© ${currentYear} Job Setu • Official Government & Public Sector Employment Platform`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${safeTitle}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #EFF7FF; font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #EFF7FF; padding: 36px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color: #ffffff; border: 1px solid #DCE6F5; border-radius: 20px; overflow: hidden;">
+          <tr>
+            <td style="height: 4px; background-color: #0866F5; background-image: linear-gradient(90deg, #FF8A00 0%, #0866F5 50%, #12B76A 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="background-color: #F8FBFF; border-bottom: 1px solid #E5EEF9; padding: 22px 32px;">
+              <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="left">
+                    <span style="display: inline-block; width: 34px; height: 34px; border-radius: 9px; background-color: #0866F5; color: #ffffff; font-size: 14px; font-weight: 800; line-height: 34px; text-align: center; vertical-align: middle; margin-right: 10px;">JS</span>
+                    <span style="color: #102B55; font-size: 18px; font-weight: 800; vertical-align: middle;">Job Setu</span>
+                  </td>
+                  <td align="right">
+                    <span style="display: inline-block; background-color: #EFF7FF; border: 1px solid #BFDBFE; color: #0866F5; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;">Alert Update</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 30px 32px 26px;">
+              <h1 style="margin: 0 0 14px; color: #102B55; font-size: 20px; font-weight: 800; line-height: 28px;">${safeTitle}</h1>
+              <p style="margin: 0 0 24px; color: #334155; font-size: 15px; line-height: 24px;">${safeMessage}</p>
+              ${
+                safeActionUrl
+                  ? `<a href="${safeActionUrl}" style="display: inline-block; background-color: #0866F5; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; padding: 12px 24px; border-radius: 999px;">${safeActionLabel}</a>`
+                  : ""
+              }
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #F8FAFF; border-top: 1px solid #E5EEF9; padding: 18px 32px; text-align: center;">
+              <p style="margin: 0 0 6px; color: #475569; font-size: 12px; font-weight: 600;">&copy; ${currentYear} Job Setu &bull; Government IT Jobs Platform</p>
+              ${
+                safeUnsubscribeUrl
+                  ? `<p style="margin: 0; color: #94A3B8; font-size: 11px;">Prefer fewer emails? <a href="${safeUnsubscribeUrl}" style="color: #0866F5; text-decoration: underline;">One-click unsubscribe</a></p>`
+                  : `<p style="margin: 0; color: #94A3B8; font-size: 11px;">Manage notification preferences inside your Job Setu portal.</p>`
+              }
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  return { subject, html, text };
+}
+
+export interface DeadlineReminderEmailParams {
+  jobTitle: string;
+  organisation: string;
+  daysLeft: number;
+  lastDateText: string;
+  detailUrl: string;
+  unsubscribeUrl?: string | null;
+}
+
+/**
+ * Renders 3-day / 1-day saved-job closing deadline reminder emails.
+ */
+export function renderDeadlineReminderEmail(
+  params: DeadlineReminderEmailParams,
+): EmailTemplateResult {
+  const urgencyLabel =
+    params.daysLeft <= 1 ? "Closes Tomorrow" : `Closes in ${params.daysLeft} Days`;
+  return renderNotificationEmail({
+    title: `Deadline Reminder (${urgencyLabel}): ${params.jobTitle}`,
+    message: `Your saved Government IT drive at ${params.organisation} has an application deadline on ${params.lastDateText} (${urgencyLabel}).\n\nReview eligibility details and submit your application on the official portal before the window closes.`,
+    actionUrl: params.detailUrl,
+    actionLabel: "Review Job Details",
+    unsubscribeUrl: params.unsubscribeUrl,
+  });
+}
+

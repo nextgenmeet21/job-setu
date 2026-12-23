@@ -8,7 +8,9 @@ import { internalRouter } from "./internal.routes.js";
 import { jobsRouter } from "./jobs.routes.js";
 import { jobAlertsRouter } from "./job-alerts.routes.js";
 import { lookupsRouter } from "./lookups.routes.js";
+import { notificationsRouter } from "./notifications.routes.js";
 import { profileRouter } from "./profile.routes.js";
+import { settingsRouter } from "./settings.routes.js";
 import { sendSuccess } from "../utils/api-response.js";
 
 export const apiV1Router: ExpressRouter = Router();
@@ -46,6 +48,8 @@ apiV1Router.use(lookupsRouter);
 apiV1Router.use(jobsRouter);
 apiV1Router.use(jobAlertsRouter);
 apiV1Router.use(profileRouter);
+apiV1Router.use(notificationsRouter);
+apiV1Router.use(settingsRouter);
 
 export * from "./auth.routes.js";
 export * from "./admin-auth.routes.js";
@@ -54,4 +58,6 @@ export * from "./admin-users.routes.js";
 export * from "./internal.routes.js";
 export * from "./jobs.routes.js";
 export * from "./lookups.routes.js";
+export * from "./notifications.routes.js";
 export * from "./profile.routes.js";
+export * from "./settings.routes.js";

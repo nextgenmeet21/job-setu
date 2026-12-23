@@ -207,8 +207,27 @@ export function AdminDashboardOverview({
   const failedImports = dashboard.needs_attention?.failed_imports ?? 0;
   const incompleteListings =
     dashboard.needs_attention?.incomplete_listings ?? 0;
+  const failedBgJobs = dashboard.needs_attention?.failed_bg_jobs ?? 0;
+  const notificationsToday = dashboard.notifications_today ?? {
+    email_sent: 0,
+    push_sent: 0,
+    failed: 0,
+  };
 
   const attentionRows = [
+    {
+      id: "failed_bg_jobs",
+      label: "Failed background tasks",
+      hint: "Background CSV imports or broadcast deliveries that reported an error",
+      count: failedBgJobs,
+      severity: "Urgent",
+      tone: "border-red-200 bg-red-50 text-red-900",
+      badgeTone: "bg-red-100 text-red-900 border-red-300",
+      icon: (
+        <AlertTriangle className="h-4 w-4 text-red-700" aria-hidden="true" />
+      ),
+      href: "/admin?tab=notifications",
+    },
     {
       id: "closing_7d",
       label: "Closing within 7 days",
@@ -709,6 +728,58 @@ export function AdminDashboardOverview({
                 })}
               </ul>
             )}
+          </section>
+
+          <section
+            aria-labelledby="notifications-today-heading"
+            className="surface p-5 shadow-xs space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="notifications-today-heading"
+                className="text-sm font-bold text-[#102B55]"
+              >
+                Notifications Today (IST)
+              </h2>
+              <Link
+                href="/?tab=notifications"
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    onNavigateUrl("/?tab=notifications");
+                  }
+                }}
+                className="text-xs font-semibold text-[#0866F5] hover:underline"
+              >
+                Broadcasts
+              </Link>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-[#EFF7FF] px-2 py-2.5">
+                <div className="text-lg font-bold text-[#102B55] tabular-nums">
+                  {notificationsToday.email_sent.toLocaleString("en-IN")}
+                </div>
+                <div className="text-[11px] font-medium text-slate-600">
+                  Emails Sent
+                </div>
+              </div>
+              <div className="rounded-xl bg-emerald-50 px-2 py-2.5">
+                <div className="text-lg font-bold text-emerald-900 tabular-nums">
+                  {notificationsToday.push_sent.toLocaleString("en-IN")}
+                </div>
+                <div className="text-[11px] font-medium text-emerald-800">
+                  Push Sent
+                </div>
+              </div>
+              <div className="rounded-xl bg-red-50 px-2 py-2.5">
+                <div className="text-lg font-bold text-red-900 tabular-nums">
+                  {notificationsToday.failed.toLocaleString("en-IN")}
+                </div>
+                <div className="text-[11px] font-medium text-red-800">
+                  Failures
+                </div>
+              </div>
+            </div>
           </section>
 
       </div>

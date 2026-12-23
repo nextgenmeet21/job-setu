@@ -6,37 +6,37 @@ const FOOTER_GROUPS = [
   {
     title: "About Job Setu",
     links: [
-      { label: "Why Choose Job Setu", href: "#why-choose" },
-      { label: "How Job Setu Works", href: "#how-it-works" },
-      { label: "Platform Statistics", href: "#statistics" },
-      { label: "Email Job Alerts", href: "#job-alerts" },
+      { label: "About Us", href: "/about" },
+      { label: "Browse All IT Jobs", href: "/jobs" },
+      { label: "Why Choose Job Setu", href: "/#why-choose" },
+      { label: "Email Job Alerts", href: "/#job-alerts" },
     ],
   },
   {
     title: "Job Categories",
     links: [
-      { label: "Software Developer", href: "#categories" },
-      { label: "IT Officer", href: "#categories" },
-      { label: "Cyber Security", href: "#categories" },
-      { label: "AI, ML & Cloud", href: "#categories" },
+      { label: "Software Developer", href: "/roles/software-developer" },
+      { label: "IT Officer", href: "/roles/it-officer" },
+      { label: "Cyber Security", href: "/roles/cyber-security" },
+      { label: "AI, ML & Cloud", href: "/jobs" },
     ],
   },
   {
     title: "Organizations",
     links: [
-      { label: "Central Government", href: "#organizations" },
-      { label: "State Governments", href: "#organizations" },
-      { label: "PSUs", href: "#organizations" },
-      { label: "Public Sector Banks & RBI", href: "#organizations" },
+      { label: "Central Government", href: "/organisation-types/central-government" },
+      { label: "State Governments", href: "/organisation-types/state-government" },
+      { label: "PSUs", href: "/organisation-types/psu" },
+      { label: "Public Sector Banks", href: "/organisation-types/public-sector-bank" },
     ],
   },
   {
     title: "Help & Legal",
     links: [
-      { label: "Help & Support", href: "mailto:support@jobsetu.in" },
-      { label: "Privacy Policy", href: "#disclaimer" },
-      { label: "Terms of Service", href: "#disclaimer" },
-      { label: "Disclaimer", href: "#disclaimer" },
+      { label: "Contact Us", href: "/contact" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
+      { label: "Disclaimer", href: "/disclaimer" },
     ],
   },
 ];

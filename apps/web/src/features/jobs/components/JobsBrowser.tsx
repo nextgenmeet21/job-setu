@@ -21,6 +21,7 @@ const INITIAL = {
   last_date_from: "",
   last_date_to: "",
   job_status: "open",
+  only_eligible: "",
   sort: "newest",
   page: "1",
 };
@@ -115,6 +116,17 @@ export default function JobsBrowser() {
           <option value="closing_soon">Closing soon</option>
           <option value="most_vacancies">Most vacancies</option>
         </select>
+        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-[#102B55] sm:col-span-2 lg:col-span-4">
+          <input
+            type="checkbox"
+            checked={filters.only_eligible === "true"}
+            onChange={(e) =>
+              set("only_eligible", e.target.checked ? "true" : "")
+            }
+            className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
+          />
+          <span>Only show jobs eligible for my profile</span>
+        </label>
       </div>
       {!result && <p className="text-sm text-slate-500">Loading jobs...</p>}
       {result?.error && <p role="alert" className="text-sm font-bold text-red-600">{result.error}</p>}

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { deleteCandidateAccount } from "@/features/auth/services/auth.service";
 
 export function DeleteAccountSection() {
+  const router = useRouter();
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +15,8 @@ export function DeleteAccountSection() {
     setError(null);
     try {
       await deleteCandidateAccount();
-      window.location.assign("/");
+      router.replace("/");
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete your account.");
       setBusy(false);

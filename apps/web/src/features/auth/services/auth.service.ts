@@ -402,6 +402,108 @@ export async function logoutCandidate(): Promise<void> {
   }
 }
 
+export async function loginWithGoogleIdToken(
+  idToken: string,
+): Promise<VerifyOtpResult> {
+  const baseUrl = requireApiBaseUrl();
+
+  const res = await fetch(`${baseUrl}/api/v1/auth/google`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      id_token: idToken.trim(),
+      device_name: getWebDeviceName(),
+      platform: "web",
+    }),
+  });
+
+  if (!res.ok) {
+    throw await parseAuthErrorResponse(res);
+  }
+
+  const payload = (await res.json()) as {
+    data?: {
+      user?: AuthUser;
+      is_new_user?: boolean;
+      onboarding_completed?: boolean;
+    };
+    message?: string;
+  };
+
+  if (!payload?.data?.user) {
+    throw new AuthApiError("Unexpected Google authentication response.", 500);
+  }
+
+  invalidateAuthSessionCache();
+  if (payload.data.onboarding_completed) {
+    markCandidatePortalActive();
+  }
+
+  return {
+    user: payload.data.user,
+    is_new_user: Boolean(payload.data.is_new_user),
+    onboarding_completed: Boolean(payload.data.onboarding_completed),
+    message: payload.message || "Google sign-in successful",
+  };
+}
+
+export async function loginWithAppleIdToken(input: {
+  identity_token: string;
+  first_name?: string;
+  last_name?: string;
+}): Promise<VerifyOtpResult> {
+  const baseUrl = requireApiBaseUrl();
+
+  const res = await fetch(`${baseUrl}/api/v1/auth/apple`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      identity_token: input.identity_token.trim(),
+      ...(input.first_name ? { first_name: input.first_name } : {}),
+      ...(input.last_name ? { last_name: input.last_name } : {}),
+      device_name: getWebDeviceName(),
+      platform: "web",
+    }),
+  });
+
+  if (!res.ok) {
+    throw await parseAuthErrorResponse(res);
+  }
+
+  const payload = (await res.json()) as {
+    data?: {
+      user?: AuthUser;
+      is_new_user?: boolean;
+      onboarding_completed?: boolean;
+    };
+    message?: string;
+  };
+
+  if (!payload?.data?.user) {
+    throw new AuthApiError("Unexpected Apple authentication response.", 500);
+  }
+
+  invalidateAuthSessionCache();
+  if (payload.data.onboarding_completed) {
+    markCandidatePortalActive();
+  }
+
+  return {
+    user: payload.data.user,
+    is_new_user: Boolean(payload.data.is_new_user),
+    onboarding_completed: Boolean(payload.data.onboarding_completed),
+    message: payload.message || "Apple sign-in successful",
+  };
+}
+
 export async function deleteCandidateAccount(): Promise<void> {
   const baseUrl = requireApiBaseUrl();
 

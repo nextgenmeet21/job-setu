@@ -9,6 +9,12 @@ import {
   type AuditContext,
 } from "../services/admin/admin-panel.service.js";
 import { processNextBgJob } from "../services/background/bg-worker.js";
+import { notificationsService } from "../services/notifications/notifications.service.js";
+import {
+  settingsService,
+  STATIC_PAGE_SLUGS,
+  type StaticPageSlug,
+} from "../services/settings/settings.service.js";
 import { profileService } from "../services/profile/index.js";
 import type { AuthenticatedAdminRequest } from "../types/express.js";
 import {
@@ -524,6 +530,137 @@ export class AdminPanelController {
         getAuditContext(req),
       );
       sendSuccess(res, { data: { ok: true }, message: "Master record deleted." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  // =========================================================================
+  // AD6 Broadcast Notifications
+  // =========================================================================
+  public listNotifications = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const page = Math.max(1, Number(req.query.page ?? 1));
+      const perPage = Math.min(50, Math.max(1, Number(req.query.per_page ?? 20)));
+      const result = await notificationsService.listBroadcasts(page, perPage);
+      sendPaginatedSuccess(
+        res,
+        result.items,
+        result.meta,
+        "Broadcast history fetched.",
+        { today_summary: result.today_summary },
+      );
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public createBroadcast = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const data = await notificationsService.createAndQueueBroadcast(
+        authReq.admin._id,
+        req.body,
+      );
+      if (process.env.VERCEL) {
+        await processNextBgJob();
+      }
+      sendCreated(res, {
+        data,
+        message: "Broadcast queued for background delivery.",
+      });
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  // =========================================================================
+  // AD8 Site Settings & Static Pages
+  // =========================================================================
+  public getSettings = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const data = await settingsService.getPublicConfig();
+      sendSuccess(res, { data, message: "Settings fetched." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public updateSettings = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const data = await settingsService.updateAdminSettings(
+        authReq.admin._id,
+        req.body,
+      );
+      sendSuccess(res, { data, message: "Site settings updated." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public sendTestEmail = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authReq = req as AuthenticatedAdminRequest;
+      const { to } = req.body as { to: string };
+      const data = await settingsService.sendSmtpTestEmail(authReq.admin._id, to);
+      sendSuccess(res, { data, message: `Test email sent to ${to}.` }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public listPages = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const items = await settingsService.listAdminPages();
+      sendSuccess(res, { data: { items }, message: "Static pages fetched." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public updatePage = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const slug = String(req.params.slug).toLowerCase() as StaticPageSlug;
+      if (!STATIC_PAGE_SLUGS.includes(slug)) {
+        sendError(res, "Invalid static page slug.", [], 404);
+        return;
+      }
+      const authReq = req as AuthenticatedAdminRequest;
+      const data = await settingsService.updateAdminPage(
+        authReq.admin._id,
+        slug,
+        req.body,
+      );
+      sendSuccess(res, { data, message: `Static page "/${slug}" updated.` }, 200);
     } catch (error) {
       handleAdminPanelError(error, res, next);
     }

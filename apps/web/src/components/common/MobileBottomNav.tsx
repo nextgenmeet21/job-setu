@@ -73,13 +73,13 @@ const PORTAL_NAV_ITEMS: BottomNavItem[] = [
   {
     key: "jobs",
     label: "Jobs",
-    href: "/dashboard#jobs",
+    href: "/dashboard/jobs",
     icon: BriefcaseBusiness,
   },
   {
     key: "alerts",
     label: "Alerts",
-    href: "/dashboard#alerts",
+    href: "/dashboard/alerts",
     icon: Bell,
   },
   {
@@ -107,7 +107,9 @@ export function MobileBottomNav() {
     () => false,
   );
   const isPortalRoute =
-    pathname === "/dashboard" || pathname === "/profile" || pathname === "/saved";
+    pathname === "/dashboard" || pathname === "/profile" || pathname === "/saved" ||
+    Boolean(pathname?.startsWith("/dashboard/")) ||
+    Boolean(pathname?.startsWith("/settings"));
   const isPortalSession = isPortalRoute || portalHint || verifiedPortal;
 
   useEffect(() => {
@@ -183,6 +185,9 @@ export function MobileBottomNav() {
   }, [pathname]);
 
   const getActiveKey = (): NavKey => {
+    if (pathname === "/dashboard/jobs") return "jobs";
+    if (pathname === "/dashboard/alerts") return "alerts";
+    if (pathname === "/dashboard/checklist") return "profile";
     if (pathname === "/saved") {
       return "saved";
     }
@@ -192,7 +197,11 @@ export function MobileBottomNav() {
     if (pathname === "/dashboard") {
       return isPortalSession ? "home" : "profile";
     }
-    if (pathname === "/profile" || pathname === "/onboarding") {
+    if (
+      pathname === "/profile" ||
+      pathname === "/onboarding" ||
+      pathname?.startsWith("/settings")
+    ) {
       return "profile";
     }
     if (pathname === "/login") {
