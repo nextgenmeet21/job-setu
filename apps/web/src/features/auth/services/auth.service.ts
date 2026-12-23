@@ -401,3 +401,24 @@ export async function logoutCandidate(): Promise<void> {
     throw await parseAuthErrorResponse(res);
   }
 }
+
+export async function deleteCandidateAccount(): Promise<void> {
+  const baseUrl = requireApiBaseUrl();
+
+  const res = await fetch(`${baseUrl}/api/v1/me`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ confirm: true }),
+  });
+
+  if (!res.ok) {
+    throw await parseAuthErrorResponse(res);
+  }
+
+  invalidateAuthSessionCache();
+  clearCandidatePortalActive();
+}

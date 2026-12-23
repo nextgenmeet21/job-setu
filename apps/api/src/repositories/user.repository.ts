@@ -15,6 +15,7 @@ import {
   CandidateSkill,
   Device,
   EmailOtp,
+  JobAlertSubscription,
   JobMatch,
   Notification,
   NotificationSetting,
@@ -260,6 +261,7 @@ export class UserRepository {
     await Device.deleteMany({ user_id: userId }, sessionOpt).exec();
     await Notification.deleteMany({ user_id: userId }, sessionOpt).exec();
     await NotificationSetting.deleteMany({ user_id: userId }, sessionOpt).exec();
+    await JobAlertSubscription.deleteMany({ email: normalizedEmail }, sessionOpt).exec();
 
     // 2. Purge candidate profile & onboarding data sequentially
     await CandidateEducation.deleteMany({ user_id: userId }, sessionOpt).exec();
