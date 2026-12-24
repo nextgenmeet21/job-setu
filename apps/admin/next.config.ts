@@ -39,8 +39,8 @@ function loadRootPublicEnv(): Record<string, string> {
 const nextConfig: NextConfig = {
   /* config options here */
   env: loadRootPublicEnv(),
-  // Keep the dev-only "N" badge out of the sidebar profile area.
-  devIndicators: { position: "bottom-right" },
+  // Keep the dev-only badge from overlapping mobile bottom navigation or sidebar actions.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
 };

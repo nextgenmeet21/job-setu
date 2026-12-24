@@ -45,6 +45,8 @@ function loadRootPublicEnv(): Record<string, string> {
 const nextConfig: NextConfig = {
   /* config options here */
   env: loadRootPublicEnv(),
+  // Keep dev overlay badge from blocking mobile bottom navigation.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   // Proxy API calls through the web domain so the session cookie stays first-party.

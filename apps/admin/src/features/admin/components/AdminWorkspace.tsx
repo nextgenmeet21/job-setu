@@ -1362,7 +1362,7 @@ export function AdminWorkspace() {
               </p>
             </div>
             <div
-              className={`flex-wrap items-center gap-2.5 shrink-0 ${
+              className={`w-full min-w-0 flex-wrap items-center gap-2.5 sm:w-auto sm:shrink-0 ${
                 tab === "overview" || tab === "jobs" ? "flex" : "hidden"
               }`}
             >

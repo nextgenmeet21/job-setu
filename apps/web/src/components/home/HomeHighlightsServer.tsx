@@ -18,12 +18,11 @@ async function read(path: string) {
 async function getHomeHighlights() {
   "use cache";
   cacheLife({ stale: 300, revalidate: 600, expire: 3600 });
-  cacheTag("jobs", "lookups");
-  const [home, lookups] = await Promise.all([read("/api/v1/home"), read("/api/v1/lookups")]);
+  cacheTag("jobs");
+  const home = await read("/api/v1/home");
   return {
     closing_soon: home?.closing_soon ?? [],
     featured: home?.featured ?? [],
-    states: lookups?.states ?? [],
   };
 }
 

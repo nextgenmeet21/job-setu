@@ -9,7 +9,7 @@ interface PillButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /** Rounded CTA with the circular arrow chip used on the reference site. */
 export function PillButton({ children, variant = "solid", className = "", ...rest }: PillButtonProps) {
   const base =
-    "group/btn inline-flex items-center gap-2.5 rounded-full text-xs font-bold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5] disabled:opacity-60";
+    "group/btn inline-flex max-w-full items-center gap-2.5 rounded-full text-xs font-bold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5] disabled:opacity-60";
   const look =
     variant === "solid"
       ? "bg-[#102B55] pl-5 pr-1.5 py-1.5 text-white shadow-sm hover:bg-[#0866F5]"
@@ -21,7 +21,7 @@ export function PillButton({ children, variant = "solid", className = "", ...res
       {variant === "solid" && (
         <span
           aria-hidden="true"
-          className="grid h-7 w-7 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
         >
           <ArrowUpRight className="h-3.5 w-3.5" />
         </span>

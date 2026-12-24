@@ -361,7 +361,7 @@ export default function CandidateDashboard() {
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 sm:w-auto sm:shrink-0">
           <Link
             href="/profile"
             className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-5 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
