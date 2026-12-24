@@ -272,7 +272,7 @@ export function CandidatePortalShell({
 
       {/* Mobile slide-over drawer */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
+        <div className="fixed inset-0 z-[60] flex lg:hidden">
           <button
             type="button"
             aria-label="Dismiss navigation overlay"
