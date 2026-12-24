@@ -38,7 +38,13 @@ export default function JobsBrowser() {
   const [filters, setFilters] = useState(INITIAL);
   const [lookups, setLookups] = useState<Lookups>({ states: [], degrees: [], job_roles: [] });
   const [organisations, setOrganisations] = useState<SlugOption[]>([]);
-  const [result, setResult] = useState<Result | null>(null);
+  // Results already seen are kept per query, so going back to a filter is instant.
+  const [cache, setCache] = useState<Record<string, Result>>({});
+  const [lastResult, setLastResult] = useState<Result | null>(null);
+  const queryString = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
+  const fresh = cache[queryString];
+  const result = fresh ?? lastResult;
+  const pending = !fresh;
 
   useEffect(() => {
     void fetch(API + "/api/v1/lookups")
@@ -57,8 +63,7 @@ export default function JobsBrowser() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
-    void fetch(API + "/api/v1/jobs?" + query.toString(), {
+    void fetch(API + "/api/v1/jobs?" + queryString, {
       credentials: "include",
       cache: "no-store",
       signal: controller.signal,
@@ -66,19 +71,26 @@ export default function JobsBrowser() {
       .then(async (res) => {
         if (!res.ok) throw new Error("request failed");
         const body = await res.json();
-        setResult({
+        const next: Result = {
           jobs: (body.data as Record<string, unknown>[]).map(normalizeJobRecord),
           lastPage: body.meta?.last_page ?? 1,
           total: body.meta?.total ?? 0,
           error: null,
-        });
+        };
+        setCache((current) => ({ ...current, [queryString]: next }));
+        setLastResult(next);
       })
       .catch(() => {
         if (controller.signal.aborted) return;
-        setResult({ jobs: [], lastPage: 1, total: 0, error: "Unable to load jobs right now." });
+        const failed: Result = { jobs: [], lastPage: 1, total: 0, error: "Unable to load jobs right now." };
+        // Keep an earlier successful result if only the refresh failed.
+        setCache((current) =>
+          current[queryString] && !current[queryString].error ? current : { ...current, [queryString]: failed },
+        );
+        setLastResult(failed);
       });
     return () => controller.abort();
-  }, [filters]);
+  }, [queryString]);
 
   const set = (key: keyof typeof INITIAL, value: string) =>
     setFilters((current) => ({ ...current, page: "1", [key]: value }));
@@ -166,12 +178,12 @@ export default function JobsBrowser() {
         </label>
       </div>
       <AdSlot placement="listing" className="!my-2" />
-      {!result && <p className="text-sm text-slate-500">{t("jobs.loading")}</p>}
+      {pending && <p className="text-sm text-slate-500">{t("jobs.loading")}</p>}
       {result?.error && <p role="alert" className="text-sm font-bold text-red-600">{result.error}</p>}
-      {result && !result.error && (
+      {!pending && result && !result.error && (
         <p className="text-sm text-slate-600">{result.total} jobs found</p>
       )}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className={"grid gap-4 md:grid-cols-2 lg:grid-cols-3" + (pending ? " opacity-50" : "")} aria-busy={pending}>
         {result?.jobs.map((job) => <JobCard key={job.id} job={job} />)}
       </div>
       {result && result.lastPage > 1 && (
