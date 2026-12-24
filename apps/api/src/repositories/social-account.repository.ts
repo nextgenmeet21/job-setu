@@ -208,7 +208,7 @@ export class SocialAccountRepository {
       .findOneAndUpdate(
         { user_id: userId, provider, deleted_at: null },
         { $set: { deleted_at: deletedAt } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 

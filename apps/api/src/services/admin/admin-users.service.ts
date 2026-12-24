@@ -221,7 +221,7 @@ export class AdminUsersService {
         .findOneAndUpdate(
           { _id: new Types.ObjectId(id), deleted_at: null },
           { $set: set },
-          { new: true },
+          { returnDocument: "after" },
         )
         .lean();
     } catch (error) {

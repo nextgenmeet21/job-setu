@@ -222,7 +222,7 @@ export function createMongoRateLimiter(options: RateLimitOptions) {
           updatePipeline,
           {
             upsert: true,
-            new: true,
+            returnDocument: "after",
             updatePipeline: true,
           },
         );
@@ -602,7 +602,7 @@ export async function reserveHourlySendQuota(
               ],
             },
           },
-          { new: true },
+          { returnDocument: "after" },
         ).exec();
 
         if (!resetRecord) {
@@ -692,7 +692,7 @@ export async function reserveHourlySendQuota(
             },
           },
         },
-        { new: true },
+        { returnDocument: "after" },
       ).exec();
 
       if (!updated) {

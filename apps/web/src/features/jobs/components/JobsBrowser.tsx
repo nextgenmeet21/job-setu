@@ -6,7 +6,7 @@ import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
 import { normalizeJobRecord } from "@/services/stats.service";
-import { getAuthApiBaseUrl } from "@/features/auth/services/auth.service";
+import { getAuthApiBaseUrl, getAuthenticatedCandidate } from "@/features/auth/services/auth.service";
 import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 import { useLanguage } from "@/features/content/components/LanguageContext";
 
@@ -40,6 +40,11 @@ export default function JobsBrowser() {
   const [filters, setFilters] = useState(INITIAL);
   const [lookups, setLookups] = useState<Lookups>({ states: [], degrees: [], job_roles: [] });
   const [organisations, setOrganisations] = useState<SlugOption[]>([]);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    void getAuthenticatedCandidate().then((me) => setSignedIn(Boolean(me)));
+  }, []);
   // Results already seen are kept per query, so going back to a filter is instant.
   const [cache, setCache] = useState<Record<string, Result>>({});
   const [lastResult, setLastResult] = useState<Result | null>(null);
@@ -167,17 +172,20 @@ export default function JobsBrowser() {
           <option value="closing_soon">Closing soon</option>
           <option value="most_vacancies">Most vacancies</option>
         </select>
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-[#102B55] sm:col-span-2 lg:col-span-4">
-          <input
-            type="checkbox"
-            checked={filters.only_eligible === "true"}
-            onChange={(e) =>
-              set("only_eligible", e.target.checked ? "true" : "")
-            }
-            className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
-          />
-          <span>{t("jobs.eligibleOnly")}</span>
-        </label>
+        {/* Eligibility needs a profile, so guests do not get a filter that does nothing. */}
+        {signedIn && (
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-[#102B55] sm:col-span-2 lg:col-span-4">
+            <input
+              type="checkbox"
+              checked={filters.only_eligible === "true"}
+              onChange={(e) =>
+                set("only_eligible", e.target.checked ? "true" : "")
+              }
+              className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
+            />
+            <span>{t("jobs.eligibleOnly")}</span>
+          </label>
+        )}
       </div>
       <AdSlot placement="listing" className="!my-2" />
       {pending && <p className="text-sm text-slate-500">{t("jobs.loading")}</p>}

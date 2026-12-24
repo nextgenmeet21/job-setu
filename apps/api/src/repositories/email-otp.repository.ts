@@ -140,7 +140,7 @@ export class EmailOtpRepository {
         update,
         {
           upsert: true,
-          new: true,
+          returnDocument: "after",
           setDefaultsOnInsert: true,
           session: options?.session,
         },
@@ -195,7 +195,7 @@ export class EmailOtpRepository {
           attempts: { $lt: 5 },
         },
         { $inc: { attempts: 1 } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -217,7 +217,7 @@ export class EmailOtpRepository {
       .findOneAndUpdate(
         { email: normalizedEmail },
         { $set: { last_sent_at: sentAt }, $inc: { sent_count: 1 } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -469,7 +469,7 @@ export class EmailOtpRepository {
       .findOneAndUpdate(
         { email: normalizedEmail },
         { $set: { expires_at: new Date(0) } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -598,7 +598,7 @@ export class EmailOtpRepository {
             ip,
           },
         },
-        { new: false },
+        { returnDocument: "before" },
       )
       .select({
         _id: 1,
@@ -719,7 +719,7 @@ export class EmailOtpRepository {
           $inc: { sent_count: 1 },
         },
         {
-          new: true,
+          returnDocument: "after",
           session: options?.session,
         },
       )

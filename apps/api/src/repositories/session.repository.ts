@@ -134,7 +134,7 @@ export class SessionRepository {
       .findOneAndUpdate(
         { _id: id, revoked_at: null },
         { $set: { revoked_at: revokedAt } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -154,7 +154,7 @@ export class SessionRepository {
       .findOneAndUpdate(
         { token_hash: tokenHash.trim(), revoked_at: null },
         { $set: { revoked_at: revokedAt } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -202,7 +202,7 @@ export class SessionRepository {
       .findOneAndUpdate(
         { _id: id, revoked_at: null },
         { $set: { last_used_at: lastUsedAt } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 

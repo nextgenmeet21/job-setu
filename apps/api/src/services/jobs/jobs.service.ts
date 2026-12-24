@@ -538,16 +538,20 @@ export class JobsService {
   public async getHomeFeed(candidateUserId?: Types.ObjectId | string | null) {
     const now = new Date();
     const nextTenDays = new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000);
+    // Same rule as the job list: a job is open through its last date (IST).
+    const todayIst = new Date(now.getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const today = new Date(`${todayIst}T00:00:00.000Z`);
+    const notExpired = { $or: [{ last_date: null }, { last_date: { $gte: today } }] };
 
     const [latestDocs, closingDocs, featuredDocs] = await Promise.all([
-      Job.find({ deleted_at: null, status: "published" })
+      Job.find({ deleted_at: null, status: "published", ...notExpired })
         .sort({ published_at: -1, createdAt: -1 })
         .limit(8)
         .lean(),
       Job.find({
         deleted_at: null,
         status: "published",
-        last_date: { $gte: now, $lte: nextTenDays },
+        last_date: { $gte: today, $lte: nextTenDays },
       })
         .sort({ last_date: 1 })
         .limit(6)
@@ -556,6 +560,7 @@ export class JobsService {
         deleted_at: null,
         status: "published",
         is_featured: true,
+        ...notExpired,
       })
         .sort({ published_at: -1 })
         .limit(6)

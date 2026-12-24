@@ -107,7 +107,7 @@ export class BlobCleanupTaskRepository {
       },
       {
         sort: { next_retry_at: 1 },
-        new: true,
+        returnDocument: "after",
       },
     );
   }
@@ -133,7 +133,7 @@ export class BlobCleanupTaskRepository {
           last_attempt_at: now,
         },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
   }
 
@@ -155,7 +155,7 @@ export class BlobCleanupTaskRepository {
           error_code: null,
         },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
   }
 
@@ -190,7 +190,7 @@ export class BlobCleanupTaskRepository {
     return this.model.findByIdAndUpdate(
       taskId,
       { $set: updateSet },
-      { new: true },
+      { returnDocument: "after" },
     );
   }
 
@@ -211,7 +211,7 @@ export class BlobCleanupTaskRepository {
           error_message: reason?.substring(0, 500) ?? "Cancelled",
         },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
   }
 
@@ -283,7 +283,7 @@ export class BlobCleanupTaskRepository {
       },
       {
         sort: { updated_at: 1 },
-        new: true,
+        returnDocument: "after",
       },
     );
   }
@@ -305,7 +305,7 @@ export class BlobCleanupTaskRepository {
           leased_by: null,
         },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
   }
 
@@ -324,7 +324,7 @@ export class BlobCleanupTaskRepository {
           leased_by: null,
         },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
   }
 
@@ -356,7 +356,7 @@ export class BlobCleanupTaskRepository {
         },
         $inc: { recovery_cycle: 1 },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
   }
 }

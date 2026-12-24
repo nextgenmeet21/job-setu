@@ -180,7 +180,7 @@ export class UserRepository {
             deletion_scheduled_at: fields.deletion_scheduled_at,
           },
         },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -210,7 +210,7 @@ export class UserRepository {
             deletion_scheduled_at: null,
           },
         },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -301,7 +301,7 @@ export class UserRepository {
       .findOneAndUpdate(
         { _id: id, deleted_at: null },
         { $set: { last_login_at: lastLoginAt } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -326,7 +326,7 @@ export class UserRepository {
       .findOneAndUpdate(
         { _id: id, deleted_at: null },
         { $set: { email_verified_at: verifiedAt } },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 
@@ -362,7 +362,7 @@ export class UserRepository {
       .findOneAndUpdate(
         { _id: id, deleted_at: null },
         { $set: updateSet },
-        { new: true, session: options?.session },
+        { returnDocument: "after", session: options?.session },
       )
       .exec();
 

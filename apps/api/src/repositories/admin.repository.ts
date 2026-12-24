@@ -246,7 +246,7 @@ export class AdminRepository {
       const query = this.model.findOneAndUpdate(
         { _id: id, deleted_at: null },
         { $set: update },
-        { new: true },
+        { returnDocument: "after" },
       );
 
       if (options?.session) {
