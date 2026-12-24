@@ -13,11 +13,14 @@ const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/[/]+$/, "");
 const FIELD = "min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
 
 type Option = { name: string };
-type Lookups = { states: Option[]; degrees: Option[]; job_roles: Option[] };
+type SlugOption = { name: string; slug: string };
+type Lookups = { states: Option[]; degrees: Option[]; job_roles: Option[]; organisation_types?: SlugOption[] };
 type Result = { jobs: JobListing[]; lastPage: number; total: number; error: string | null };
 
 const INITIAL = {
   search: "",
+  organisation_type: "",
+  organisation: "",
   location: "",
   qualification: "",
   category: "",
@@ -34,6 +37,7 @@ export default function JobsBrowser() {
   const { t } = useLanguage();
   const [filters, setFilters] = useState(INITIAL);
   const [lookups, setLookups] = useState<Lookups>({ states: [], degrees: [], job_roles: [] });
+  const [organisations, setOrganisations] = useState<SlugOption[]>([]);
   const [result, setResult] = useState<Result | null>(null);
 
   useEffect(() => {
@@ -41,6 +45,12 @@ export default function JobsBrowser() {
       .then((res) => res.json())
       .then((body) => {
         if (body?.data) setLookups(body.data);
+      })
+      .catch(() => {});
+    void fetch(API + "/api/v1/organisations")
+      .then((res) => res.json())
+      .then((body) => {
+        if (Array.isArray(body?.data)) setOrganisations(body.data);
       })
       .catch(() => {});
   }, []);
@@ -85,6 +95,17 @@ export default function JobsBrowser() {
     </select>
   );
 
+  const slugSelect = (key: "organisation_type" | "organisation", label: string, options: SlugOption[]) => (
+    <select aria-label={label} value={filters[key]} onChange={(e) => set(key, e.target.value)} className={FIELD}>
+      <option value="">{label}</option>
+      {options.map((option) => (
+        <option key={option.slug} value={option.slug}>
+          {option.name}
+        </option>
+      ))}
+    </select>
+  );
+
   return (
     <main className="mx-auto min-h-dvh max-w-6xl space-y-5 px-4 py-8">
       <Link href="/" className="text-sm font-bold text-[#0866F5]">
@@ -110,6 +131,8 @@ export default function JobsBrowser() {
           onChange={(e) => set("search", e.target.value)}
           className={FIELD}
         />
+        {slugSelect("organisation_type", t("jobs.allOrgTypes"), lookups.organisation_types ?? [])}
+        {slugSelect("organisation", t("jobs.allOrganisations"), organisations)}
         {select("location", t("jobs.allStates"), lookups.states)}
         {select("qualification", t("jobs.allQualifications"), lookups.degrees)}
         {select("category", t("jobs.allRoles"), lookups.job_roles)}

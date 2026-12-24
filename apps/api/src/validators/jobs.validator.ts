@@ -7,6 +7,8 @@ export const publicJobsQuerySchema = z.object({
   per_page: z.coerce.number().int().min(1).max(60).default(12),
   search: z.string().trim().max(120).optional().default(""),
   organization: z.string().trim().max(120).optional().default(""),
+  organisation: z.string().trim().max(160).optional().default(""),
+  organisation_type: z.string().trim().max(160).optional().default(""),
   location: z.string().trim().max(120).optional().default(""),
   qualification: z.string().trim().max(120).optional().default(""),
   category: z.string().trim().max(120).optional().default(""),

@@ -290,6 +290,8 @@ export class JobsService {
       per_page: number;
       search: string;
       organization: string;
+      organisation?: string;
+      organisation_type?: string;
       location: string;
       qualification: string;
       category: string;
@@ -376,6 +378,23 @@ export class JobsService {
         };
       }
       filter.organisation_id = { $in: allOrgIds };
+    }
+
+    // Exact slug filters; $and keeps them compatible with the older `organization` text filter
+    if (query.organisation || query.organisation_type) {
+      const orgFilter: Record<string, unknown> = { deleted_at: null };
+      if (query.organisation) orgFilter.slug = query.organisation.toLowerCase();
+      if (query.organisation_type) {
+        const type = await OrganisationType.findOne({
+          slug: query.organisation_type.toLowerCase(),
+          deleted_at: null,
+        })
+          .select("_id")
+          .lean();
+        orgFilter.organisation_type_id = { $in: type ? [type._id] : [] };
+      }
+      const orgs = await Organisation.find(orgFilter).select("_id").lean();
+      filter.$and = [{ organisation_id: { $in: orgs.map((o) => o._id) } }];
     }
 
     if (query.location && !/pan india/i.test(query.location)) {
