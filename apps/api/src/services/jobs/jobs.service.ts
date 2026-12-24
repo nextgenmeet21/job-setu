@@ -490,6 +490,21 @@ export class JobsService {
           ? { total_vacancies: -1, published_at: -1 }
           : { is_featured: -1, published_at: -1, createdAt: -1 };
 
+    // Expiry is decided by the last date (IST), not only by the stored status,
+    // so a past-date job that is still "published" never shows as Open.
+    if (query.job_status) {
+      const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const today = new Date(`${todayIst}T00:00:00.000Z`);
+      let expiryCondition: Record<string, unknown> = {
+        $or: [{ last_date: null }, { last_date: { $gte: today } }],
+      };
+      if (query.job_status === "expired") {
+        filter.status = { $in: ["published", "expired"] };
+        expiryCondition = { $or: [{ status: "expired" }, { last_date: { $lt: today } }] };
+      }
+      filter.$and = [...((filter.$and as Record<string, unknown>[]) ?? []), expiryCondition];
+    }
+
     const matchingJobDocs = await Job.find(filter).sort(sortSpec).lean();
     const hydratedAll = await this.hydrateJobCards(matchingJobDocs, candidateUserId);
 
