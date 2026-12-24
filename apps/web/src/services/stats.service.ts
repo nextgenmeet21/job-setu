@@ -82,7 +82,8 @@ export async function getPlatformStatistics(): Promise<PlatformStatistics> {
 
   try {
     const res = await fetch(`${apiUrl}/api/v1/statistics`, {
-      next: { revalidate: 10, tags: ["jobs"] },
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
       headers: {
         Accept: "application/json",
       },

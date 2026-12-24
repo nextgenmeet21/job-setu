@@ -1158,6 +1158,7 @@ export const extraOpenApiPaths = {
           support_email: "support@jobsetu.in",
           disclaimer_text: "Independent platform.",
           social_links: { facebook: "", twitter: "", linkedin: "", telegram: "", instagram: "", youtube: "" },
+          glance_stats: { active_jobs: null, registered_users: null, organizations: null, total_vacancies: null },
         },
       },
       okMessage: "Site settings updated.",

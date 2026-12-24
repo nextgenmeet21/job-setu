@@ -1127,6 +1127,13 @@ export interface AdminSitePagesCopy {
   };
 }
 
+export interface AdminSiteGlanceStats {
+  active_jobs: number | null;
+  registered_users: number | null;
+  organizations: number | null;
+  total_vacancies: number | null;
+}
+
 export interface AdminSiteSettings {
   site_name: string;
   logo_url: string;
@@ -1142,6 +1149,7 @@ export interface AdminSiteSettings {
     youtube: string;
   };
   pages_copy?: AdminSitePagesCopy;
+  glance_stats?: AdminSiteGlanceStats;
 }
 
 export type AdminStaticPageSlug =

@@ -12,6 +12,7 @@ import {
   Organisation,
   OrganisationType,
   SavedJob,
+  Setting,
   Specialisation,
   State,
   User,
@@ -85,7 +86,7 @@ export class JobsService {
    * Computes real MongoDB platform counts for homepage StatsSection.
    */
   public async getPlatformStatistics() {
-    const [activeJobs, organizations, activeUsers, vacanciesAgg] =
+    const [activeJobs, organizations, activeUsers, vacanciesAgg, siteConfigRow] =
       await Promise.all([
         Job.countDocuments({ deleted_at: null, status: "published" }),
         Organisation.countDocuments({ deleted_at: null }),
@@ -100,16 +101,28 @@ export class JobsService {
           },
           { $group: { _id: null, total: { $sum: "$total_vacancies" } } },
         ]),
+        Setting.findOne({ key: "site_config", deleted_at: null }).lean(),
       ]);
 
     const totalVacancies =
       typeof vacanciesAgg[0]?.total === "number" ? vacanciesAgg[0].total : 0;
 
+    const glance =
+      siteConfigRow?.value && typeof siteConfigRow.value === "object"
+        ? (siteConfigRow.value as { glance_stats?: Record<string, unknown> })
+            .glance_stats
+        : undefined;
+
+    const pickStat = (override: unknown, live: number): number =>
+      typeof override === "number" && Number.isFinite(override) && override >= 0
+        ? Math.floor(override)
+        : live;
+
     return {
-      activeJobs,
-      organizations,
-      activeUsers,
-      totalVacancies,
+      activeJobs: pickStat(glance?.active_jobs, activeJobs),
+      organizations: pickStat(glance?.organizations, organizations),
+      activeUsers: pickStat(glance?.registered_users, activeUsers),
+      totalVacancies: pickStat(glance?.total_vacancies, totalVacancies),
     };
   }
 

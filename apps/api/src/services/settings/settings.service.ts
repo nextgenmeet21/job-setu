@@ -41,6 +41,13 @@ export interface SitePagesCopy {
   };
 }
 
+export interface SiteGlanceStats {
+  active_jobs: number | null;
+  registered_users: number | null;
+  organizations: number | null;
+  total_vacancies: number | null;
+}
+
 export interface SiteSettingsData {
   site_name: string;
   logo_url: string;
@@ -56,6 +63,7 @@ export interface SiteSettingsData {
     youtube: string;
   };
   pages_copy: SitePagesCopy;
+  glance_stats?: SiteGlanceStats;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
@@ -100,6 +108,12 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
       security_description:
         "We use secure passwordless OTP authentication and httpOnly session cookies.",
     },
+  },
+  glance_stats: {
+    active_jobs: null,
+    registered_users: null,
+    organizations: null,
+    total_vacancies: null,
   },
 };
 
@@ -306,6 +320,23 @@ function strOrFallback(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim() ? value.trim() : fallback;
 }
 
+function parseNullableCount(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  const floored = Math.floor(value);
+  return floored >= 0 ? floored : null;
+}
+
+function normalizeGlanceStats(
+  raw?: Partial<SiteGlanceStats> | null,
+): SiteGlanceStats {
+  return {
+    active_jobs: parseNullableCount(raw?.active_jobs),
+    registered_users: parseNullableCount(raw?.registered_users),
+    organizations: parseNullableCount(raw?.organizations),
+    total_vacancies: parseNullableCount(raw?.total_vacancies),
+  };
+}
+
 export class SettingsService {
   public async getPublicConfig(): Promise<PublicSiteConfig> {
     const [row, webAds] = await Promise.all([
@@ -442,6 +473,7 @@ export class SettingsService {
           ),
         },
       },
+      glance_stats: normalizeGlanceStats(stored.glance_stats),
       ads,
       ad_items,
     };
@@ -451,6 +483,11 @@ export class SettingsService {
     adminId: Types.ObjectId | string,
     payload: SiteSettingsData,
   ): Promise<SiteSettingsData> {
+    const normalizedPayload: SiteSettingsData = {
+      ...payload,
+      glance_stats: normalizeGlanceStats(payload.glance_stats),
+    };
+
     await Setting.findOneAndUpdate(
       { key: "site_config", deleted_at: null },
       {
@@ -458,8 +495,8 @@ export class SettingsService {
           key: "site_config",
           group: "general",
           description:
-            "Global site branding, contact email, social URLs, disclaimer, and page copy",
-          value: payload,
+            "Global site branding, contact email, social URLs, disclaimer, page copy, and homepage glance stats",
+          value: normalizedPayload,
           deleted_at: null,
         },
       },

@@ -95,7 +95,7 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
           </div>
 
           <p className="max-w-md text-sm font-medium text-slate-600 sm:text-base">
-            Live metrics sourced directly from our platform database.
+            Key metrics across verified Central, State &amp; PSU IT notifications.
           </p>
         </div>
 

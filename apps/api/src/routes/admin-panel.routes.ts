@@ -351,6 +351,38 @@ export function createAdminPanelRouter(
               .optional(),
           })
           .optional(),
+        glance_stats: z
+          .object({
+            active_jobs: z
+              .preprocess(
+                (val) => (val === "" || val === undefined ? null : val),
+                z.number().int().min(0).max(999_999_999).nullable(),
+              )
+              .optional()
+              .default(null),
+            registered_users: z
+              .preprocess(
+                (val) => (val === "" || val === undefined ? null : val),
+                z.number().int().min(0).max(999_999_999).nullable(),
+              )
+              .optional()
+              .default(null),
+            organizations: z
+              .preprocess(
+                (val) => (val === "" || val === undefined ? null : val),
+                z.number().int().min(0).max(999_999_999).nullable(),
+              )
+              .optional()
+              .default(null),
+            total_vacancies: z
+              .preprocess(
+                (val) => (val === "" || val === undefined ? null : val),
+                z.number().int().min(0).max(999_999_999).nullable(),
+              )
+              .optional()
+              .default(null),
+          })
+          .optional(),
       }),
     }),
     controller.updateSettings,

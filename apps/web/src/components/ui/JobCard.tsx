@@ -12,7 +12,6 @@ import {
   ExternalLink,
   ShieldCheck,
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   BriefcaseBusiness,
   Bookmark,
@@ -20,7 +19,6 @@ import {
   Search,
   RotateCcw,
   AlertCircle,
-  Bell,
   Loader2,
   FileSearch,
 } from "lucide-react";
@@ -582,8 +580,7 @@ export function LatestJobsSection() {
                 Unable to Load Notifications
               </h3>
               <p className="mt-1.5 max-w-md text-sm text-slate-600">
-                {result.errorMessage ??
-                  "Please retry shortly or subscribe to email alerts below."}
+                {result.errorMessage ?? "Please retry shortly."}
               </p>
               <button
                 type="button"
@@ -619,8 +616,8 @@ export function LatestJobsSection() {
 
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
                   {hasActiveFilters
-                    ? "No active official IT notifications match your selected filters right now. Clear filters to view all published listings or subscribe to job alerts."
-                    : "Job Setu only shows verified official recruitment notifications from our live database. Create your free profile or subscribe to alerts to get notified as soon as new drives are published."}
+                    ? "No active official IT notifications match your selected filters right now. Clear filters to view all published listings."
+                    : "Job Setu only shows verified official recruitment notifications from our live database. Create your free profile to get matched as soon as new drives are published."}
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -634,20 +631,6 @@ export function LatestJobsSection() {
                       <span>Clear Filters</span>
                     </button>
                   )}
-
-                  <a
-                    href="#job-alerts"
-                    className="group/btn inline-flex h-11 items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-xs font-bold text-white shadow-xs transition-colors duration-300 hover:bg-[#0866F5] sm:text-sm"
-                  >
-                    <Bell className="h-4 w-4" aria-hidden="true" />
-                    <span>Get Email Job Alerts</span>
-                    <span
-                      aria-hidden="true"
-                      className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
-                    >
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </a>
 
                   <Link
                     href="/login"

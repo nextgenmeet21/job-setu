@@ -28,7 +28,6 @@ const RESOURCE_LINKS = [
   { label: "Latest IT Notifications", href: "#latest-jobs" },
   { label: "How Job Setu Works", href: "#how-it-works" },
   { label: "Platform Statistics", href: "#statistics" },
-  { label: "Email Job Alerts", href: "#job-alerts" },
 ];
 
 const ABOUT_LINKS = [
@@ -66,7 +65,6 @@ export function Navbar() {
 
       const sections: { id: string; key: ActiveNavKey }[] = [
         { id: "why-choose", key: "about" },
-        { id: "job-alerts", key: "resources" },
         { id: "statistics", key: "resources" },
         { id: "how-it-works", key: "resources" },
         { id: "organizations", key: "organizations" },
@@ -429,7 +427,6 @@ export function Navbar() {
               { label: "Latest IT Jobs", href: "#latest-jobs" },
               { label: "How Job Setu Works", href: "#how-it-works" },
               { label: "Why Choose Job Setu", href: "#why-choose" },
-              { label: "Email Job Alerts", href: "#job-alerts" },
             ].map((link) => (
               <Link
                 key={link.label}

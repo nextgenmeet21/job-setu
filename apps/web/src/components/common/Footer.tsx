@@ -28,7 +28,6 @@ export function Footer() {
         { label: "About Us", href: "/about" },
         { label: "Browse All IT Jobs", href: "/jobs" },
         { label: `Why Choose ${config.site_name}`, href: "/#why-choose" },
-        { label: "Email Job Alerts", href: "/#job-alerts" },
       ],
     },
     {

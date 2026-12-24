@@ -9,7 +9,6 @@ import { OrganizationBrowseSection } from "@/components/home/OrganizationBrowseS
 import { HowItWorksSection } from "@/components/home/HowItWorksSection";
 import { WhyChooseSection } from "@/components/home/WhyChooseSection";
 import { StatsSection } from "@/components/layout/StatsSection";
-import { JobAlertsBanner } from "@/components/home/JobAlertsBanner";
 import { HomeHighlightsServer } from "@/components/home/HomeHighlightsServer";
 import { AdSlot } from "@/components/common/AdSlot";
 import { CtaSection } from "@/components/home/CtaSection";
@@ -46,7 +45,6 @@ export default function Home() {
         </Suspense>
 
         <AdSlot placement="home" />
-        <JobAlertsBanner />
         <CtaSection />
       </main>
 

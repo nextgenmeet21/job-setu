@@ -66,6 +66,13 @@ export interface PublicAdSlotConfig {
   cta_text: string | null;
 }
 
+export interface PublicSiteGlanceStats {
+  active_jobs: number | null;
+  registered_users: number | null;
+  organizations: number | null;
+  total_vacancies: number | null;
+}
+
 export interface PublicSiteConfig {
   site_name: string;
   logo_url: string;
@@ -74,6 +81,7 @@ export interface PublicSiteConfig {
   disclaimer_text: string;
   social_links: PublicSiteSocialLinks;
   pages_copy: PublicSitePagesCopy;
+  glance_stats?: PublicSiteGlanceStats;
   ads?: Partial<Record<AdPlacementSlot, PublicAdSlotConfig>>;
   ad_items?: PublicAdSlotConfig[];
 }
@@ -120,6 +128,12 @@ export const DEFAULT_SITE_CONFIG: PublicSiteConfig = {
       security_description:
         "We use secure passwordless OTP authentication and httpOnly session cookies.",
     },
+  },
+  glance_stats: {
+    active_jobs: null,
+    registered_users: null,
+    organizations: null,
+    total_vacancies: null,
   },
 };
 
@@ -230,6 +244,7 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
               ),
             },
           },
+          glance_stats: data.glance_stats ?? DEFAULT_SITE_CONFIG.glance_stats,
           ads: data.ads,
           ad_items: Array.isArray(data.ad_items) ? data.ad_items : [],
         });

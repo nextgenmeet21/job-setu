@@ -11,6 +11,7 @@ import {
   sendAdminSmtpTestEmail,
   updateAdminSiteSettings,
   updateAdminStaticPage,
+  type AdminSiteGlanceStats,
   type AdminSitePagesCopy,
   type AdminSiteSettings,
   type AdminStaticPage,
@@ -52,7 +53,17 @@ const DEFAULT_PAGES_COPY: AdminSitePagesCopy = {
   },
 };
 
-const EMPTY_SETTINGS: AdminSiteSettings & { pages_copy: AdminSitePagesCopy } = {
+const DEFAULT_GLANCE_STATS: AdminSiteGlanceStats = {
+  active_jobs: null,
+  registered_users: null,
+  organizations: null,
+  total_vacancies: null,
+};
+
+const EMPTY_SETTINGS: AdminSiteSettings & {
+  pages_copy: AdminSitePagesCopy;
+  glance_stats: AdminSiteGlanceStats;
+} = {
   site_name: "Job Setu",
   logo_url: "/job-setu-logo.png",
   tagline: "Indian Government IT Jobs Discovery Platform",
@@ -67,6 +78,7 @@ const EMPTY_SETTINGS: AdminSiteSettings & { pages_copy: AdminSitePagesCopy } = {
     youtube: "",
   },
   pages_copy: DEFAULT_PAGES_COPY,
+  glance_stats: DEFAULT_GLANCE_STATS,
 };
 
 const EMPTY_CONTACT: AdminStaticPageContactDetails = {
@@ -78,9 +90,18 @@ const EMPTY_CONTACT: AdminStaticPageContactDetails = {
 
 type SitePageCopyTab = "home" | "jobs" | "login";
 
+function normalizeGlanceStat(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? Math.floor(value)
+    : null;
+}
+
 function normalizeSettings(
   raw: AdminSiteSettings,
-): AdminSiteSettings & { pages_copy: AdminSitePagesCopy } {
+): AdminSiteSettings & {
+  pages_copy: AdminSitePagesCopy;
+  glance_stats: AdminSiteGlanceStats;
+} {
   return {
     ...EMPTY_SETTINGS,
     ...raw,
@@ -101,6 +122,12 @@ function normalizeSettings(
         ...DEFAULT_PAGES_COPY.login,
         ...(raw.pages_copy?.login ?? {}),
       },
+    },
+    glance_stats: {
+      active_jobs: normalizeGlanceStat(raw.glance_stats?.active_jobs),
+      registered_users: normalizeGlanceStat(raw.glance_stats?.registered_users),
+      organizations: normalizeGlanceStat(raw.glance_stats?.organizations),
+      total_vacancies: normalizeGlanceStat(raw.glance_stats?.total_vacancies),
     },
   };
 }
@@ -540,48 +567,68 @@ export function AdminSiteSettingsManager({
                   </label>
                 </div>
 
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
-                    Job Alerts Section Heading
-                  </span>
-                  <input
-                    type="text"
-                    value={settings.pages_copy.home.alerts_heading}
-                    onChange={(e) =>
-                      setSettings((s) => ({
-                        ...s,
-                        pages_copy: {
-                          ...s.pages_copy,
-                          home: { ...s.pages_copy.home, alerts_heading: e.target.value },
-                        },
-                      }))
-                    }
-                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
-                  />
-                </label>
+                <div className="rounded-2xl border border-blue-200/80 bg-[#EFF7FF]/60 p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#102B55]">
+                        Job Setu at a Glance (Homepage Numbers)
+                      </span>
+                      <p className="text-[11px] text-slate-600">
+                        Enter numbers to show on the landing page, or leave blank to use live database counts.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSettings((s) => ({
+                          ...s,
+                          glance_stats: { ...DEFAULT_GLANCE_STATS },
+                        }))
+                      }
+                      className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#102B55] hover:border-[#0866F5] hover:text-[#0866F5]"
+                    >
+                      Reset to Live DB
+                    </button>
+                  </div>
 
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
-                    Job Alerts Subtitle
-                  </span>
-                  <textarea
-                    rows={2}
-                    value={settings.pages_copy.home.alerts_subtitle}
-                    onChange={(e) =>
-                      setSettings((s) => ({
-                        ...s,
-                        pages_copy: {
-                          ...s.pages_copy,
-                          home: {
-                            ...s.pages_copy.home,
-                            alerts_subtitle: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#102B55]"
-                  />
-                </label>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {(
+                      [
+                        ["active_jobs", "Active Jobs"],
+                        ["registered_users", "Registered Users"],
+                        ["organizations", "Organizations"],
+                        ["total_vacancies", "Total Vacancies"],
+                      ] as const
+                    ).map(([field, label]) => (
+                      <label key={field} className="block space-y-1">
+                        <span className="text-[10px] font-bold uppercase text-[#102B55]">
+                          {label}
+                        </span>
+                        <input
+                          type="number"
+                          min={0}
+                          step={1}
+                          placeholder="Auto (Live DB)"
+                          value={settings.glance_stats[field] ?? ""}
+                          onChange={(e) => {
+                            const raw = e.target.value.trim();
+                            const parsed =
+                              raw === "" ? null : Math.max(0, Math.floor(Number(raw)));
+                            setSettings((s) => ({
+                              ...s,
+                              glance_stats: {
+                                ...s.glance_stats,
+                                [field]:
+                                  parsed !== null && Number.isFinite(parsed) ? parsed : null,
+                              },
+                            }));
+                          }}
+                          className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold tabular-nums text-[#102B55]"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
 
                 <label className="block space-y-1">
                   <span className="text-[11px] font-bold uppercase text-[#102B55]">
