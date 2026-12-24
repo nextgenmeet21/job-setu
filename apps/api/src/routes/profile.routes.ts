@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { NextFunction, Request, Response, Router as ExpressRouter } from "express";
 import multer from "multer";
 import { profileController } from "../controllers/profile.controller.js";
+import { dataExportHandlers } from "../controllers/data-export.controller.js";
 import { authenticateCandidate } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import { sendError } from "../utils/api-response.js";
@@ -77,6 +78,8 @@ export function createProfileRouter(): ExpressRouter {
 
   // All remaining profile/onboarding endpoints require authenticated candidate session
   router.get("/profile", authenticateCandidate, profileController.getProfile);
+
+  router.get("/profile/export", authenticateCandidate, ...dataExportHandlers);
 
   router.put(
     "/profile/basic",

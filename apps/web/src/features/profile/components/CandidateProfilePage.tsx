@@ -22,6 +22,7 @@ import {
 } from "@/features/auth/services/auth.service";
 import { CandidatePortalShell } from "@/features/profile/components/CandidatePortalShell";
 import { DeleteAccountSection } from "@/features/profile/components/DeleteAccountSection";
+import { DataExportSection } from "@/features/profile/components/DataExportSection";
 import {
   fetchCandidateProfile,
   fetchLookups,
@@ -275,6 +276,7 @@ export default function CandidateProfilePage() {
                 )}
               </section>
             </div>
+            <DataExportSection />
             <DeleteAccountSection />
           </div>
     </CandidatePortalShell>
