@@ -30,6 +30,7 @@ function loadRootPublicEnv(): Record<string, string> {
   for (const key of [
     "NEXT_PUBLIC_API_URL",
     "NEXT_PUBLIC_WEB_URL",
+    "NEXT_PUBLIC_SITE_URL",
     "NEXT_PUBLIC_GOOGLE_CLIENT_ID",
     "NEXT_PUBLIC_APPLE_CLIENT_ID",
   ]) {

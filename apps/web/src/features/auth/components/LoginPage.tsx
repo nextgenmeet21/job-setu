@@ -22,7 +22,7 @@ import { OtpModal } from "@/features/auth/components/OtpModal";
 import {
   AuthApiError,
   getAuthenticatedCandidate,
-  loginWithAppleIdToken,
+  // loginWithAppleIdToken,
   loginWithGoogleIdToken,
   logoutCandidate,
   requestEmailOtp,
@@ -41,6 +41,7 @@ interface GoogleAccountsApi {
   };
 }
 
+/*
 interface AppleIdApi {
   auth: {
     init: (cfg: Record<string, unknown>) => void;
@@ -50,6 +51,7 @@ interface AppleIdApi {
     }>;
   };
 }
+*/
 
 function loadExternalScript(src: string): Promise<void> {
   if (typeof document === "undefined") return Promise.reject(new Error("No document"));
@@ -494,7 +496,7 @@ export default function LoginPage() {
                 Continue with Google
               </button>
 
-              {/* Apple Login */}
+              {/* Apple Login temporarily hidden
               <button
                 type="button"
                 disabled={isSocialLoading !== null}
@@ -564,6 +566,7 @@ export default function LoginPage() {
                 )}
                 Continue with Apple
               </button>
+              */}
 
               {socialNotice && (
                 <p
