@@ -239,16 +239,24 @@ export async function getOrganisation(req: Request, res: Response, next: NextFun
       .select("_id title slug status last_date total_vacancies")
       .sort({ last_date: -1 })
       .lean();
+    const [orgType, state] = await Promise.all([
+      OrganisationType.findById(org.organisation_type_id).select("name").lean(),
+      org.state_id ? State.findById(org.state_id).select("name").lean() : null,
+    ]);
+    // A past last date (IST) counts as expired even while the stored status is "published".
+    const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
     sendSuccess(
       res,
       {
         data: {
           ...toPublicOrg(org),
+          organisation_type_name: orgType?.name ?? null,
+          state_name: state?.name ?? null,
           jobs: jobs.map((j) => ({
             id: j._id.toString(),
             title: j.title,
             slug: j.slug,
-            status: j.status,
+            status: j.last_date && j.last_date.toISOString().slice(0, 10) < todayIst ? "expired" : j.status,
             last_date: j.last_date ? j.last_date.toISOString() : null,
             total_vacancies: j.total_vacancies ?? null,
           })),

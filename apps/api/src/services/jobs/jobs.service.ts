@@ -753,8 +753,12 @@ export class JobsService {
       throw new JobsServiceError("Candidate account not found.", 404);
     }
 
+    // Never recommend a job whose last date (IST) has passed.
+    const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const today = new Date(`${todayIst}T00:00:00.000Z`);
+
     const [publishedDocs, defaultRelax] = await Promise.all([
-      Job.find({ deleted_at: null, status: "published" })
+      Job.find({ deleted_at: null, status: "published", $or: [{ last_date: null }, { last_date: { $gte: today } }] })
         .sort({ published_at: -1, createdAt: -1 })
         .lean(),
       getDefaultRelaxationMap(),

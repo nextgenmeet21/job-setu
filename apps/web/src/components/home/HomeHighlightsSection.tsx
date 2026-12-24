@@ -32,23 +32,28 @@ function JobRow({ title, jobs }: { title: string; jobs: JobListing[] }) {
   );
 }
 
-export function HomeHighlightsSection() {
+type Initial = { closing_soon: unknown; featured: unknown; states: State[] };
+
+export function HomeHighlightsSection({ initial }: { initial?: Initial }) {
   const { t } = useLanguage();
-  const [closingSoon, setClosingSoon] = useState<JobListing[]>([]);
-  const [featured, setFeatured] = useState<JobListing[]>([]);
-  const [states, setStates] = useState<State[]>([]);
+  const [closingSoon, setClosingSoon] = useState<JobListing[]>(() => toJobs(initial?.closing_soon));
+  const [featured, setFeatured] = useState<JobListing[]>(() => toJobs(initial?.featured));
+  const [states, setStates] = useState<State[]>(initial?.states ?? []);
 
   useEffect(() => {
     void fetch(API + "/api/v1/home", { credentials: "include", cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => {
+        if (!body) return;
         setClosingSoon(toJobs(body?.data?.closing_soon));
         setFeatured(toJobs(body?.data?.featured));
       })
       .catch(() => {});
     void fetch(API + "/api/v1/lookups")
       .then((res) => (res.ok ? res.json() : null))
-      .then((body) => setStates(body?.data?.states ?? []))
+      .then((body) => {
+        if (body) setStates(body.data?.states ?? []);
+      })
       .catch(() => {});
   }, []);
 

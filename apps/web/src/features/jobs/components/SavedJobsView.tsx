@@ -120,17 +120,22 @@ export default function SavedJobsView() {
           </div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {jobs.map((job) => (
-              <JobCard
-                key={job.id}
-                job={job}
-                onSavedChange={(jobId, saved) => {
-                  if (!saved) {
-                    setJobs((prev) => prev.filter((item) => item.id !== jobId));
-                  }
-                }}
-              />
-            ))}
+            {jobs.map((job) => {
+              const expired = job.status === "expired" || (job.daysLeft ?? 0) < 0;
+              return (
+                <div key={job.id} className={expired ? "opacity-60 grayscale" : undefined}>
+                  {expired && <p className="mb-1 text-xs font-bold text-slate-600">Expired</p>}
+                  <JobCard
+                    job={job}
+                    onSavedChange={(jobId, saved) => {
+                      if (!saved) {
+                        setJobs((prev) => prev.filter((item) => item.id !== jobId));
+                      }
+                    }}
+                  />
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
