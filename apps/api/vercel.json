@@ -7,6 +7,10 @@
     {
       "path": "/api/v1/internal/cron/process-blob-cleanup",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/v1/internal/cron/deadline-reminders",
+      "schedule": "30 3 * * *"
     }
   ]
 }
