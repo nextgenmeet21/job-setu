@@ -2,11 +2,12 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { HomeHighlightsSection } from "@/components/home/HomeHighlightsSection";
 
-const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/[/]+$/, "");
+const API = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/[/]+$/, "");
 
 async function read(path: string) {
+  if (!API || !/^https?:\/\//i.test(API)) return null;
   try {
-    const res = await fetch(API + path);
+    const res = await fetch(API + path, { signal: AbortSignal.timeout(4000) });
     return res.ok ? (await res.json()).data : null;
   } catch {
     return null;
