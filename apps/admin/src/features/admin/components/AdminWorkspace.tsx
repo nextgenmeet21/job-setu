@@ -1127,6 +1127,8 @@ export function AdminWorkspace() {
             width={180}
             height={48}
             priority
+            style={{ width: "auto", height: "48px" }}
+            className="max-w-full object-contain"
           />
         </button>
         <button
@@ -1274,7 +1276,8 @@ export function AdminWorkspace() {
             width={136}
             height={36}
             priority
-            className="h-11 w-auto max-w-[68vw] object-contain"
+            style={{ width: "auto" }}
+            className="h-10 max-w-[60vw] object-contain"
           />
         </button>
         <button

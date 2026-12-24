@@ -144,7 +144,8 @@ export default function AdminLoginPage() {
             alt="Job Setu"
             width={180}
             height={46}
-            className="h-9 w-auto object-contain sm:h-10"
+            style={{ width: "auto" }}
+            className="h-9 object-contain sm:h-10"
             priority
           />
         </Link>

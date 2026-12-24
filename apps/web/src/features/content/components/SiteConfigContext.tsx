@@ -289,6 +289,15 @@ export function BrandLogo({
     : config.site_name;
 
   if (safeUrl.startsWith("/")) {
+    const cls = className ?? "";
+    const hasExplicitHeight = /\bh-(?:\d|\[)/.test(cls);
+    const hasExplicitWidth = /\bw-(?:\d|\[)/.test(cls);
+    const style = hasExplicitHeight
+      ? { width: "auto" as const }
+      : hasExplicitWidth
+        ? { height: "auto" as const }
+        : { width: "auto" as const, height: `${height}px` };
+
     return (
       <Image
         src={safeUrl}
@@ -296,6 +305,7 @@ export function BrandLogo({
         width={width}
         height={height}
         priority={priority}
+        style={style}
         className={className}
       />
     );
