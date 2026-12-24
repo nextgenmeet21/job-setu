@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -33,9 +33,7 @@ import {
   CandidatePortalShell,
   type PortalNavKey,
 } from "@/features/profile/components/CandidatePortalShell";
-import OnboardingWizard from "@/features/profile/components/OnboardingWizard";
 import {
-  clearCandidateProfileCache,
   fetchCandidateProfile,
   fetchLookups,
   getResumeDownloadLink,
@@ -47,7 +45,6 @@ import {
   fetchCachedDefaultPublicJobs,
   fetchRecommendedJobs,
   fetchSavedJobs,
-  invalidateJobsCaches,
 } from "@/services/stats.service";
 import { getErrorMessage } from "@/features/profile/components/ProfileStepForms";
 
@@ -132,33 +129,24 @@ export default function CandidateDashboard() {
   const [isDownloadingResume, setIsDownloadingResume] = useState(false);
   const [activeNav, setActiveNav] = useState<PortalNavKey>("dashboard");
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [needsOnboarding, setNeedsOnboarding] = useState(false);
-
-  const handleOnboarded = useCallback(() => {
-    clearCandidateProfileCache();
-    invalidateJobsCaches();
-    setNeedsOnboarding(false);
-    setIsLoading(true);
-    setReloadNonce((n) => n + 1);
-  }, []);
 
   useEffect(() => {
     let mounted = true;
 
-    Promise.all([
-      fetchCandidateProfile(),
-      fetchLookups(),
-      fetchRecommendedJobs().catch(() => [] as JobListing[]),
-      fetchCachedDefaultPublicJobs().then((r) => r.jobs).catch(() => [] as JobListing[]),
-      fetchSavedJobs().catch(() => [] as JobListing[]),
-    ])
-      .then(([profileData, lookupData, recommended, publicList, saved]) => {
+    fetchCandidateProfile()
+      .then(async (profileData) => {
         if (!mounted) return;
         if (!profileData.user.onboarding_completed) {
-          setNeedsOnboarding(true);
-          setIsLoading(false);
+          router.replace("/onboarding");
           return;
         }
+        const [lookupData, recommended, publicList, saved] = await Promise.all([
+          fetchLookups(),
+          fetchRecommendedJobs().catch(() => [] as JobListing[]),
+          fetchCachedDefaultPublicJobs().then((r) => r.jobs).catch(() => [] as JobListing[]),
+          fetchSavedJobs().catch(() => [] as JobListing[]),
+        ]);
+        if (!mounted) return;
         markCandidatePortalActive();
         setProfile(profileData);
         setLookups(lookupData);
@@ -277,14 +265,6 @@ export default function CandidateDashboard() {
     return (
       <CandidatePortalShell activeNav="dashboard">
         <DashboardSkeleton />
-      </CandidatePortalShell>
-    );
-  }
-
-  if (needsOnboarding) {
-    return (
-      <CandidatePortalShell activeNav="dashboard">
-        <OnboardingWizard onCompleted={handleOnboarded} />
       </CandidatePortalShell>
     );
   }

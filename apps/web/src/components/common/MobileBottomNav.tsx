@@ -106,6 +106,7 @@ export function MobileBottomNav() {
     isCandidatePortalHintActive,
     () => false,
   );
+  const isOnboardingRoute = Boolean(pathname?.startsWith("/onboarding"));
   const isPortalRoute =
     pathname === "/dashboard" || pathname === "/profile" || pathname === "/saved" ||
     Boolean(pathname?.startsWith("/dashboard/")) ||
@@ -113,7 +114,7 @@ export function MobileBottomNav() {
   const isPortalSession = isPortalRoute || portalHint || verifiedPortal;
 
   useEffect(() => {
-    if (isPortalRoute || portalHint) {
+    if (isOnboardingRoute || isPortalRoute || portalHint) {
       return;
     }
 
@@ -134,7 +135,7 @@ export function MobileBottomNav() {
     return () => {
       active = false;
     };
-  }, [isPortalRoute, portalHint]);
+  }, [isOnboardingRoute, isPortalRoute, portalHint]);
 
   // Track active homepage section cleanly on scroll & hash change
   useEffect(() => {
@@ -224,6 +225,10 @@ export function MobileBottomNav() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
+
+  if (isOnboardingRoute) {
+    return null;
+  }
 
   return (
     <nav

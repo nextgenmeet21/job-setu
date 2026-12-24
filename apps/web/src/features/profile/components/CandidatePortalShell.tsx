@@ -8,7 +8,6 @@ import {
   Bell,
   Bookmark,
   BriefcaseBusiness,
-  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -33,7 +32,6 @@ export type PortalNavKey =
   | "saved"
   | "alerts"
   | "profile"
-  | "checklist"
   | "settings";
 
 interface PortalNavItem {
@@ -68,12 +66,6 @@ const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     badgeKey: "closing",
   },
   { key: "profile", href: "/profile", label: "Profile & Resume", icon: UserCheck },
-  {
-    key: "checklist",
-    href: "/dashboard/checklist",
-    label: "Profile Checklist",
-    icon: FileText,
-  },
   {
     key: "settings",
     href: "/settings/notifications",

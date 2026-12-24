@@ -35,7 +35,7 @@ export default function OrganisationView({ slug, initial }: { slug: string; init
 
   return (
     <main className="mx-auto min-h-dvh max-w-4xl space-y-4 px-4 py-8">
-      <Link href="/jobs" className="text-sm font-bold text-[#0866F5]">
+      <Link href="/#latest-jobs" className="text-sm font-bold text-[#0866F5]">
         All jobs
       </Link>
       {error && <p role="alert">{error}</p>}

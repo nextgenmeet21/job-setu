@@ -293,10 +293,10 @@ export function createMongoRateLimiter(options: RateLimitOptions) {
   };
 }
 
-// 1. General API: 60 requests per minute per authenticated user (or IP if unauthenticated)
+// 1. General API: 300 requests per minute per authenticated user (or IP if unauthenticated)
 export const generalApiLimiter = createMongoRateLimiter({
   windowMs: 60 * 1000,
-  max: 60,
+  max: 300,
   keyGenerator: (req) => {
     const user = (req as { user?: { id?: string; _id?: string } }).user;
     const userId = user?.id || user?._id;
@@ -310,16 +310,16 @@ export const generalApiLimiter = createMongoRateLimiter({
     const user = (req as { user?: { id?: string; _id?: string } }).user;
     const userId = user?.id || user?._id;
     if (userId) {
-      return "Too many requests. Authenticated rate limit is 60 requests per minute.";
+      return "Too many requests. Authenticated rate limit is 300 requests per minute.";
     }
-    return "Too many requests. General API rate limit is 60 requests per minute.";
+    return "Too many requests. General API rate limit is 300 requests per minute.";
   },
 });
 
-// 2. Authenticated User Limiter: 60 requests per minute (for mounting after auth middleware)
+// 2. Authenticated User Limiter: 300 requests per minute (for mounting after auth middleware)
 export const authenticatedUserLimiter = createMongoRateLimiter({
   windowMs: 60 * 1000,
-  max: 60,
+  max: 300,
   keyGenerator: (req) => {
     const user = (req as { user?: { id?: string; _id?: string } }).user;
     const userId = user?.id || user?._id;
@@ -330,7 +330,7 @@ export const authenticatedUserLimiter = createMongoRateLimiter({
     return `api:user:${hashRateLimitIdentifier(String(userId))}`;
   },
   message:
-    "Too many requests. Authenticated rate limit is 60 requests per minute.",
+    "Too many requests. Authenticated rate limit is 300 requests per minute.",
 });
 
 // 3. OTP Request limiter (minute): 3 requests per minute per email + IP

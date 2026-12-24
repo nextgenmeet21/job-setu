@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
-import PortalSection from "@/features/profile/components/PortalSection";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Profile Checklist | Job Setu",
-  robots: { index: false, follow: false },
-};
-
-export default function Page() {
-  return <PortalSection view="checklist" />;
+export default function ChecklistRedirectPage() {
+  redirect("/profile");
 }

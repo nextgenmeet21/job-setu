@@ -228,7 +228,7 @@ export default function JobDetailView({ slug }: { slug: string }) {
                         "@type": "ListItem",
                         position: 2,
                         name: "Jobs",
-                        item: "https://jobsetu.in/jobs",
+                        item: "https://jobsetu.in/#latest-jobs",
                       },
                       {
                         "@type": "ListItem",

@@ -819,11 +819,19 @@ export interface AdminActivityLogItem {
 export async function fetchAdminActivityLogs(
   limit = 40,
   type: "admin" | "user" = "admin",
+  userId?: string,
 ): Promise<AdminActivityLogItem[]> {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    type,
+  });
+  if (userId) {
+    params.set("user_id", userId);
+  }
   const res = await adminFetchJson<
     | { logs?: Array<Record<string, unknown>> }
     | Array<Record<string, unknown>>
-  >(`/api/v1/admin/activity-logs?limit=${limit}&type=${type}`);
+  >(`/api/v1/admin/activity-logs?${params.toString()}`);
   const rawList = Array.isArray(res.data) ? res.data : (res.data?.logs ?? []);
   return rawList.map((row) => ({
     id: String(row.id ?? row._id ?? ""),

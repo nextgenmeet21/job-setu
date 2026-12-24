@@ -135,7 +135,7 @@ export default function HubJobsView({
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link href="/jobs" className="hover:text-[#0866F5]">
+          <Link href="/#latest-jobs" className="hover:text-[#0866F5]">
             {cfg.sectionLabel}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
@@ -175,7 +175,7 @@ export default function HubJobsView({
               Check all active public-sector IT drives across India or browse another category below.
             </p>
             <Link
-              href="/jobs"
+              href="/#latest-jobs"
               className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-sm font-bold text-white hover:bg-[#0654CC]"
             >
               <ArrowLeft className="h-4 w-4" />

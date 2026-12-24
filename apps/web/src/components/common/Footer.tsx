@@ -26,7 +26,7 @@ export function Footer() {
       title: `About ${config.site_name}`,
       links: [
         { label: "About Us", href: "/about" },
-        { label: "Browse All IT Jobs", href: "/jobs" },
+        { label: "Browse All IT Jobs", href: "/#latest-jobs" },
         { label: `Why Choose ${config.site_name}`, href: "/#why-choose" },
       ],
     },
@@ -36,7 +36,7 @@ export function Footer() {
         { label: "Software Developer", href: "/roles/software-developer" },
         { label: "IT Officer", href: "/roles/it-officer" },
         { label: "Cyber Security", href: "/roles/cyber-security" },
-        { label: "AI, ML & Cloud", href: "/jobs" },
+        { label: "AI, ML & Cloud", href: "/#categories" },
       ],
     },
     {

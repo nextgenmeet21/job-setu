@@ -23,6 +23,7 @@ import {
 } from "@/data/home-data";
 import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 import { useLanguage } from "@/features/content/components/LanguageContext";
+import { useVerifiedCandidate } from "@/features/auth/hooks/useVerifiedCandidate";
 
 const ROTATING_TRACKS = [
   "Central & State",
@@ -43,6 +44,7 @@ const PORTAL_NAV_ITEMS = [
 export function HeroSection() {
   const { pages_copy } = useSiteConfig();
   const { t } = useLanguage();
+  const { authUser, portalHref } = useVerifiedCandidate();
   const homeCopy = pages_copy.home;
   const [wordIndex, setWordIndex] = useState(0);
   const [heroSearch, setHeroSearch] = useState("");
@@ -133,10 +135,14 @@ export function HeroSection() {
           </a>
 
           <Link
-            href="/login"
+            href={portalHref}
             className="inline-flex h-13 items-center justify-center rounded-full border-[1.5px] border-[#0866F5] bg-white px-7 text-sm font-bold text-[#0866F5] transition-all duration-300 hover:bg-[#EFF7FF] sm:text-base"
           >
-            {homeCopy.hero_secondary_cta}
+            {authUser
+              ? authUser.onboarding_completed_at
+                ? "Dashboard"
+                : "Continue Setup"
+              : homeCopy.hero_secondary_cta}
           </Link>
         </div>
 

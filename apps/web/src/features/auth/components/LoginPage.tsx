@@ -136,9 +136,8 @@ function resolvePostAuthPath(
   onboardingCompleted: boolean,
   nextIntent: string | null,
 ): string {
-  // Onboarding now runs inside the dashboard.
   if (!onboardingCompleted) {
-    return "/dashboard";
+    return "/onboarding";
   }
   if (nextIntent === "profile") return "/profile";
   if (nextIntent === "saved") return "/saved";

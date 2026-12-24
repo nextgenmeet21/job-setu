@@ -511,9 +511,13 @@ export class AdminAuthService {
   }
 
   /**
-   * Queries activity logs for the admin.
+   * Queries activity logs for the admin or a specific candidate.
    */
-  async getUserActivityLogs(options: { limit: number; skip: number }) {
+  async getUserActivityLogs(options: {
+    user_id?: string | Types.ObjectId;
+    limit: number;
+    skip: number;
+  }) {
     return this.activityRepo.findRecentUserActivity(options);
   }
 

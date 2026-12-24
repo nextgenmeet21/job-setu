@@ -50,17 +50,18 @@ export default function NotificationSettingsView() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetchCandidateProfile(),
-      fetchNotificationSettings(),
-      fetchCandidateNotifications(1).catch(() => ({ items: [], unread_count: 0 })),
-    ])
-      .then(([prof, cfg, notifs]) => {
+    fetchCandidateProfile()
+      .then(async (prof) => {
         if (!active) return;
         if (!prof.user.onboarding_completed) {
           router.replace("/onboarding");
           return;
         }
+        const [cfg, notifs] = await Promise.all([
+          fetchNotificationSettings(),
+          fetchCandidateNotifications(1).catch(() => ({ items: [], unread_count: 0 })),
+        ]);
+        if (!active) return;
         markCandidatePortalActive();
         setProfile(prof);
         setSettings(cfg.settings);

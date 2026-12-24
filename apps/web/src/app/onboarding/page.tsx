@@ -1,6 +1,13 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import OnboardingWizard from "@/features/profile/components/OnboardingWizard";
 
-/** Onboarding lives inside the dashboard; this route keeps old links working. */
+export const metadata: Metadata = {
+  title: "Profile Setup (Onboarding) | Job Setu",
+  description:
+    "Complete your one-time eligibility profile on Job Setu before accessing your candidate dashboard.",
+  robots: { index: false, follow: false },
+};
+
 export default function OnboardingPage() {
-  redirect("/dashboard");
+  return <OnboardingWizard />;
 }

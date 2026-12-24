@@ -260,7 +260,7 @@ The Job Setu API provides a secure, versioned, and resilient backend for candida
         summary: "API Version & Service Status",
         description: `Returns metadata about the active API version and operational health under /api/v1.
 - **Headers:** \`Accept: application/json\` (Optional)
-- **Rate Limit:** 60 requests per minute per IP.`,
+- **Rate Limit:** 300 requests per minute per IP.`,
         responses: {
           "200": {
             description: "API version active",
@@ -728,7 +728,7 @@ The Job Setu API provides a secure, versioned, and resilient backend for candida
         summary: "Get Authenticated Candidate Profile",
         description: `Retrieves user account and candidate profile details for the authenticated candidate per PRD Section 2.
 - **Headers:** \`Authorization: Bearer <candidate_token>\` (Required), \`Accept: application/json\` (Recommended)
-- **Rate Limit:** 60 requests per minute.`,
+- **Rate Limit:** 300 requests per minute.`,
         security: [{ bearerAuth: [] }],
         responses: {
           "200": {
@@ -1514,6 +1514,20 @@ The Job Setu API provides a secure, versioned, and resilient backend for candida
         description: "Retrieves paginated administrative audit logs recording every create, update, delete, login, and logout action performed across the platform.",
         security: [{ adminBearerAuth: [] }],
         parameters: [
+          {
+            name: "type",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["admin", "user"], default: "admin" },
+            description: "Select admin audit logs or candidate user activity logs",
+          },
+          {
+            name: "user_id",
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+            description: "Optional candidate ObjectId to filter user activity logs",
+          },
           {
             name: "page",
             in: "query",

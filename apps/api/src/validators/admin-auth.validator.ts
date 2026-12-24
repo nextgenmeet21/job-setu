@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { z } from "zod";
 
 /**
@@ -108,6 +109,11 @@ export type AdminTotpDisableInput = z.infer<typeof adminTotpDisableSchema>;
  */
 export const activityLogQuerySchema = z.object({
   type: z.enum(["admin", "user"]).optional(),
+  user_id: z
+    .string()
+    .trim()
+    .refine((v) => mongoose.isValidObjectId(v), "Invalid user_id.")
+    .optional(),
   page: z.coerce
     .number({ error: "Page must be a valid number." })
     .int("Page must be an integer.")

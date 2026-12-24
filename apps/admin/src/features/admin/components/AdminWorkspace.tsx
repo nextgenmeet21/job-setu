@@ -98,6 +98,7 @@ import {
 } from "@/features/admin/services/admin.service";
 import { CandidateListFilters, JobListFilters } from "./ListFilters";
 import { CandidateDetailModal } from "./CandidateDetailModal";
+import { CandidateLogsModal } from "./CandidateLogsModal";
 import { AdminCandidateModal } from "@/features/admin/components/AdminCandidateModal";
 import { AdminDashboardOverview } from "@/features/admin/components/AdminDashboardOverview";
 import { AdminJobModal } from "@/features/admin/components/AdminJobModal";
@@ -176,7 +177,7 @@ const PAGE_HEADINGS: Record<Exclude<AdminTab, "overview">, [string, string]> = {
   candidates: ["Candidates", "View and manage registered users"],
   notifications: ["Notifications", "Send targeted email & push broadcasts to candidates"],
   "admin-users": ["Admin Users", "Create and manage admin accounts and roles"],
-  activity: ["Activity Logs", "See what admins and users have been doing"],
+  activity: ["Activity Logs", "See recent admin console actions and security events"],
   ads: ["Ads", "Manage non-intrusive Google AdSense and AdMob ad placements"],
   settings: ["Site Settings", "Manage site branding, SMTP test mail, sitemap, and static pages"],
   profile: ["My Profile", "Manage your account details and password"],
@@ -335,6 +336,7 @@ export function AdminWorkspace() {
   const [jobExtra, setJobExtra] = useState<AdminJobExtraFilters>({});
   const [candidateExtra, setCandidateExtra] = useState<AdminCandidateExtraFilters>({});
   const [viewCandidateId, setViewCandidateId] = useState<string | null>(null);
+  const [logsCandidate, setLogsCandidate] = useState<AdminCandidateItem | null>(null);
   const [candidateModalOpen, setCandidateModalOpen] = useState(false);
   const [editingCandidate, setEditingCandidate] =
     useState<AdminCandidateItem | null>(null);
@@ -354,8 +356,6 @@ export function AdminWorkspace() {
   const [activityLoading, setActivityLoading] = useState(false);
   const [activitySearch, setActivitySearch] = useState("");
   const [activityFilter, setActivityFilter] = useState("ALL");
-  const [activityType, setActivityType] = useState<"admin" | "user">("admin");
-  const activityTypeRef = useRef<"admin" | "user">("admin");
   const [pendingDelete, setPendingDelete] = useState<
     | { kind: "job"; job: AdminJobListItem }
     | { kind: "org"; org: AdminOrganisationItem }
@@ -547,10 +547,7 @@ export function AdminWorkspace() {
     setActivityLoading(true);
     setActivityLogs([]);
     try {
-      const items = await fetchAdminActivityLogs(
-        60,
-        activityTypeRef.current,
-      );
+      const items = await fetchAdminActivityLogs(60, "admin");
       if (requestId === activityRequestId.current) setActivityLogs(items);
     } catch (err) {
       if (!handleAuthError(err)) {
@@ -610,9 +607,6 @@ export function AdminWorkspace() {
       } else if (nextTab === "candidates") {
         void loadCandidates(1, candidateSearch);
       } else if (nextTab === "activity") {
-        const nextType = qs.get("type") === "user" ? "user" : "admin";
-        activityTypeRef.current = nextType;
-        setActivityType(nextType);
         void loadActivityLogs();
       } else if (nextTab === "overview") {
         void loadOverviewAndMaster();
@@ -1428,35 +1422,6 @@ export function AdminWorkspace() {
                     </button>
                   );
                 })}
-              </div>
-            )}
-            {tab === "activity" && (
-              <div className="flex basis-full gap-2" role="tablist" aria-label="Activity log type">
-                {(
-                  [
-                    ["admin", "Admin logs"],
-                    ["user", "User logs"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="tab"
-                    aria-selected={activityType === value}
-                    onClick={() =>
-                      applyNavigationFromQuery(`tab=activity&type=${value}`, {
-                        updateHistory: true,
-                      })
-                    }
-                    className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-                      activityType === value
-                        ? "border-[#102B55] bg-[#102B55] text-white shadow-sm"
-                        : "border-slate-300 bg-white/70 text-slate-700 hover:border-[#0866F5]/50 hover:text-[#0866F5]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
               </div>
             )}
           </div>
@@ -2586,73 +2551,107 @@ export function AdminWorkspace() {
                             {c.domicile_state || "—"} / {c.category || "—"}
                           </td>
                           <td className="py-3 pr-4">
-                            <span
-                              className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
-                                c.status === "active"
-                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                  : "border-red-200 bg-red-50 text-red-700"
-                              }`}
-                            >
-                              {c.status}
-                            </span>
+                            <div className="relative inline-flex items-center">
+                              <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute left-2.5 h-1.5 w-1.5 rounded-full ${
+                                  c.status === "active"
+                                    ? "bg-emerald-600"
+                                    : "bg-red-600"
+                                }`}
+                              />
+                              <select
+                                aria-label={`Status for ${c.email}`}
+                                value={c.status}
+                                onChange={(e) => {
+                                  const nextStatus = e.target.value as
+                                    | "active"
+                                    | "blocked";
+                                  if (nextStatus !== c.status) {
+                                    void handleCandidateStatus(c, nextStatus);
+                                  }
+                                }}
+                                className={`cursor-pointer appearance-none rounded-full border py-1 pl-5 pr-3 text-[11px] font-semibold capitalize outline-none transition-colors focus:ring-2 ${
+                                  c.status === "active"
+                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 focus:ring-emerald-200"
+                                    : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100 focus:ring-red-200"
+                                }`}
+                              >
+                                <option value="active">Active</option>
+                                <option value="blocked">Blocked</option>
+                              </select>
+                            </div>
                           </td>
                           <td className="py-3 text-right">
                             <div className="inline-flex items-center gap-1.5">
                               {c.has_resume && (
                                 <button
                                   type="button"
+                                  title="Resume"
+                                  aria-label={`Download resume for ${c.email}`}
                                   onClick={() =>
                                     void handleDownloadCandidateResume(c.id)
                                   }
-                                  className="rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#0866F5] hover:bg-white"
+                                  className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0866F5] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                                 >
-                                  Resume
+                                  <Download className="h-3.5 w-3.5 shrink-0" />
+                                  <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[60px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[60px]">
+                                    Resume
+                                  </span>
                                 </button>
                               )}
                               <button
                                 type="button"
                                 onClick={() => setViewCandidateId(c.id)}
-                                title={`Matched ${c.matched_count ?? 0}, saved ${c.saved_count ?? 0}`}
-                                className="rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#102B55] hover:bg-white"
+                                title={`View (${c.matched_count ?? 0}/${c.saved_count ?? 0})`}
+                                aria-label={`View candidate ${c.email}`}
+                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                               >
-                                View ({c.matched_count ?? 0}/{c.saved_count ?? 0})
+                                <Eye className="h-3.5 w-3.5 shrink-0" />
+                                <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
+                                  View
+                                </span>
                               </button>
                               <button
                                 type="button"
-                                title="Edit candidate"
+                                onClick={() => setLogsCandidate(c)}
+                                title="Logs"
+                                aria-label={`View user logs for ${c.email}`}
+                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0866F5] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
+                              >
+                                <Activity className="h-3.5 w-3.5 shrink-0" />
+                                <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
+                                  Logs
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                title="Edit"
                                 aria-label={`Edit candidate ${c.email}`}
                                 onClick={() => {
                                   setEditingCandidate(c);
                                   setCandidateModalOpen(true);
                                 }}
-                                className="rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] hover:bg-white"
+                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                               >
-                                <Edit3 className="h-3.5 w-3.5" />
+                                <Edit3 className="h-3.5 w-3.5 shrink-0" />
+                                <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
+                                  Edit
+                                </span>
                               </button>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  void handleCandidateStatus(
-                                    c,
-                                    c.status === "active"
-                                      ? "blocked"
-                                      : "active",
-                                  )
-                                }
-                                className="rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#102B55] hover:bg-white"
-                              >
-                                {c.status === "active" ? "Block" : "Unblock"}
-                              </button>
-                              <button
-                                type="button"
-                                title="Delete candidate"
+                                title="Delete"
                                 aria-label={`Delete candidate ${c.email}`}
                                 onClick={() =>
                                   setPendingDelete({ kind: "candidate", candidate: c })
                                 }
-                                className="rounded-full border border-slate-300 bg-white/80 p-1.5 text-red-600 hover:bg-red-50"
+                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-red-600 transition-all hover:bg-red-50 hover:px-2.5 focus-visible:px-2.5"
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                                <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[60px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[60px]">
+                                  Delete
+                                </span>
                               </button>
                             </div>
                           </td>
@@ -2795,7 +2794,7 @@ export function AdminWorkspace() {
                               >
                                 {item.actor?.email ||
                                   item.actor?.name ||
-                                  (activityType === "user" ? "Deleted user" : firstName)}
+                                  firstName}
                               </td>
                               <td className="py-3 pr-4 align-top">
                                 <div className="flex flex-wrap gap-1.5">
@@ -3008,6 +3007,9 @@ export function AdminWorkspace() {
 
       {viewCandidateId && (
         <CandidateDetailModal candidateId={viewCandidateId} onClose={() => setViewCandidateId(null)} />
+      )}
+      {logsCandidate && (
+        <CandidateLogsModal candidate={logsCandidate} onClose={() => setLogsCandidate(null)} />
       )}
       {candidateModalOpen && (
         <AdminCandidateModal

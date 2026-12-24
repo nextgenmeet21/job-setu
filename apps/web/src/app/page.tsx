@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 
-import { AuthenticatedHomeRedirect } from "@/features/auth/components/AuthenticatedHomeRedirect";
 import { Navbar } from "@/components/common/Navbar";
 import { HeroSection } from "@/components/home/HeroSection";
 import { LatestJobsSection } from "@/components/ui/JobCard";
@@ -17,7 +16,6 @@ import { Footer } from "@/components/common/Footer";
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#102B55] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <AuthenticatedHomeRedirect />
       <Navbar />
 
       <main id="main-content" className="flex-1 flex flex-col">

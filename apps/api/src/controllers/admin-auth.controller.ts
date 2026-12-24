@@ -346,9 +346,18 @@ export class AdminAuthController {
         : 1;
       const skip = (page - 1) * limit;
 
+      const userId =
+        typeof req.query.user_id === "string" && req.query.user_id.trim()
+          ? req.query.user_id.trim()
+          : undefined;
+
       const result =
-        req.query.type === "user"
-          ? await this.service.getUserActivityLogs({ limit, skip })
+        req.query.type === "user" || userId
+          ? await this.service.getUserActivityLogs({
+              user_id: userId,
+              limit,
+              skip,
+            })
           : await this.service.getActivityLogs(authReq.admin._id, {
               limit,
               skip,

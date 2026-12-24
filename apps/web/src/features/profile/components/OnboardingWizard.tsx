@@ -136,7 +136,7 @@ export default function OnboardingWizard({
       className={
         embedded
           ? undefined
-          : "min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-12"
+          : "min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-10"
       }
     >
       {/* Top Bar */}

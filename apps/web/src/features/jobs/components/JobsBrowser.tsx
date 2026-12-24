@@ -19,7 +19,7 @@ type SlugOption = { name: string; slug: string };
 type Lookups = { states: Option[]; degrees: Option[]; job_roles: Option[]; organisation_types?: SlugOption[] };
 type Result = { jobs: JobListing[]; lastPage: number; total: number; error: string | null };
 
-const INITIAL = {
+const BASE_INITIAL = {
   search: "",
   organisation_type: "",
   organisation: "",
@@ -34,10 +34,21 @@ const INITIAL = {
   page: "1",
 };
 
-export default function JobsBrowser() {
+export interface JobsBrowserProps {
+  embedded?: boolean;
+  defaultOnlyEligible?: boolean;
+}
+
+export default function JobsBrowser({
+  embedded = false,
+  defaultOnlyEligible = false,
+}: JobsBrowserProps = {}) {
   const { pages_copy } = useSiteConfig();
   const { t } = useLanguage();
-  const [filters, setFilters] = useState(INITIAL);
+  const [filters, setFilters] = useState(() => ({
+    ...BASE_INITIAL,
+    only_eligible: defaultOnlyEligible ? "true" : "",
+  }));
   const [lookups, setLookups] = useState<Lookups>({ states: [], degrees: [], job_roles: [] });
   const [organisations, setOrganisations] = useState<SlugOption[]>([]);
   const [signedIn, setSignedIn] = useState(false);
@@ -99,7 +110,7 @@ export default function JobsBrowser() {
     return () => controller.abort();
   }, [queryString]);
 
-  const set = (key: keyof typeof INITIAL, value: string) =>
+  const set = (key: keyof typeof BASE_INITIAL, value: string) =>
     setFilters((current) => ({ ...current, page: "1", [key]: value }));
   const page = Number(filters.page);
 
@@ -125,21 +136,25 @@ export default function JobsBrowser() {
     </select>
   );
 
-  return (
-    <main className="mx-auto min-h-dvh max-w-6xl space-y-5 px-4 py-8">
-      <Link href="/" className="text-sm font-bold text-[#0866F5]">
-        Home
-      </Link>
-      <div>
-        <h1 className="text-2xl font-extrabold text-[#102B55]">
-          {pages_copy.jobs.heading}
-        </h1>
-        {pages_copy.jobs.subtitle && (
-          <p className="mt-1 text-sm text-slate-600">
-            {pages_copy.jobs.subtitle}
-          </p>
-        )}
-      </div>
+  const content = (
+    <div className="space-y-5">
+      {!embedded && (
+        <>
+          <Link href="/" className="text-sm font-bold text-[#0866F5]">
+            Home
+          </Link>
+          <div>
+            <h1 className="text-2xl font-extrabold text-[#102B55]">
+              {pages_copy.jobs.heading}
+            </h1>
+            {pages_copy.jobs.subtitle && (
+              <p className="mt-1 text-sm text-slate-600">
+                {pages_copy.jobs.subtitle}
+              </p>
+            )}
+          </div>
+        </>
+      )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input
           type="search"
@@ -187,7 +202,7 @@ export default function JobsBrowser() {
           </label>
         )}
       </div>
-      <AdSlot placement="listing" className="!my-2" />
+      {!embedded && <AdSlot placement="listing" className="!my-2" />}
       {pending && <p className="text-sm text-slate-500">{t("jobs.loading")}</p>}
       {result?.error && <p role="alert" className="text-sm font-bold text-red-600">{result.error}</p>}
       {!pending && result && !result.error && (
@@ -209,6 +224,16 @@ export default function JobsBrowser() {
           </button>
         </div>
       )}
+    </div>
+  );
+
+  if (embedded) {
+    return content;
+  }
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-6xl px-4 py-8">
+      {content}
     </main>
   );
 }

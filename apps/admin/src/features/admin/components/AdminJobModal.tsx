@@ -81,12 +81,14 @@ export function AdminJobModal({
   onSaved: (job: AdminJobDetail) => void;
 }) {
   const isEditing = Boolean(initialJob);
+  const defaultOrg = organisations.find((o) => o.is_active !== false);
+  const initialOrg = initialJob
+    ? organisations.find((o) => o.id === initialJob.organisation_id)
+    : defaultOrg;
 
   const [title, setTitle] = useState(initialJob?.title ?? "");
   const [organisationId, setOrganisationId] = useState(
-    initialJob?.organisation_id ??
-      organisations.find((o) => o.is_active !== false)?.id ??
-      "",
+    initialJob?.organisation_id ?? defaultOrg?.id ?? "",
   );
   const [department, setDepartment] = useState(initialJob?.department ?? "");
   const [advtNo, setAdvtNo] = useState(initialJob?.advt_no ?? "");
@@ -167,8 +169,20 @@ export function AdminJobModal({
   );
   const [applyUrl, setApplyUrl] = useState(initialJob?.apply_url ?? "");
   const [officialWebsite, setOfficialWebsite] = useState(
-    initialJob?.official_website ?? "",
+    initialJob?.official_website ?? initialOrg?.website ?? "",
   );
+
+  const handleOrganisationChange = (nextOrgId: string) => {
+    const prevOrg = organisations.find((o) => o.id === organisationId);
+    const nextOrg = organisations.find((o) => o.id === nextOrgId);
+    setOrganisationId(nextOrgId);
+
+    const currentUrl = officialWebsite.trim();
+    const prevOrgWebsite = (prevOrg?.website ?? "").trim();
+    if (!currentUrl || currentUrl === prevOrgWebsite) {
+      setOfficialWebsite((nextOrg?.website ?? "").trim());
+    }
+  };
   const [status, setStatus] = useState<
     "draft" | "published" | "expired" | "archived"
   >(initialJob?.status ?? "draft");
@@ -342,7 +356,7 @@ export function AdminJobModal({
                 <select
                   id="job-org"
                   value={organisationId}
-                  onChange={(e) => setOrganisationId(e.target.value)}
+                  onChange={(e) => handleOrganisationChange(e.target.value)}
                   className={INPUT_CLASS}
                   required
                 >

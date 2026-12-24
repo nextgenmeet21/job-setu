@@ -92,10 +92,17 @@ export class ActivityLogRepository {
   }
 
   /**
-   * Retrieves recent candidate activity with the candidate's name and email.
+   * Retrieves recent candidate activity with the candidate's name and email, optionally filtered to one candidate.
    */
-  async findRecentUserActivity(options: { limit: number; skip: number }) {
-    const filter = { user_id: { $type: "objectId" as const } };
+  async findRecentUserActivity(options: {
+    user_id?: string | Types.ObjectId;
+    limit: number;
+    skip: number;
+  }) {
+    const filter =
+      options.user_id && mongoose.isValidObjectId(options.user_id)
+        ? { user_id: new mongoose.Types.ObjectId(String(options.user_id)) }
+        : { user_id: { $type: "objectId" as const } };
     const [docs, total] = await Promise.all([
       this.model
         .find(filter)

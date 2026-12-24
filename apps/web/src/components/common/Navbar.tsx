@@ -10,11 +10,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { BrandLogo, useSiteConfig } from "@/features/content/components/SiteConfigContext";
-import {
-  getAuthenticatedCandidate,
-  isCandidateVerified,
-  type AuthUser,
-} from "@/features/auth/services/auth.service";
+import { useVerifiedCandidate } from "@/features/auth/hooks/useVerifiedCandidate";
 import {
   JOB_CATEGORIES,
   ORGANIZATION_GROUPS,
@@ -42,22 +38,8 @@ export function Navbar() {
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const [activeNav, setActiveNav] = useState<ActiveNavKey>("home");
   const [isScrolled, setIsScrolled] = useState(false);
-  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const { authUser, portalHref } = useVerifiedCandidate();
   const navRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    getAuthenticatedCandidate()
-      .then((me) => {
-        if (mounted && me?.user && isCandidateVerified(me.user)) {
-          setAuthUser(me.user);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -369,7 +351,7 @@ export function Navbar() {
                 </Link>
 
                 <Link
-                  href={authUser.onboarding_completed_at ? "/dashboard" : "/onboarding"}
+                  href={portalHref}
                   className="group/btn inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_12px_24px_-6px_rgba(8,102,245,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
                 >
                   <span>
@@ -452,12 +434,12 @@ export function Navbar() {
                 </Link>
 
                 <Link
-                  href={authUser.onboarding_completed_at ? "/dashboard" : "/onboarding"}
+                  href={portalHref}
                   onClick={closeAllMenus}
                   className="group/btn inline-flex h-11.5 items-center justify-center gap-2 rounded-full bg-[#0866F5] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.45)] transition-all hover:bg-[#0654CC]"
                 >
                   <span>
-                    {authUser.onboarding_completed_at ? "Go to Dashboard" : "Continue Setup"}
+                    {authUser.onboarding_completed_at ? "Dashboard" : "Continue Setup"}
                   </span>
                   <ArrowRight className="h-4 w-4" strokeWidth={2.3} />
                 </Link>

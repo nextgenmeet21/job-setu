@@ -11,9 +11,11 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
+import { useVerifiedCandidate } from "@/features/auth/hooks/useVerifiedCandidate";
 
 export function CtaSection() {
   const { pages_copy } = useSiteConfig();
+  const { authUser, portalHref } = useVerifiedCandidate();
   const homeCopy = pages_copy.home;
   return (
     <section
@@ -51,10 +53,16 @@ export function CtaSection() {
               {/* NGT-Style Pill CTAs Matching Hero & Navbar */}
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
-                  href="/login"
+                  href={portalHref}
                   className="group/btn inline-flex h-12.5 items-center justify-center gap-2.5 rounded-full bg-[#0866F5] px-7 text-sm font-bold text-white shadow-[0_12px_26px_-8px_rgba(8,102,245,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_16px_30px_-8px_rgba(8,102,245,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2 sm:text-base"
                 >
-                  <span>Get Started</span>
+                  <span>
+                    {authUser
+                      ? authUser.onboarding_completed_at
+                        ? "Dashboard"
+                        : "Continue Setup"
+                      : "Get Started"}
+                  </span>
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5"
                     strokeWidth={2.3}
