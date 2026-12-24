@@ -10,6 +10,7 @@ import { HowItWorksSection } from "@/components/home/HowItWorksSection";
 import { WhyChooseSection } from "@/components/home/WhyChooseSection";
 import { StatsSection } from "@/components/layout/StatsSection";
 import { JobAlertsBanner } from "@/components/home/JobAlertsBanner";
+import { HomeHighlightsSection } from "@/components/home/HomeHighlightsSection";
 import { AdSlot } from "@/components/common/AdSlot";
 import { CtaSection } from "@/components/home/CtaSection";
 import { Footer } from "@/components/common/Footer";
@@ -23,6 +24,7 @@ export default function Home() {
       <main id="main-content" className="flex-1 flex flex-col">
         <HeroSection />
         <LatestJobsSection />
+        <HomeHighlightsSection />
         <CategoryBrowseSection />
         <OrganizationBrowseSection />
         <HowItWorksSection />
