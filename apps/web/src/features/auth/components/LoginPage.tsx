@@ -180,6 +180,9 @@ export default function LoginPage() {
           setAuthenticatedUser(me.user);
           const isCompleted = Boolean(me.user.onboarding_completed_at);
           router.replace(resolvePostAuthPath(isCompleted, nextIntent));
+        } else {
+          // Drop a user kept from an earlier visit, otherwise the loader never ends.
+          setAuthenticatedUser(null);
         }
         setIsCheckingSession(false);
       })

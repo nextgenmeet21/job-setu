@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
   env: loadRootPublicEnv(),
   cacheComponents: true,
   partialPrefetching: true,
+  // Proxy API calls through the web domain so the session cookie stays first-party.
+  async rewrites() {
+    const api = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
+    if (!api) return [];
+    return [{ source: "/api/v1/:path*", destination: `${api}/api/v1/:path*` }];
+  },
 };
 
 export default nextConfig;

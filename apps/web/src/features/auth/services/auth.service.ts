@@ -143,6 +143,13 @@ export class AuthApiError extends Error {
 export function getAuthApiBaseUrl(): string | null {
   const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (configured) {
+    // In a deployed browser, call our own origin (see rewrites in next.config.ts).
+    if (
+      typeof window !== "undefined" &&
+      !["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ) {
+      return window.location.origin;
+    }
     return configured.replace(/\/+$/, "");
   }
 

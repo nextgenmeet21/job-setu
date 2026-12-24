@@ -47,6 +47,14 @@ export interface JobAlertSubscriptionResult {
 
 function getApiBaseUrl(): string | null {
   const url = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL;
+  // In a deployed browser, call our own origin so the session cookie is sent.
+  if (
+    url &&
+    typeof window !== "undefined" &&
+    !["localhost", "127.0.0.1"].includes(window.location.hostname)
+  ) {
+    return window.location.origin;
+  }
   if (url?.trim()) {
     return url.trim().replace(/\/+$/, "");
   }
