@@ -119,7 +119,7 @@ export function CandidatePortalShell({
       clearCandidatePortalActive();
       clearCandidateProfileCache();
       invalidateJobsCaches();
-      router.replace("/login");
+      router.replace("/");
     } catch {
       setIsSigningOut(false);
     }

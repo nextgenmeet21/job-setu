@@ -113,7 +113,7 @@ export default function OnboardingWizard({
     setIsSigningOut(true);
     try {
       await logoutCandidate();
-      router.replace("/login");
+      router.replace("/");
     } catch {
       setIsSigningOut(false);
     }
