@@ -44,7 +44,11 @@ const ONBOARDING_STEPS = [
   { num: 7, label: "Resume", required: true },
 ] as const;
 
-export default function OnboardingWizard() {
+export default function OnboardingWizard({
+  onCompleted,
+}: { onCompleted?: () => void } = {}) {
+  const embedded = Boolean(onCompleted);
+  const Body = embedded ? "div" : "main";
   const router = useRouter();
   const [profile, setProfile] = useState<HydratedCandidateProfile | null>(null);
   const [lookups, setLookups] = useState<MasterLookups | null>(null);
@@ -62,7 +66,8 @@ export default function OnboardingWizard() {
       .then(([profileData, lookupData]) => {
         if (!mounted) return;
         if (profileData.user.onboarding_completed) {
-          router.replace("/dashboard");
+          if (onCompleted) onCompleted();
+          else router.replace("/dashboard");
           return;
         }
         setProfile(profileData);
@@ -88,7 +93,7 @@ export default function OnboardingWizard() {
     return () => {
       mounted = false;
     };
-  }, [router]);
+  }, [router, onCompleted]);
 
   const handleFinish = async () => {
     setFinishError(null);
@@ -96,7 +101,8 @@ export default function OnboardingWizard() {
     try {
       await completeCandidateOnboarding();
       markCandidatePortalActive();
-      router.replace("/dashboard");
+      if (onCompleted) onCompleted();
+      else router.replace("/dashboard");
     } catch (error) {
       setFinishError(getErrorMessage(error));
       setIsFinishing(false);
@@ -126,8 +132,15 @@ export default function OnboardingWizard() {
   };
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-12">
+    <div
+      className={
+        embedded
+          ? undefined
+          : "min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-12"
+      }
+    >
       {/* Top Bar */}
+      {!embedded && (
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div
           aria-hidden="true"
@@ -161,8 +174,9 @@ export default function OnboardingWizard() {
           </div>
         </div>
       </header>
+      )}
 
-      <main className="mx-auto max-w-4xl px-4 pt-6 sm:px-6 sm:pt-8">
+      <Body className={embedded ? undefined : "mx-auto max-w-4xl px-4 pt-6 sm:px-6 sm:pt-8"}>
         {isLoading ? (
           <div className="rounded-[26px] border border-slate-200 bg-white p-12 text-center shadow-sm">
             <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
@@ -360,7 +374,7 @@ export default function OnboardingWizard() {
             </section>
           </>
         )}
-      </main>
+      </Body>
     </div>
   );
 }

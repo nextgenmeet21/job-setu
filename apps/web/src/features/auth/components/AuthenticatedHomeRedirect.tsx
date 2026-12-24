@@ -6,13 +6,12 @@ import { Loader2 } from "lucide-react";
 import {
   clearCandidatePortalActive,
   getAuthenticatedCandidate,
-  isCandidateOnboardingCompleted,
   isCandidatePortalHintActive,
   isCandidateVerified,
   subscribeCandidatePortalState,
 } from "@/features/auth/services/auth.service";
 
-/** Redirects signed-in, onboarded candidates away from the landing page back into /dashboard. */
+/** Redirects signed-in candidates away from the landing page back into /dashboard. */
 export function AuthenticatedHomeRedirect() {
   const router = useRouter();
   const hasPortalHint = useSyncExternalStore(
@@ -28,11 +27,7 @@ export function AuthenticatedHomeRedirect() {
     getAuthenticatedCandidate()
       .then((me) => {
         if (!active) return;
-        if (
-          me?.user &&
-          isCandidateVerified(me.user) &&
-          isCandidateOnboardingCompleted(me.user)
-        ) {
+        if (me?.user && isCandidateVerified(me.user)) {
           setVerifiedRedirect(true);
           router.replace("/dashboard");
           return;

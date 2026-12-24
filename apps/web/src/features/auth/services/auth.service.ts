@@ -360,10 +360,7 @@ export async function getAuthenticatedCandidate(): Promise<MeResult | null> {
         return null;
       }
 
-      if (
-        isCandidateVerified(payload.data.user) &&
-        isCandidateOnboardingCompleted(payload.data.user)
-      ) {
+      if (isCandidateVerified(payload.data.user)) {
         markCandidatePortalActive();
       } else {
         clearCandidatePortalActive();

@@ -134,12 +134,12 @@ function resolvePostAuthPath(
   onboardingCompleted: boolean,
   nextIntent: string | null,
 ): string {
+  // Onboarding now runs inside the dashboard.
   if (!onboardingCompleted) {
-    return "/onboarding";
+    return "/dashboard";
   }
   if (nextIntent === "profile") return "/profile";
   if (nextIntent === "saved") return "/saved";
-  if (nextIntent === "onboarding") return "/onboarding";
   return "/dashboard";
 }
 
@@ -320,7 +320,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {isCheckingSession ? (
+          {/* Boolean() on purpose: signed-in users only see the loader while redirecting. */}
+          {isCheckingSession || Boolean(authenticatedUser) ? (
             <div className="py-14 text-center" aria-live="polite">
               <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#0866F5]" />
               <p className="mt-3 text-sm font-semibold text-slate-600">
