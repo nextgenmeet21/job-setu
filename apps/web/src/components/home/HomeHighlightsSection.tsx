@@ -7,8 +7,10 @@ import { JobCard } from "@/components/ui/JobCard";
 import { useLanguage } from "@/features/content/components/LanguageContext";
 import type { JobListing } from "@/data/home-data";
 import { normalizeJobRecord } from "@/services/stats.service";
+import { getAuthApiBaseUrl } from "@/features/auth/services/auth.service";
 
-const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+// Own origin when deployed, so the session cookie is sent (see rewrites in next.config.ts).
+const API = getAuthApiBaseUrl() ?? "";
 
 type State = { name: string; slug: string };
 

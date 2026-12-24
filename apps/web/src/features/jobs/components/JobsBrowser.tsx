@@ -6,10 +6,12 @@ import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
 import { normalizeJobRecord } from "@/services/stats.service";
+import { getAuthApiBaseUrl } from "@/features/auth/services/auth.service";
 import { useSiteConfig } from "@/features/content/components/SiteConfigContext";
 import { useLanguage } from "@/features/content/components/LanguageContext";
 
-const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/[/]+$/, "");
+// Own origin when deployed, so the session cookie is sent (see rewrites in next.config.ts).
+const API = getAuthApiBaseUrl() ?? "";
 const FIELD = "min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
 
 type Option = { name: string };
