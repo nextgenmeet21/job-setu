@@ -437,7 +437,6 @@ export class ProfileService {
     ]);
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -479,7 +478,6 @@ export class ProfileService {
     ]);
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -565,7 +563,6 @@ export class ProfileService {
     await this.advanceOnboardingStep(uid, 3);
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -610,7 +607,6 @@ export class ProfileService {
     }
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -628,7 +624,6 @@ export class ProfileService {
     }
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -729,7 +724,6 @@ export class ProfileService {
     }
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -783,7 +777,6 @@ export class ProfileService {
     ]);
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -819,7 +812,6 @@ export class ProfileService {
 
     await this.syncTotalExperienceMonths(uid);
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -838,7 +830,6 @@ export class ProfileService {
 
     await this.syncTotalExperienceMonths(uid);
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -923,7 +914,6 @@ export class ProfileService {
     ]);
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -1129,7 +1119,10 @@ export class ProfileService {
     );
 
     void recomputeMatchesForCandidate(uid);
-    void notificationsService.sendWelcomeEmail(uid);
+    // Only on first completion. Awaited so a serverless host does not drop it; it never throws.
+    if (!hydrated.user.onboarding_completed_at) {
+      await notificationsService.sendWelcomeEmail(uid);
+    }
     return this.getHydratedProfile(uid);
   }
 }

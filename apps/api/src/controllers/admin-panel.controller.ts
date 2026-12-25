@@ -242,6 +242,35 @@ export class AdminPanelController {
     }
   };
 
+  public getJobActivity = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const page = Math.max(1, Number.parseInt(String(req.query.page ?? "1"), 10) || 1);
+      const { items, meta } = await this.service.getJobActivity(String(req.params.id), page);
+      sendSuccess(res, { data: items, meta, message: "Job activity fetched." }, 200);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
+  public exportJob = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const { filename, csv } = await this.service.exportJobCsv(String(req.params.id));
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.status(200).send(`\uFEFF${csv}`);
+    } catch (error) {
+      handleAdminPanelError(error, res, next);
+    }
+  };
+
   public duplicateJob = async (
     req: Request,
     res: Response,

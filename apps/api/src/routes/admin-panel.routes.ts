@@ -106,6 +106,18 @@ export function createAdminPanelRouter(
     validate({ params: adminIdParamSchema }),
     controller.getJob,
   );
+  router.get(
+    "/admin/jobs/:id/activity",
+    ...withModule("jobs"),
+    validate({ params: adminIdParamSchema }),
+    controller.getJobActivity,
+  );
+  router.get(
+    "/admin/jobs/:id/export",
+    ...withModule("jobs"),
+    validate({ params: adminIdParamSchema }),
+    controller.exportJob,
+  );
   router.post(
     "/admin/jobs/bulk",
     ...withModule("jobs"),

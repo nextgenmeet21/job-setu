@@ -1338,3 +1338,42 @@ export async function updateAdminAds(
   });
   return res.data.items;
 }
+
+export interface AdminJobActivityItem {
+  id: string;
+  action: string;
+  description: string | null;
+  admin_name: string | null;
+  created_at: string | null;
+}
+
+export async function fetchAdminJobActivity(
+  jobId: string,
+  page = 1,
+): Promise<{ items: AdminJobActivityItem[]; meta: PaginationMeta }> {
+  const res = await adminFetchJson<AdminJobActivityItem[]>(
+    `/api/v1/admin/jobs/${jobId}/activity?page=${page}`,
+  );
+  return { items: res.data, meta: res.meta };
+}
+
+/** Downloads one job as a CSV file in the import template format. */
+export async function downloadAdminJobCsv(jobId: string, slug: string): Promise<void> {
+  const token = getAdminToken();
+  if (!token) {
+    throw new AuthApiError("Admin session missing. Please sign in.", 401);
+  }
+  const res = await fetch(`${getApiBase()}/api/v1/admin/jobs/${jobId}/export`, {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) clearAdminToken();
+  if (!res.ok) throw await parseAuthErrorResponse(res);
+
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${slug || jobId}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}

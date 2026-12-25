@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { Types, type Model } from "mongoose";
+import { waitUntil } from "@vercel/functions";
 import {
+  ActivityLog,
   Admin,
   CandidateCertification,
   CandidateEducation,
@@ -1094,6 +1096,87 @@ export class AdminPanelService {
     ]);
   }
 
+  /** Admin actions recorded against one job, newest first. */
+  public async getJobActivity(jobId: string, page = 1, perPage = 20) {
+    const jid = new Types.ObjectId(jobId);
+    if (!(await Job.exists({ _id: jid, deleted_at: null }))) {
+      throw new AdminPanelError("Job not found.", 404);
+    }
+    const filter = { subject_type: "Job", subject_id: jid };
+    const [rows, total] = await Promise.all([
+      ActivityLog.find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * perPage)
+        .limit(perPage)
+        .lean(),
+      ActivityLog.countDocuments(filter),
+    ]);
+    const admins = await Admin.find({ _id: { $in: rows.flatMap((r) => r.admin_id ?? []) } })
+      .select("_id name email")
+      .lean();
+    const adminNames = new Map(admins.map((a) => [a._id.toString(), a.name || a.email]));
+    return {
+      items: rows.map((r) => ({
+        id: r._id.toString(),
+        action: r.action,
+        description: r.description ?? null,
+        admin_name: (r.admin_id && adminNames.get(r.admin_id.toString())) || null,
+        created_at: r.createdAt ? r.createdAt.toISOString() : null,
+      })),
+      meta: {
+        current_page: page,
+        per_page: perPage,
+        total,
+        last_page: Math.max(1, Math.ceil(total / perPage)),
+      },
+    };
+  }
+
+  /** One job as CSV, in the same columns and value formats as the import template. */
+  public async exportJobCsv(jobId: string): Promise<{ filename: string; csv: string }> {
+    const job = await this.getHydratedJob(jobId);
+    type Named = { _id: Types.ObjectId; slug?: string; name: string };
+    const byIds = async (model: unknown, ids: string[]): Promise<Named[]> =>
+      ids.length > 0
+        ? ((await (model as Model<Named>)
+            .find({ _id: { $in: ids } })
+            .select("_id slug name")
+            .lean()) as unknown as Named[])
+        : [];
+
+    const [org, degrees, specs, states, domicileStates, roles, certs, categories] =
+      await Promise.all([
+        Organisation.findOne({ _id: job.organisation_id }).select("slug").lean(),
+        byIds(Degree, job.degree_ids),
+        byIds(Specialisation, job.specialisation_ids),
+        byIds(State, job.state_ids),
+        byIds(State, job.domicile_state_ids),
+        byIds(JobRoleMaster, job.job_role_ids),
+        byIds(Certification, job.certification_ids),
+        byIds(Category, job.age_relaxations.map((a) => a.category_id)),
+      ]);
+
+    const join = (docs: Named[], field: "slug" | "name") => docs.map((d) => d[field]).join("|");
+    const categoryNames = new Map(categories.map((c) => [c._id.toString(), c.name]));
+    const values: Record<string, unknown> = {
+      ...job,
+      organisation_slug: org?.slug ?? "",
+      degrees: join(degrees, "slug"),
+      specialisations: join(specs, "name"),
+      states: join(states, "slug"),
+      domicile_states: join(domicileStates, "slug"),
+      roles: join(roles, "slug"),
+      certifications: join(certs, "name"),
+      post_vacancies: job.posts.map((p) => `${p.post_name}:${p.vacancies}`).join("|"),
+      age_relaxations: job.age_relaxations
+        .map((a) => `${categoryNames.get(a.category_id) ?? a.category_id}:${a.years}`)
+        .join("|"),
+    };
+
+    const row = CSV_TEMPLATE_HEADER.split(",").map((column) => toCsvCell(values[column]));
+    return { filename: `${job.slug}.csv`, csv: `${CSV_TEMPLATE_HEADER}\n${row.join(",")}\n` };
+  }
+
   public async getHydratedJob(jobId: string | Types.ObjectId) {
     const jid = jobId instanceof Types.ObjectId ? jobId : new Types.ObjectId(jobId);
     const job = await Job.findOne({ _id: jid, deleted_at: null }).lean();
@@ -1421,7 +1504,9 @@ export class AdminPanelService {
       }
     }
     if (isNewlyPublished) {
-      void notificationsService.dispatchNewJobAlerts(jidStr).catch(() => {});
+      // waitUntil keeps the Vercel function alive after the response is sent.
+      // The queued job above is the backup; delivery claims prevent duplicates.
+      waitUntil(notificationsService.dispatchNewJobAlerts(jidStr).catch(() => {}));
     }
   }
 

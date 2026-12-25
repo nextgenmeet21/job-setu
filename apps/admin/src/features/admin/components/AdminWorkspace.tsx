@@ -61,6 +61,7 @@ import {
   deleteAdminOrganisation,
   downloadAdminCsvTemplate,
   duplicateAdminJob,
+  downloadAdminJobCsv,
   fetchAdminActivityLogs,
   deleteAdminCandidate,
   downloadAdminCandidatesCsv,
@@ -99,6 +100,7 @@ import {
 import { CandidateListFilters, JobListFilters } from "./ListFilters";
 import { CandidateDetailModal } from "./CandidateDetailModal";
 import { CandidateLogsModal } from "./CandidateLogsModal";
+import { JobActivityModal } from "./JobActivityModal";
 import { AdminCandidateModal } from "@/features/admin/components/AdminCandidateModal";
 import { AdminDashboardOverview } from "@/features/admin/components/AdminDashboardOverview";
 import { AdminJobModal } from "@/features/admin/components/AdminJobModal";
@@ -337,6 +339,7 @@ export function AdminWorkspace() {
   const [candidateExtra, setCandidateExtra] = useState<AdminCandidateExtraFilters>({});
   const [viewCandidateId, setViewCandidateId] = useState<string | null>(null);
   const [logsCandidate, setLogsCandidate] = useState<AdminCandidateItem | null>(null);
+  const [activityJob, setActivityJob] = useState<{ id: string; title: string } | null>(null);
   const [candidateModalOpen, setCandidateModalOpen] = useState(false);
   const [editingCandidate, setEditingCandidate] =
     useState<AdminCandidateItem | null>(null);
@@ -712,6 +715,17 @@ export function AdminWorkspace() {
       setStatusMsg({
         type: "err",
         text: err instanceof Error ? err.message : "Failed to load job details.",
+      });
+    }
+  }
+
+  async function handleDownloadJob(jobId: string, slug: string) {
+    try {
+      await downloadAdminJobCsv(jobId, slug);
+    } catch (err) {
+      setStatusMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Failed to download job.",
       });
     }
   }
@@ -1716,6 +1730,20 @@ export function AdminWorkspace() {
                             </button>
                             <button
                               type="button"
+                              onClick={() => void handleDownloadJob(job.id, job.slug)}
+                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#0866F5]"
+                            >
+                              Download
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setActivityJob({ id: job.id, title: job.title })}
+                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#0866F5]"
+                            >
+                              Activity
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => void handleDuplicateJob(job.id)}
                               className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
                             >
@@ -1834,6 +1862,24 @@ export function AdminWorkspace() {
                                     {job.status === "published"
                                       ? "Unpublish"
                                       : "Publish"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Download job"
+                                    aria-label="Download job"
+                                    onClick={() => void handleDownloadJob(job.id, job.slug)}
+                                    className="rounded-lg border border-slate-200 p-1.5 text-[#0866F5]"
+                                  >
+                                    <Download className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Job activity"
+                                    aria-label="Job activity"
+                                    onClick={() => setActivityJob({ id: job.id, title: job.title })}
+                                    className="rounded-lg border border-slate-200 p-1.5 text-[#0866F5]"
+                                  >
+                                    <Activity className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     type="button"
@@ -3013,6 +3059,9 @@ export function AdminWorkspace() {
       )}
       {logsCandidate && (
         <CandidateLogsModal candidate={logsCandidate} onClose={() => setLogsCandidate(null)} />
+      )}
+      {activityJob && (
+        <JobActivityModal job={activityJob} onClose={() => setActivityJob(null)} />
       )}
       {candidateModalOpen && (
         <AdminCandidateModal

@@ -19,6 +19,7 @@ import {
   SavedJob,
   User,
 } from "../../models/index.js";
+import { JobAlertDelivery } from "../../models/job-alert-delivery.model.js";
 import { mailerService } from "../email/mailer.service.js";
 import {
   renderDeadlineReminderEmail,
@@ -213,6 +214,17 @@ function formatIstYmd(date: Date): string {
     month: "2-digit",
     day: "2-digit",
   }).format(date);
+}
+
+/** Atomically reserves a delivery. Returns false if it was already reserved. */
+async function claimJobAlert(key: string): Promise<boolean> {
+  try {
+    await JobAlertDelivery.create({ _id: key });
+    return true;
+  } catch (err) {
+    if ((err as { code?: number }).code === 11000) return false;
+    throw err;
+  }
 }
 
 export class NotificationsService {
@@ -1077,6 +1089,8 @@ export class NotificationsService {
     for (const sub of matchedSubscribers) {
       if (seenSubEmails.has(sub.email)) continue;
       seenSubEmails.add(sub.email);
+      const claimKey = `${jid.toString()}:email:${sub.email}`;
+      if (!(await claimJobAlert(claimKey))) continue;
       const unsubUrl = buildSubscriberUnsubscribeUrl(sub.email, sub.category);
       const tpl = renderNotificationEmail({
         title: `New IT Recruitment: ${job.title}`,
@@ -1094,6 +1108,8 @@ export class NotificationsService {
         });
         subscribersEmailed++;
       } catch (err) {
+        // Release so a later run can retry this address
+        await JobAlertDelivery.deleteOne({ _id: claimKey });
         logger.warn(
           { context: "JOB_ALERTS", email: sub.email, err: err instanceof Error ? err.message : String(err) },
           "Subscriber job alert email failed",
@@ -1167,6 +1183,7 @@ export class NotificationsService {
       if (!candidate) continue;
       const ev = evaluateCandidateForJob(candidate, evalJob, defaultRelax);
       if (!ev.eligible) continue;
+      if (!(await claimJobAlert(`${jid.toString()}:user:${uid}`))) continue;
 
       const pref = settingByUser.get(uid);
       const allowEmail = pref ? Boolean(pref.email) : true;
@@ -1273,7 +1290,12 @@ export class NotificationsService {
   public async sendWelcomeEmail(userId: Types.ObjectId | string): Promise<void> {
     try {
       const uid = userId instanceof Types.ObjectId ? userId : new Types.ObjectId(userId);
-      const user = await User.findOne({ _id: uid, deleted_at: null, status: "active" })
+      const user = await User.findOne({
+        _id: uid,
+        deleted_at: null,
+        status: "active",
+        onboarding_completed_at: { $ne: null },
+      })
         .select("_id email name")
         .lean();
       if (!user) return;
@@ -1342,7 +1364,18 @@ export class NotificationsService {
       .select("_id email name createdAt")
       .lean();
 
+    const optedOut = await NotificationSetting.find({
+      user_id: { $in: incompleteUsers.map((u) => u._id) },
+      type: "marketing",
+      email: false,
+      deleted_at: null,
+    })
+      .select("user_id")
+      .lean();
+    const optedOutIds = new Set(optedOut.map((s) => s.user_id.toString()));
+
     for (const user of incompleteUsers) {
+      if (optedOutIds.has(user._id.toString())) continue;
       const targetDay = user.createdAt && user.createdAt <= sevenDaysAgo ? 7 : 2;
       const alreadySent = await Notification.exists({
         user_id: user._id,
