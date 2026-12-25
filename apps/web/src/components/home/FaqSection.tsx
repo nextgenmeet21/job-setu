@@ -4,8 +4,10 @@ import { useState } from "react";
 import { ChevronDown, HelpCircle, Headset, ArrowRight } from "lucide-react";
 import { FAQ_ITEMS } from "@/data/home-data";
 
-export function FaqSection() {
+export function FaqSection({ maxItems }: { maxItems?: number } = {}) {
   const [openItem, setOpenItem] = useState<string | null>("faq-1");
+  const visibleFaqs =
+    typeof maxItems === "number" ? FAQ_ITEMS.slice(0, maxItems) : FAQ_ITEMS;
 
   const toggleItem = (id: string) => {
     setOpenItem((current) => (current === id ? null : id));
@@ -14,18 +16,18 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="border-t border-slate-200/80 bg-[#F5F7FA] py-16 sm:py-20"
+      className="border-t border-slate-200/80 bg-[#F8FAFC] py-14 sm:py-16"
     >
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.35fr] lg:items-start lg:gap-14">
           {/* Left Sticky Help Column */}
           <div className="lg:sticky lg:top-28">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0866F5] shadow-xs sm:text-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-1.5 text-xs font-bold text-[#0866F5] sm:text-sm">
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
               <span>Candidate Helpdesk</span>
             </div>
 
-            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#102B55] sm:text-4xl">
+            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#0B192C] sm:text-4xl">
               Frequently Asked Questions
             </h2>
 
@@ -34,13 +36,13 @@ export function FaqSection() {
               sources, eligibility matching, and data privacy.
             </p>
 
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-5">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
                   <Headset className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-sm font-extrabold text-[#102B55]">
+                  <p className="text-sm font-extrabold text-[#0B192C]">
                     Need more guidance?
                   </p>
                   <p className="text-xs text-slate-500">
@@ -60,16 +62,16 @@ export function FaqSection() {
 
           {/* Right Accordion */}
           <div className="space-y-3">
-            {FAQ_ITEMS.map((item) => {
+            {visibleFaqs.map((item) => {
               const isOpen = openItem === item.id;
 
               return (
                 <div
                   key={item.id}
-                  className={`overflow-hidden rounded-2xl border bg-white transition-all duration-200 ${
+                  className={`overflow-hidden rounded-2xl border bg-white transition-colors duration-200 ${
                     isOpen
-                      ? "border-[#0866F5]/45 shadow-sm"
-                      : "border-slate-200 hover:border-[#0866F5]/30"
+                      ? "border-[#0866F5]/45"
+                      : "border-slate-200/80 hover:border-[#0866F5]/30"
                   }`}
                 >
                   <button
@@ -78,9 +80,9 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-answer-${item.id}`}
                     onClick={() => toggleItem(item.id)}
-                    className="flex min-h-[60px] w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
+                    className="flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
                   >
-                    <span className="font-display text-sm font-extrabold text-[#102B55] sm:text-base lg:text-lg">
+                    <span className="font-display text-sm font-extrabold text-[#0B192C] sm:text-base lg:text-lg">
                       {item.question}
                     </span>
 

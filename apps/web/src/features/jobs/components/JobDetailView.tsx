@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowUpRight,
   Bookmark,
   Building2,
@@ -23,6 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
+import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Footer } from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
@@ -147,10 +147,7 @@ export default function JobDetailView({
   };
 
   const applyTarget = job?.apply_url || job?.notification_url || job?.official_website;
-  const backHref = portalUser ? "/dashboard/jobs" : "/#latest-jobs";
-  const backLabel = portalUser
-    ? "Back to Candidate Dashboard"
-    : "Back to Latest Government IT Jobs";
+  const backHref = portalUser ? "/dashboard/jobs" : "/jobs";
 
   const detailContent = (
     <>
@@ -208,15 +205,23 @@ export default function JobDetailView({
             }}
           />
 
-          <div>
-            <Link
-              href={backHref}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0866F5] hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{backLabel}</span>
-            </Link>
-          </div>
+          <Breadcrumbs
+            includeJsonLd={false}
+            items={
+              portalUser
+                ? [
+                    { label: "Home", href: "/" },
+                    { label: "Dashboard", href: "/dashboard" },
+                    { label: "Jobs", href: "/dashboard/jobs" },
+                    { label: job.title },
+                  ]
+                : [
+                    { label: "Home", href: "/" },
+                    { label: "Jobs", href: "/jobs" },
+                    { label: job.title },
+                  ]
+            }
+          />
 
             {/* Hero Notification Card */}
             <script
@@ -237,7 +242,7 @@ export default function JobDetailView({
                         "@type": "ListItem",
                         position: 2,
                         name: "Jobs",
-                        item: "https://jobsetu.in/#latest-jobs",
+                        item: "https://jobsetu.in/jobs",
                       },
                       {
                         "@type": "ListItem",

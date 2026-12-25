@@ -2,44 +2,47 @@ import { Suspense } from "react";
 
 import { Navbar } from "@/components/common/Navbar";
 import { HeroSection } from "@/components/home/HeroSection";
-import { LatestJobsSection } from "@/components/ui/JobCard";
-import { CategoryBrowseSection } from "@/components/home/CategoryBrowseSection";
-import { OrganizationBrowseSection } from "@/components/home/OrganizationBrowseSection";
-import { HowItWorksSection } from "@/components/home/HowItWorksSection";
-import { WhyChooseSection } from "@/components/home/WhyChooseSection";
-import { StatsSection } from "@/components/layout/StatsSection";
+import { HomeHighlightsServer } from "@/components/home/HomeHighlightsServer";
+import { HomeFeaturesSection } from "@/components/home/HomeFeaturesSection";
+import { HomeHowItWorksSection } from "@/components/home/HomeHowItWorksSection";
+import { HomeHubBrowseServer } from "@/components/home/HomeHubBrowseServer";
+import { FaqSection } from "@/components/home/FaqSection";
 import { AdSlot } from "@/components/common/AdSlot";
-import { CtaSection } from "@/components/home/CtaSection";
 import { Footer } from "@/components/common/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#102B55] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-white text-[#0B192C] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
 
       <main id="main-content" className="flex-1 flex flex-col">
         <HeroSection />
-        <LatestJobsSection />
-        <CategoryBrowseSection />
-        <OrganizationBrowseSection />
-        <HowItWorksSection />
-        <WhyChooseSection />
 
         <Suspense
           fallback={
-            <div
-              className="border-y border-slate-200/80 bg-[#EFF7FF]/70 py-10 text-center text-sm text-slate-500"
-              aria-live="polite"
-            >
-              Loading platform statistics...
-            </div>
+            <section className="border-y border-slate-200/80 bg-[#F8FAFC] py-14 text-center text-sm text-slate-500">
+              Loading live job notifications...
+            </section>
           }
         >
-          <StatsSection />
+          <HomeHighlightsServer />
         </Suspense>
 
+        <HomeFeaturesSection />
+        <HomeHowItWorksSection />
+
+        <Suspense
+          fallback={
+            <section className="bg-white py-14 text-center text-sm text-slate-500">
+              Loading quick hub directory...
+            </section>
+          }
+        >
+          <HomeHubBrowseServer />
+        </Suspense>
+
+        <FaqSection maxItems={5} />
         <AdSlot placement="home" />
-        <CtaSection />
       </main>
 
       <Footer />

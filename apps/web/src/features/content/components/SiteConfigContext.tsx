@@ -346,13 +346,17 @@ export function BrandLogo({
         height={height}
         priority={priority}
         style={style}
-        className={className}
+        className={`object-contain ${className ?? ""}`.trim()}
       />
     );
   }
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={safeUrl} alt={alt} className={className} />
+    <img
+      src={safeUrl}
+      alt={alt}
+      className={`object-contain ${className ?? ""}`.trim()}
+    />
   );
 }

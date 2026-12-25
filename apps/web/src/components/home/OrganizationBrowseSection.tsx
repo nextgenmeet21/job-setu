@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   ArrowUpRight,
   Landmark,
@@ -46,8 +47,8 @@ export function OrganizationBrowseSection() {
             </p>
           </div>
 
-          <a
-            href="#latest-jobs"
+          <Link
+            href="/jobs"
             className="group/btn inline-flex h-11 items-center gap-2.5 self-start rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold text-white transition-colors duration-300 hover:bg-[#0866F5] lg:self-auto"
           >
             <span>Explore All Sectors</span>
@@ -57,7 +58,7 @@ export function OrganizationBrowseSection() {
             >
               <ArrowUpRight className="h-4 w-4" />
             </span>
-          </a>
+          </Link>
         </div>
 
         {/* Clean NGT-Style Tile Cards */}

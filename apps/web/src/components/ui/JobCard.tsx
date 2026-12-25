@@ -254,8 +254,15 @@ const INITIAL_FILTERS: JobFilterParams = {
   employmentType: "All",
 };
 
-export function LatestJobsSection() {
-  const [filters, setFilters] = useState<JobFilterParams>(INITIAL_FILTERS);
+export function LatestJobsSection({
+  initialFilters,
+}: {
+  initialFilters?: Partial<JobFilterParams>;
+} = {}) {
+  const [filters, setFilters] = useState<JobFilterParams>(() => ({
+    ...INITIAL_FILTERS,
+    ...initialFilters,
+  }));
   const [reloadToken, setReloadToken] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [result, setResult] = useState<PublicJobsResult>({

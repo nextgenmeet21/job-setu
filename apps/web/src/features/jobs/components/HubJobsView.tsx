@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BriefcaseBusiness, ChevronRight, Loader2 } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Loader2 } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
+import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Footer } from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
@@ -112,20 +113,14 @@ export default function HubJobsView({
       <Navbar />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-8">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500"
-        >
-          <Link href="/" className="text-[#0866F5] hover:underline">
-            Home
-          </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <Link href="/#latest-jobs" className="hover:text-[#0866F5]">
-            {cfg.sectionLabel}
-          </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <span className="text-[#102B55]">{title}</span>
-        </nav>
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Jobs", href: "/jobs" },
+            { label: cfg.sectionLabel, href: "/features#browse-hubs" },
+            { label: title },
+          ]}
+        />
 
         <section className="relative overflow-hidden rounded-[26px] border border-[#0866F5]/15 bg-white p-6 shadow-xs sm:p-8">
           <div

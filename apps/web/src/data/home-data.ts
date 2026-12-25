@@ -11,6 +11,7 @@ export interface JobListing {
   slug: string;
   title: string;
   organization: string;
+  orgLogo?: string | null;
   department?: string | null;
   orgType: string;
   location: string;
@@ -105,16 +106,24 @@ export const JOB_FILTER_EVENT = "jobsetu:apply-filters";
 export function dispatchJobFilter(filters: JobFilterParams): void {
   if (typeof window === "undefined") return;
 
+  const section = document.getElementById("latest-jobs");
+  if (!section) {
+    const qs = new URLSearchParams();
+    if (filters.search?.trim()) qs.set("search", filters.search.trim());
+    if (filters.category) qs.set("category", filters.category);
+    if (filters.organization) qs.set("organization", filters.organization);
+    const suffix = qs.toString();
+    window.location.assign(suffix ? `/jobs?${suffix}` : "/jobs");
+    return;
+  }
+
   window.dispatchEvent(
     new CustomEvent<JobFilterParams>(JOB_FILTER_EVENT, {
       detail: filters,
     }),
   );
 
-  const section = document.getElementById("latest-jobs");
-  if (section) {
-    section.scrollIntoView({ behavior: "smooth" });
-  }
+  section.scrollIntoView({ behavior: "smooth" });
 }
 
 export const JOB_CATEGORIES: JobCategory[] = [

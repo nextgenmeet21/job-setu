@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
+import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Footer } from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/AdSlot";
 import { getAuthApiBaseUrl } from "@/features/auth/services/auth.service";
@@ -84,13 +84,9 @@ export default function StaticPageView({
       <Navbar />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0866F5] hover:underline"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to Home</span>
-        </Link>
+        <Breadcrumbs
+          items={[{ label: "Home", href: "/" }, { label: page.title }]}
+        />
 
         <article className="relative mt-4 overflow-hidden rounded-[28px] border border-[#0866F5]/15 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(16,43,85,0.22)] sm:p-10">
           <div

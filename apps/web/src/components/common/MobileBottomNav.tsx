@@ -40,7 +40,7 @@ const GUEST_NAV_ITEMS: BottomNavItem[] = [
   {
     key: "jobs",
     label: "Jobs",
-    href: "/#latest-jobs",
+    href: "/jobs",
     icon: BriefcaseBusiness,
   },
   {

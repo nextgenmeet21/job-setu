@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 
-import { HomeHighlightsSection } from "@/components/home/HomeHighlightsSection";
+import { HomeJobsShowcaseSection } from "@/components/home/HomeJobsShowcaseSection";
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/[/]+$/, "");
 
@@ -21,11 +21,12 @@ async function getHomeHighlights() {
   cacheTag("jobs");
   const home = await read("/api/v1/home");
   return {
+    latest: home?.latest ?? [],
     closing_soon: home?.closing_soon ?? [],
     featured: home?.featured ?? [],
   };
 }
 
 export async function HomeHighlightsServer() {
-  return <HomeHighlightsSection initial={await getHomeHighlights()} />;
+  return <HomeJobsShowcaseSection initial={await getHomeHighlights()} />;
 }

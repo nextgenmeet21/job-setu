@@ -135,6 +135,12 @@ export function normalizeJobRecord(
         : typeof raw.organisation === "string"
           ? raw.organisation
           : "Government Organization",
+    orgLogo:
+      typeof raw.organisation_logo === "string"
+        ? raw.organisation_logo
+        : typeof raw.orgLogo === "string"
+          ? raw.orgLogo
+          : null,
     department: typeof raw.department === "string" ? raw.department : null,
     orgType:
       typeof raw.orgType === "string"

@@ -60,6 +60,7 @@ export interface SerializedJobCard {
   slug: string;
   title: string;
   organization: string;
+  organisation_logo: string | null;
   department: string | null;
   orgType: string;
   location: string;
@@ -170,7 +171,7 @@ export class JobsService {
       defaultRelax,
     ] = await Promise.all([
       Organisation.find({ _id: { $in: orgIds }, deleted_at: null })
-        .select("_id name organisation_type_id")
+        .select("_id name logo organisation_type_id")
         .lean(),
       OrganisationType.find({ deleted_at: null }).select("_id name").lean(),
       JobDegree.find({ job_id: { $in: jobIds }, deleted_at: null }).lean(),
@@ -198,6 +199,7 @@ export class JobsService {
         o._id.toString(),
         {
           name: o.name,
+          logo: o.logo ?? null,
           orgTypeName:
             orgTypeMap.get(o.organisation_type_id.toString()) ?? "Government",
         },
@@ -268,6 +270,7 @@ export class JobsService {
         slug: job.slug,
         title: job.title,
         organization: org?.name ?? "Government Organization",
+        organisation_logo: org?.logo ?? null,
         department: job.department ?? null,
         orgType: org?.orgTypeName ?? "Government",
         location: stateLabels.length > 0 ? stateLabels.join(", ") : "Pan India",
