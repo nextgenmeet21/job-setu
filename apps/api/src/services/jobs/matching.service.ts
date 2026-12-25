@@ -14,9 +14,11 @@ import {
   JobDomicileState,
   JobMatch,
   JobRoleLink,
+  JobRoleMaster,
   JobSpecialisation,
   JobState,
   Organisation,
+  Skill,
   User,
 } from "../../models/index.js";
 import { logger } from "../../utils/logger.js";
@@ -51,6 +53,7 @@ export interface EvaluableJobData {
   job_role_ids: string[];
   certification_ids: string[];
   job_age_relaxations: Map<string, number>;
+  search_text?: string;
 }
 
 export interface EvaluableCandidateData {
@@ -72,6 +75,7 @@ export interface EvaluableCandidateData {
     status: "completed" | "final_year";
   }>;
   skill_ids: string[];
+  skill_names?: string[];
   certification_ids: string[];
   preferred_state_ids: string[];
   preferred_org_type_ids: string[];
@@ -293,7 +297,20 @@ export function evaluateCandidateForJob(
     ) {
       score += 20;
     }
-    if (candidate.skill_ids.length > 0) {
+    const hasMatchedCert =
+      job.certification_ids.length > 0 &&
+      job.certification_ids.some((cid) => candidate.certification_ids.includes(cid));
+    const hasMatchedSkillName =
+      Boolean(job.search_text) &&
+      Array.isArray(candidate.skill_names) &&
+      candidate.skill_names.some((name) => {
+        const token = name.trim().toLowerCase();
+        return token.length >= 2 && job.search_text!.includes(token);
+      });
+    const fallbackUnstructuredSkill =
+      candidate.skill_ids.length > 0 && !candidate.skill_names && !job.search_text;
+
+    if (hasMatchedCert || hasMatchedSkillName || fallbackUnstructuredSkill) {
       score += 10;
     }
     if (
@@ -336,6 +353,25 @@ export async function loadEvaluableJob(
     JobAgeRelaxation.find({ job_id: jid, deleted_at: null }).lean(),
   ]);
 
+  const roleNames =
+    roles.length > 0
+      ? await JobRoleMaster.find({
+          _id: { $in: roles.map((r) => r.job_role_id) },
+          deleted_at: null,
+        })
+          .select("name")
+          .lean()
+      : [];
+
+  const searchText = [
+    job.title,
+    job.department ?? "",
+    (job.eligibility_html ?? "").replace(/<[^>]+>/g, " "),
+    ...roleNames.map((r) => r.name),
+  ]
+    .join(" ")
+    .toLowerCase();
+
   return {
     id: job._id.toString(),
     organisation_type_id: org?.organisation_type_id
@@ -357,6 +393,7 @@ export async function loadEvaluableJob(
     job_age_relaxations: new Map(
       ageRelaxations.map((ar) => [ar.category_id.toString(), ar.years]),
     ),
+    search_text: searchText,
   };
 }
 
@@ -377,6 +414,22 @@ export async function loadEvaluableCandidate(
     CandidatePreference.findOne({ user_id: uid, deleted_at: null }).lean(),
     Category.find({ deleted_at: null }).select("_id code").lean(),
   ]);
+
+  const masterSkillIds = skills
+    .map((s) => s.skill_id)
+    .filter((id): id is Types.ObjectId => id != null);
+  const masterSkills =
+    masterSkillIds.length > 0
+      ? await Skill.find({ _id: { $in: masterSkillIds }, deleted_at: null })
+          .select("name")
+          .lean()
+      : [];
+  const skillNames = [
+    ...masterSkills.map((ms) => ms.name),
+    ...skills
+      .map((s) => s.custom_name)
+      .filter((name): name is string => typeof name === "string" && name.trim().length > 0),
+  ];
 
   const catCodeMap = new Map(categories.map((c) => [c._id.toString(), c.code]));
   const catId = profile?.category_id ? profile.category_id.toString() : null;
@@ -406,6 +459,7 @@ export async function loadEvaluableCandidate(
     skill_ids: skills
       .filter((s) => s.skill_id != null)
       .map((s) => s.skill_id!.toString()),
+    skill_names: skillNames,
     certification_ids: certs.map((c) => c.certification_id.toString()),
     preferred_state_ids: (pref?.state_ids ?? []).map((id) => id.toString()),
     preferred_org_type_ids: (pref?.org_type_ids ?? []).map((id) => id.toString()),

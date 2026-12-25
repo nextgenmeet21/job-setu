@@ -24,6 +24,7 @@ import {
 import { candidateProfileRepository } from "../../repositories/index.js";
 import { storageService } from "../storage/storage.service.js";
 import { recomputeMatchesForCandidate } from "../jobs/matching.service.js";
+import { notificationsService } from "../notifications/notifications.service.js";
 import { logger } from "../../utils/logger.js";
 import {
   ProfileNotFoundError,
@@ -436,6 +437,7 @@ export class ProfileService {
     ]);
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -477,6 +479,7 @@ export class ProfileService {
     ]);
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -562,6 +565,7 @@ export class ProfileService {
     await this.advanceOnboardingStep(uid, 3);
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -606,6 +610,7 @@ export class ProfileService {
     }
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -623,6 +628,7 @@ export class ProfileService {
     }
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -723,6 +729,7 @@ export class ProfileService {
     }
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -776,6 +783,7 @@ export class ProfileService {
     ]);
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -811,6 +819,7 @@ export class ProfileService {
 
     await this.syncTotalExperienceMonths(uid);
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -829,6 +838,7 @@ export class ProfileService {
 
     await this.syncTotalExperienceMonths(uid);
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -913,6 +923,7 @@ export class ProfileService {
     ]);
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 
@@ -1118,6 +1129,7 @@ export class ProfileService {
     );
 
     void recomputeMatchesForCandidate(uid);
+    void notificationsService.sendWelcomeEmail(uid);
     return this.getHydratedProfile(uid);
   }
 }

@@ -2,7 +2,11 @@ import { BgJob } from "../../models/bg-job.model.js";
 import { Broadcast } from "../../models/broadcast.model.js";
 import { CsvImport } from "../../models/csv-import.model.js";
 import { AdminPanelService } from "../admin/admin-panel.service.js";
-import { notificationsService } from "../notifications/notifications.service.js";
+import { recomputeMatchesForJob } from "../jobs/matching.service.js";
+import {
+  isPushQuietHoursIst,
+  notificationsService,
+} from "../notifications/notifications.service.js";
 import { logger } from "../../utils/logger.js";
 
 const STALE_AFTER_MS = 10 * 60 * 1000;
@@ -27,13 +31,19 @@ async function failStaleJobs(): Promise<void> {
   }
 }
 
-/** Claims and runs the oldest queued job. Returns false when the queue is empty. */
+/** Claims and runs the oldest eligible queued job. Returns false when nothing runnable is queued. */
 export async function processNextBgJob(
   service: AdminPanelService = new AdminPanelService(),
 ): Promise<boolean> {
   await failStaleJobs();
+
+  // Hold quiet-hours deferred push deliveries until IST daytime (>= 07:00 IST)
+  const claimFilter: Record<string, unknown> = isPushQuietHoursIst()
+    ? { status: "queued", type: { $ne: "deferred_push" } }
+    : { status: "queued" };
+
   const job = await BgJob.findOneAndUpdate(
-    { status: "queued" },
+    claimFilter,
     { $set: { status: "running", locked_at: new Date() } },
     { sort: { createdAt: 1 }, returnDocument: "after" },
   ).lean();
@@ -50,6 +60,16 @@ export async function processNextBgJob(
       );
     } else if (job.type === "deadline_reminders") {
       await notificationsService.runDeadlineReminders();
+    } else if (job.type === "deferred_push") {
+      await notificationsService.runDeferredPushBatch(
+        job.payload as Parameters<typeof notificationsService.runDeferredPushBatch>[0],
+      );
+    } else if (job.type === "job_alerts_dispatch") {
+      const { job_id } = (job.payload ?? {}) as { job_id?: string };
+      if (job_id) await notificationsService.dispatchNewJobAlerts(job_id);
+    } else if (job.type === "job_match_recompute") {
+      const { job_id } = (job.payload ?? {}) as { job_id?: string };
+      if (job_id) await recomputeMatchesForJob(job_id);
     } else {
       await service.runQueuedCsvImport(
         job.payload as Parameters<AdminPanelService["runQueuedCsvImport"]>[0],

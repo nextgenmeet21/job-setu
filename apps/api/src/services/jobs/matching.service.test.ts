@@ -124,6 +124,25 @@ describe("Eligibility Matching Engine", () => {
     ).toBe(true);
   });
 
+  it("awards +10 skill score only for relevant skills/certifications when structured job text exists", () => {
+    const matchedSkillCandidate = makeBaseCandidate({
+      skill_names: ["TypeScript"],
+    });
+    const unrelatedSkillCandidate = makeBaseCandidate({
+      skill_names: ["Photoshop"],
+    });
+    const structuredJob = makeBaseJob({
+      search_text: "software developer typescript node.js required",
+    });
+
+    expect(
+      evaluateCandidateForJob(matchedSkillCandidate, structuredJob, emptyRelax).score,
+    ).toBe(100);
+    expect(
+      evaluateCandidateForJob(unrelatedSkillCandidate, structuredJob, emptyRelax).score,
+    ).toBe(90);
+  });
+
   it("enforces domicile state restrictions when specified on job", () => {
     const mhCandidate = makeBaseCandidate({ domicile_state_id: "st_mh" });
     const stateJob = makeBaseJob({ domicile_state_ids: ["st_gj"] });

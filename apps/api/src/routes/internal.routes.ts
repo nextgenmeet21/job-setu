@@ -1,4 +1,5 @@
 import { processNextBgJob } from "../services/background/bg-worker.js";
+import { jobsService } from "../services/jobs/jobs.service.js";
 import { notificationsService } from "../services/notifications/notifications.service.js";
 import { Router } from "express";
 import type { Request, Response, NextFunction, Router as ExpressRouter } from "express";
@@ -174,11 +175,28 @@ export function createInternalRouter(
     blobCleanupHandler,
   );
 
-  // For serverless deployments: a scheduled trigger runs one queued background job per call
+  // For serverless deployments: drain queued background jobs, expire stale postings, and run daily digest/nudges
   const bgJobsHandler = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const processed = await processNextBgJob();
-      sendSuccess(res, { data: { processed }, message: "Background queue checked." }, 200);
+      const expiry = await jobsService.expirePastDeadlineJobs();
+      let processedCount = 0;
+      while (processedCount < 10 && (await processNextBgJob())) {
+        processedCount++;
+      }
+      const daily = await notificationsService.runDailyDigestAndProfileNudges();
+      sendSuccess(
+        res,
+        {
+          data: {
+            processed: processedCount > 0,
+            processed_count: processedCount,
+            expired_jobs: expiry.expired_count,
+            ...daily,
+          },
+          message: "Background queue checked.",
+        },
+        200,
+      );
     } catch (error) {
       next(error);
     }
@@ -186,13 +204,14 @@ export function createInternalRouter(
   router.get("/internal/cron/process-bg-jobs", cronAuth, bgJobsHandler);
   router.post("/internal/cron/process-bg-jobs", cronAuth, bgJobsHandler);
 
-  // Saved-job closing deadline reminders (3 days & 1 day before last_date)
+  // Saved-job closing deadline reminders (3 days & 1 day before last_date) + job auto-expiry
   const deadlineRemindersHandler = async (
     _req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
+      await jobsService.expirePastDeadlineJobs();
       const result = await notificationsService.runDeadlineReminders();
       sendSuccess(
         res,

@@ -1,7 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { Types } from "mongoose";
+import { BgJob } from "../../models/bg-job.model.js";
+import { Broadcast } from "../../models/broadcast.model.js";
+import { ActivityLog } from "../../models/activity-log.model.js";
 import {
+  createSubscriberUnsubscribeToken,
   createUnsubscribeToken,
   isPushQuietHoursIst,
+  notificationsService,
+  verifySubscriberUnsubscribeToken,
   verifyUnsubscribeToken,
 } from "./notifications.service.js";
 import {
@@ -50,5 +57,31 @@ describe("NotificationsService helpers", () => {
     });
     expect(reminderTpl.subject).toContain("Closes in 3 Days");
     expect(reminderTpl.text).toContain("2026-12-26");
+  });
+
+  it("signs and verifies public job-alert subscriber unsubscribe tokens", () => {
+    const token = createSubscriberUnsubscribeToken("user@example.com", "software-developer");
+    expect(verifySubscriberUnsubscribeToken(token)).toEqual({
+      email: "user@example.com",
+      category: "software-developer",
+    });
+    expect(verifySubscriberUnsubscribeToken(`${token}x`)).toBeNull();
+  });
+
+  it("deletes queued BgJobs using payload.broadcast_id", async () => {
+    const broadcastId = new Types.ObjectId().toString();
+    const adminId = new Types.ObjectId().toString();
+    vi.spyOn(Broadcast, "findOneAndDelete").mockReturnValue({
+      lean: async () => ({ _id: broadcastId, title: "Test" }),
+    } as never);
+    const deleteMany = vi.spyOn(BgJob, "deleteMany").mockResolvedValue({} as never);
+    vi.spyOn(ActivityLog, "create").mockResolvedValue({} as never);
+
+    await notificationsService.deleteBroadcast(adminId, broadcastId);
+    expect(deleteMany).toHaveBeenCalledWith({
+      type: "broadcast_send",
+      "payload.broadcast_id": broadcastId,
+    });
+    vi.restoreAllMocks();
   });
 });

@@ -5,7 +5,14 @@ const bgJobSchema = new Schema(
     type: {
       type: String,
       required: true,
-      enum: ["csv_import", "broadcast_send", "deadline_reminders"],
+      enum: [
+        "csv_import",
+        "broadcast_send",
+        "deadline_reminders",
+        "deferred_push",
+        "job_alerts_dispatch",
+        "job_match_recompute",
+      ],
     },
     payload: { type: Schema.Types.Mixed, default: null },
     status: {

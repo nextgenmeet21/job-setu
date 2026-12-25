@@ -44,6 +44,7 @@ import { AuthError } from "../auth/auth.types.js";
 import { sanitizeJobHtml } from "../../utils/sanitize-job-html.js";
 import { revalidateWebCache } from "../jobs/revalidate-web.js";
 import { recomputeMatchesForJob } from "../jobs/matching.service.js";
+import { notificationsService } from "../notifications/notifications.service.js";
 
 const ACTIVE_MASTER_FILTER = { is_active: true, deleted_at: null };
 
@@ -1395,8 +1396,33 @@ export class AdminPanelService {
     });
 
     void recomputeMatchesForJob(created._id);
+    this.schedulePublishedJobFollowups(created._id, input.status === "published");
     await revalidateWebCache();
     return this.getHydratedJob(created._id);
+  }
+
+  private schedulePublishedJobFollowups(
+    jobId: Types.ObjectId,
+    isNewlyPublished: boolean,
+  ): void {
+    const jidStr = jobId.toString();
+    if (BgJob.db?.readyState === 1) {
+      void BgJob.create({
+        type: "job_match_recompute",
+        payload: { job_id: jidStr },
+        status: "queued",
+      }).catch(() => {});
+      if (isNewlyPublished) {
+        void BgJob.create({
+          type: "job_alerts_dispatch",
+          payload: { job_id: jidStr },
+          status: "queued",
+        }).catch(() => {});
+      }
+    }
+    if (isNewlyPublished) {
+      void notificationsService.dispatchNewJobAlerts(jidStr).catch(() => {});
+    }
   }
 
   public async updateJob(
@@ -1513,6 +1539,10 @@ export class AdminPanelService {
     });
 
     void recomputeMatchesForJob(jid);
+    this.schedulePublishedJobFollowups(
+      jid,
+      existing.status !== "published" && input.status === "published",
+    );
     await revalidateWebCache();
     return this.getHydratedJob(jid);
   }
@@ -1556,6 +1586,10 @@ export class AdminPanelService {
     });
 
     void recomputeMatchesForJob(jid);
+    this.schedulePublishedJobFollowups(
+      jid,
+      existing.status !== "published" && patch.status === "published",
+    );
     await revalidateWebCache();
     return this.getHydratedJob(jid);
   }

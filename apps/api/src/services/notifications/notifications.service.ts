@@ -9,6 +9,10 @@ import {
   CandidateProfile,
   Device,
   Job,
+  JobAlertSubscription,
+  JobMatch,
+  JobRoleLink,
+  JobRoleMaster,
   Notification,
   NotificationSetting,
   Organisation,
@@ -22,6 +26,12 @@ import {
 } from "../email/email-template.js";
 import { logger } from "../../utils/logger.js";
 import { sendFcmPushBatch } from "./fcm.service.js";
+import {
+  evaluateCandidateForJob,
+  getDefaultRelaxationMap,
+  loadEvaluableCandidate,
+  loadEvaluableJob,
+} from "../jobs/matching.service.js";
 
 export const NOTIFICATION_TYPES = [
   "job_alerts",
@@ -120,6 +130,57 @@ export function verifyUnsubscribeToken(
       NOTIFICATION_TYPES.includes(parsed.type as NotificationTypeKey)
     ) {
       return { uid: parsed.uid, type: parsed.type as NotificationTypeKey };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function buildSubscriberUnsubscribeUrl(email: string, category: string): string | null {
+  const apiPublic =
+    process.env.PUBLIC_API_URL?.trim() ||
+    process.env.API_PUBLIC_URL?.trim() ||
+    null;
+  if (!apiPublic) return null;
+  const token = createSubscriberUnsubscribeToken(email, category);
+  return `${apiPublic.replace(/\/+$/, "")}/api/v1/job-alerts/unsubscribe?token=${encodeURIComponent(token)}`;
+}
+
+export function createSubscriberUnsubscribeToken(
+  email: string,
+  category: string,
+): string {
+  const payload = Buffer.from(
+    JSON.stringify({ email: email.toLowerCase().trim(), category: category.trim() }),
+  ).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", getUnsubscribeSecret())
+    .update(payload)
+    .digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+export function verifySubscriberUnsubscribeToken(
+  token: string,
+): { email: string; category: string } | null {
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expectedSig = crypto
+    .createHmac("sha256", getUnsubscribeSecret())
+    .update(payload)
+    .digest("base64url");
+  if (sig.length !== expectedSig.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as { email?: string; category?: string };
+    if (parsed.email && parsed.category) {
+      return { email: parsed.email, category: parsed.category };
     }
     return null;
   } catch {
@@ -559,6 +620,14 @@ export class NotificationsService {
     let pushSent = 0;
     let pushFailed = 0;
     let skippedQuietHours = 0;
+    const deferredPushTargets: Array<{
+      user_id: string;
+      tokens: string[];
+      type: NotificationTypeKey;
+      title: string;
+      message: string;
+      data: Record<string, string>;
+    }> = [];
 
     for (const user of users) {
       const uid = user._id.toString();
@@ -612,7 +681,17 @@ export class NotificationsService {
       if (wantsPush && allowPush) {
         const tokens = devicesByUser.get(uid) ?? [];
         if (quietNow) {
-          skippedQuietHours += tokens.length > 0 ? 1 : 0;
+          if (tokens.length > 0) {
+            skippedQuietHours += 1;
+            deferredPushTargets.push({
+              user_id: uid,
+              tokens,
+              type: settingType,
+              title: broadcast.title,
+              message: broadcast.message,
+              data: { type: settingType, broadcast_id: broadcast._id.toString() },
+            });
+          }
         } else if (tokens.length > 0) {
           const pushRes = await sendFcmPushBatch({
             tokens,
@@ -642,6 +721,14 @@ export class NotificationsService {
           });
         }
       }
+    }
+
+    if (deferredPushTargets.length > 0) {
+      await BgJob.create({
+        type: "deferred_push",
+        payload: { targets: deferredPushTargets },
+        status: "queued",
+      });
     }
 
     await Broadcast.updateOne(
@@ -878,7 +965,7 @@ export class NotificationsService {
 
     await BgJob.deleteMany({
       type: "broadcast_send",
-      "payload.broadcastId": broadcastId,
+      "payload.broadcast_id": broadcastId,
     });
 
     await ActivityLog.create({
@@ -890,6 +977,504 @@ export class NotificationsService {
     });
 
     return { deleted: true, id: broadcastId };
+  }
+
+  /**
+   * Flushes push notifications that were deferred during IST quiet hours (22:00–07:00 IST).
+   */
+  public async runDeferredPushBatch(payload: {
+    targets?: Array<{
+      user_id: string;
+      tokens: string[];
+      type: NotificationTypeKey;
+      title: string;
+      message: string;
+      data?: Record<string, string>;
+    }>;
+  }): Promise<{ sent: number; failed: number }> {
+    let sent = 0;
+    let failed = 0;
+    for (const target of payload.targets ?? []) {
+      if (!target.tokens || target.tokens.length === 0) continue;
+      const pushRes = await sendFcmPushBatch({
+        tokens: target.tokens,
+        title: target.title,
+        body: target.message,
+        data: target.data,
+      });
+      sent += pushRes.sent;
+      failed += pushRes.failed;
+      if (pushRes.invalidTokens.length > 0) {
+        await Device.updateMany(
+          { fcm_token: { $in: pushRes.invalidTokens } },
+          { $set: { deleted_at: new Date() } },
+        ).exec();
+      }
+      await Notification.create({
+        user_id: new Types.ObjectId(target.user_id),
+        type: target.type,
+        title: target.title,
+        message: target.message,
+        channel: "push",
+        delivery_status: pushRes.sent > 0 ? "sent" : "failed",
+        data: target.data ?? null,
+      });
+    }
+    return { sent, failed };
+  }
+
+  /**
+   * Sends new matching job alerts (email/push/in-app) to eligible candidates and public email subscribers.
+   */
+  public async dispatchNewJobAlerts(jobId: string): Promise<{
+    candidates_alerted: number;
+    subscribers_emailed: number;
+  }> {
+    if (!Types.ObjectId.isValid(jobId)) {
+      return { candidates_alerted: 0, subscribers_emailed: 0 };
+    }
+    const jid = new Types.ObjectId(jobId);
+    const job = await Job.findOne({ _id: jid, deleted_at: null, status: "published" }).lean();
+    if (!job) {
+      return { candidates_alerted: 0, subscribers_emailed: 0 };
+    }
+
+    const [org, roleLinks, evalJob, defaultRelax] = await Promise.all([
+      Organisation.findOne({ _id: job.organisation_id, deleted_at: null })
+        .select("name")
+        .lean(),
+      JobRoleLink.find({ job_id: jid, deleted_at: null }).select("job_role_id").lean(),
+      loadEvaluableJob(jid),
+      getDefaultRelaxationMap(),
+    ]);
+
+    const roleDocs =
+      roleLinks.length > 0
+        ? await JobRoleMaster.find({
+            _id: { $in: roleLinks.map((r) => r.job_role_id) },
+            deleted_at: null,
+          })
+            .select("name slug")
+            .lean()
+        : [];
+    const orgName = org?.name ?? "Government Organization";
+    const jobUrl = buildWebDetailUrl(`/jobs/${job.slug}`);
+
+    // 1. Public Email Alert Subscribers matching role/category or "all"
+    const roleTerms = new Set<string>(["all", "all-it-jobs", "general", "it jobs"]);
+    for (const r of roleDocs) {
+      roleTerms.add(r.name.toLowerCase());
+      roleTerms.add(r.slug.toLowerCase());
+    }
+
+    const allSubscribers = await JobAlertSubscription.find({ deleted_at: null }).lean();
+    const matchedSubscribers = allSubscribers.filter((sub) =>
+      roleTerms.has(sub.category.toLowerCase().trim()),
+    );
+
+    const seenSubEmails = new Set<string>();
+    let subscribersEmailed = 0;
+    for (const sub of matchedSubscribers) {
+      if (seenSubEmails.has(sub.email)) continue;
+      seenSubEmails.add(sub.email);
+      const unsubUrl = buildSubscriberUnsubscribeUrl(sub.email, sub.category);
+      const tpl = renderNotificationEmail({
+        title: `New IT Recruitment: ${job.title}`,
+        message: `${orgName} has published an official recruitment notice (${job.total_vacancies ? `${job.total_vacancies} vacancies` : "vacancies notified"}).`,
+        actionUrl: jobUrl,
+        actionLabel: "View Official Details",
+        unsubscribeUrl: unsubUrl,
+      });
+      try {
+        await mailerService.sendEmail({
+          to: sub.email,
+          subject: tpl.subject,
+          html: tpl.html,
+          text: tpl.text,
+        });
+        subscribersEmailed++;
+      } catch (err) {
+        logger.warn(
+          { context: "JOB_ALERTS", email: sub.email, err: err instanceof Error ? err.message : String(err) },
+          "Subscriber job alert email failed",
+        );
+      }
+    }
+
+    if (!evalJob) {
+      return { candidates_alerted: 0, subscribers_emailed: subscribersEmailed };
+    }
+
+    // 2. Eligible Verified Candidates
+    const activeUsers = await User.find({
+      deleted_at: null,
+      status: "active",
+      email_verified_at: { $ne: null },
+      onboarding_completed_at: { $ne: null },
+    })
+      .select("_id email name")
+      .lean();
+
+    const userIds = activeUsers.map((u) => u._id);
+    const [existingAlerts, settingsRows, deviceRows] = await Promise.all([
+      userIds.length > 0
+        ? Notification.find({
+            user_id: { $in: userIds },
+            type: "job_alerts",
+            deleted_at: null,
+            "data.job_id": jid.toString(),
+          })
+            .select("user_id")
+            .lean()
+        : Promise.resolve([]),
+      userIds.length > 0
+        ? NotificationSetting.find({
+            user_id: { $in: userIds },
+            type: "job_alerts",
+            deleted_at: null,
+          }).lean()
+        : Promise.resolve([]),
+      userIds.length > 0
+        ? Device.find({ user_id: { $in: userIds }, deleted_at: null }).lean()
+        : Promise.resolve([]),
+    ]);
+
+    const alreadyAlerted = new Set(existingAlerts.map((n) => n.user_id.toString()));
+    const settingByUser = new Map(settingsRows.map((s) => [s.user_id.toString(), s]));
+    const devicesByUser = new Map<string, string[]>();
+    for (const d of deviceRows) {
+      const uid = d.user_id.toString();
+      const arr = devicesByUser.get(uid) ?? [];
+      arr.push(d.fcm_token);
+      devicesByUser.set(uid, arr);
+    }
+
+    const quietNow = isPushQuietHoursIst();
+    const deferredPushTargets: Array<{
+      user_id: string;
+      tokens: string[];
+      type: NotificationTypeKey;
+      title: string;
+      message: string;
+      data: Record<string, string>;
+    }> = [];
+    let candidatesAlerted = 0;
+
+    for (const user of activeUsers) {
+      const uid = user._id.toString();
+      if (alreadyAlerted.has(uid)) continue;
+      const candidate = await loadEvaluableCandidate(user._id);
+      if (!candidate) continue;
+      const ev = evaluateCandidateForJob(candidate, evalJob, defaultRelax);
+      if (!ev.eligible) continue;
+
+      const pref = settingByUser.get(uid);
+      const allowEmail = pref ? Boolean(pref.email) : true;
+      const allowPush = pref ? Boolean(pref.push) : true;
+
+      let notifiedAnyChannel = false;
+
+      if (allowEmail) {
+        const unsubUrl = buildUnsubscribeUrl(uid, "job_alerts");
+        const tpl = renderNotificationEmail({
+          title: `You're Eligible: ${job.title}`,
+          message: `${orgName} is hiring and matches your Job Setu eligibility profile (Match Score: ${ev.score}%).`,
+          actionUrl: jobUrl,
+          actionLabel: "Review & Apply",
+          unsubscribeUrl: unsubUrl,
+        });
+        try {
+          await mailerService.sendEmail({
+            to: user.email,
+            subject: tpl.subject,
+            html: tpl.html,
+            text: tpl.text,
+          });
+          await Notification.create({
+            user_id: user._id,
+            type: "job_alerts",
+            title: `Eligible Match: ${job.title}`,
+            message: `${orgName} · Match score ${ev.score}%`,
+            channel: "email",
+            delivery_status: "sent",
+            data: { job_id: jid.toString(), job_slug: job.slug },
+          });
+          notifiedAnyChannel = true;
+        } catch {
+          // Best-effort email delivery
+        }
+      }
+
+      if (allowPush) {
+        const tokens = devicesByUser.get(uid) ?? [];
+        if (tokens.length > 0) {
+          if (quietNow) {
+            deferredPushTargets.push({
+              user_id: uid,
+              tokens,
+              type: "job_alerts",
+              title: `Eligible Job: ${job.title}`,
+              message: `${orgName} matches your profile (${ev.score}% match).`,
+              data: { type: "job_alerts", job_id: jid.toString(), job_slug: job.slug },
+            });
+            notifiedAnyChannel = true;
+          } else {
+            const pushRes = await sendFcmPushBatch({
+              tokens,
+              title: `Eligible Job: ${job.title}`,
+              body: `${orgName} matches your profile (${ev.score}% match).`,
+              data: { type: "job_alerts", job_slug: job.slug },
+            });
+            await Notification.create({
+              user_id: user._id,
+              type: "job_alerts",
+              title: `Eligible Match: ${job.title}`,
+              message: `${orgName} · Match score ${ev.score}%`,
+              channel: "push",
+              delivery_status: pushRes.sent > 0 ? "sent" : "failed",
+              data: { job_id: jid.toString(), job_slug: job.slug },
+            });
+            notifiedAnyChannel = true;
+          }
+        }
+      }
+
+      if (!notifiedAnyChannel) {
+        await Notification.create({
+          user_id: user._id,
+          type: "job_alerts",
+          title: `Eligible Match: ${job.title}`,
+          message: `${orgName} · Match score ${ev.score}%`,
+          channel: "in_app",
+          delivery_status: "sent",
+          data: { job_id: jid.toString(), job_slug: job.slug },
+        });
+      }
+      candidatesAlerted++;
+    }
+
+    if (deferredPushTargets.length > 0) {
+      await BgJob.create({
+        type: "deferred_push",
+        payload: { targets: deferredPushTargets },
+        status: "queued",
+      });
+    }
+
+    return {
+      candidates_alerted: candidatesAlerted,
+      subscribers_emailed: subscribersEmailed,
+    };
+  }
+
+  /**
+   * Sends a one-time welcome email when a candidate finishes onboarding.
+   */
+  public async sendWelcomeEmail(userId: Types.ObjectId | string): Promise<void> {
+    try {
+      const uid = userId instanceof Types.ObjectId ? userId : new Types.ObjectId(userId);
+      const user = await User.findOne({ _id: uid, deleted_at: null, status: "active" })
+        .select("_id email name")
+        .lean();
+      if (!user) return;
+
+      const alreadySent = await Notification.exists({
+        user_id: uid,
+        deleted_at: null,
+        "data.welcome": true,
+      });
+      if (alreadySent) return;
+
+      const displayName = user.name?.trim() || "Candidate";
+      const tpl = renderNotificationEmail({
+        title: `Welcome to Job Setu, ${displayName}!`,
+        message:
+          "Your eligibility profile is ready. We'll automatically surface verified Government, PSU, and Public Sector Bank IT jobs matching your age, category, and degree.",
+        actionUrl: buildWebDetailUrl("/dashboard/jobs"),
+        actionLabel: "View My Matched Jobs",
+        unsubscribeUrl: buildUnsubscribeUrl(uid.toString(), "announcements"),
+      });
+
+      await mailerService.sendEmail({
+        to: user.email,
+        subject: tpl.subject,
+        html: tpl.html,
+        text: tpl.text,
+      });
+
+      await Notification.create({
+        user_id: uid,
+        type: "announcements",
+        title: "Welcome to Job Setu",
+        message: "Your eligibility profile is complete.",
+        channel: "email",
+        delivery_status: "sent",
+        data: { welcome: true },
+      });
+    } catch (err) {
+      logger.warn(
+        { context: "WELCOME_EMAIL", err: err instanceof Error ? err.message : String(err) },
+        "Best-effort welcome email skipped",
+      );
+    }
+  }
+
+  /**
+   * Runs daily at 08:00 IST: sends 2-day & 7-day incomplete onboarding reminders and daily job digests.
+   */
+  public async runDailyDigestAndProfileNudges(): Promise<{
+    nudges_sent: number;
+    digests_sent: number;
+  }> {
+    const now = new Date();
+    const todayIst = formatIstYmd(now);
+    const twoDaysAgo = new Date(now.getTime() - 2 * 86_400_000);
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 86_400_000);
+
+    let nudgesSent = 0;
+    const incompleteUsers = await User.find({
+      deleted_at: null,
+      status: "active",
+      email_verified_at: { $ne: null },
+      onboarding_completed_at: null,
+      createdAt: { $lte: twoDaysAgo },
+    })
+      .select("_id email name createdAt")
+      .lean();
+
+    for (const user of incompleteUsers) {
+      const targetDay = user.createdAt && user.createdAt <= sevenDaysAgo ? 7 : 2;
+      const alreadySent = await Notification.exists({
+        user_id: user._id,
+        deleted_at: null,
+        "data.nudge_day": targetDay,
+      });
+      if (alreadySent) continue;
+
+      const tpl = renderNotificationEmail({
+        title: "Finish Your Job Setu Profile to Unlock Eligible IT Jobs",
+        message: `You signed up ${targetDay} days ago. Complete your remaining onboarding steps in under 2 minutes to get instant age & degree eligibility checks.`,
+        actionUrl: buildWebDetailUrl("/onboarding"),
+        actionLabel: "Complete Onboarding",
+        unsubscribeUrl: buildUnsubscribeUrl(user._id.toString(), "marketing"),
+      });
+      try {
+        await mailerService.sendEmail({
+          to: user.email,
+          subject: tpl.subject,
+          html: tpl.html,
+          text: tpl.text,
+        });
+        await Notification.create({
+          user_id: user._id,
+          type: "marketing",
+          title: "Complete your onboarding profile",
+          message: `${targetDay}-day profile reminder sent.`,
+          channel: "email",
+          delivery_status: "sent",
+          data: { nudge_day: targetDay },
+        });
+        nudgesSent++;
+      } catch {
+        // Skip unreachable mailbox gracefully
+      }
+    }
+
+    // 8 AM IST Daily Job Digest for verified completed users with recent matches
+    let digestsSent = 0;
+    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const recentJobs = await Job.find({
+      deleted_at: null,
+      status: "published",
+      published_at: { $gte: oneDayAgo },
+    })
+      .select("_id title slug")
+      .lean();
+
+    if (recentJobs.length > 0) {
+      const recentJobIds = recentJobs.map((j) => j._id);
+      const matches = await JobMatch.find({
+        job_id: { $in: recentJobIds },
+        deleted_at: null,
+      })
+        .select("user_id job_id")
+        .lean();
+
+      const jobsByUser = new Map<string, string[]>();
+      const jobTitleMap = new Map(recentJobs.map((j) => [j._id.toString(), j.title]));
+      for (const m of matches) {
+        const uid = m.user_id.toString();
+        const title = jobTitleMap.get(m.job_id.toString());
+        if (!title) continue;
+        const arr = jobsByUser.get(uid) ?? [];
+        arr.push(title);
+        jobsByUser.set(uid, arr);
+      }
+
+      const candidateIds = [...jobsByUser.keys()].map((id) => new Types.ObjectId(id));
+      if (candidateIds.length > 0) {
+        const [users, settings, sentDigests] = await Promise.all([
+          User.find({ _id: { $in: candidateIds }, deleted_at: null, status: "active" })
+            .select("_id email")
+            .lean(),
+          NotificationSetting.find({
+            user_id: { $in: candidateIds },
+            type: "marketing",
+            deleted_at: null,
+          }).lean(),
+          Notification.find({
+            user_id: { $in: candidateIds },
+            type: "marketing",
+            deleted_at: null,
+            "data.digest_date": todayIst,
+          })
+            .select("user_id")
+            .lean(),
+        ]);
+
+        const settingByUser = new Map(settings.map((s) => [s.user_id.toString(), s]));
+        const sentSet = new Set(sentDigests.map((s) => s.user_id.toString()));
+
+        for (const u of users) {
+          const uid = u._id.toString();
+          if (sentSet.has(uid)) continue;
+          const pref = settingByUser.get(uid);
+          if (pref && !pref.email) continue;
+          const titles = jobsByUser.get(uid) ?? [];
+          if (titles.length === 0) continue;
+
+          const tpl = renderNotificationEmail({
+            title: `Daily IT Job Digest: ${titles.length} New Eligible Opening${titles.length === 1 ? "" : "s"}`,
+            message: `New verified notifications matching your profile today:\n• ${titles.slice(0, 5).join("\n• ")}`,
+            actionUrl: buildWebDetailUrl("/dashboard/jobs"),
+            actionLabel: "View Eligible Jobs",
+            unsubscribeUrl: buildUnsubscribeUrl(uid, "marketing"),
+          });
+          try {
+            await mailerService.sendEmail({
+              to: u.email,
+              subject: tpl.subject,
+              html: tpl.html,
+              text: tpl.text,
+            });
+            await Notification.create({
+              user_id: u._id,
+              type: "marketing",
+              title: `Daily Job Digest (${todayIst})`,
+              message: `${titles.length} new eligible opening(s).`,
+              channel: "email",
+              delivery_status: "sent",
+              data: { digest_date: todayIst },
+            });
+            digestsSent++;
+          } catch {
+            // Skip failed delivery
+          }
+        }
+      }
+    }
+
+    return { nudges_sent: nudgesSent, digests_sent: digestsSent };
   }
 }
 

@@ -8,6 +8,7 @@ import {
 } from "../middleware/rate-limit.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import { JobAlertSubscription } from "../models/job-alert-subscription.model.js";
+import { verifySubscriberUnsubscribeToken } from "../services/notifications/notifications.service.js";
 import { sendSuccess } from "../utils/api-response.js";
 
 const subscribeSchema = z.object({
@@ -47,3 +48,33 @@ jobAlertsRouter.post(
     }
   },
 );
+
+jobAlertsRouter.get("/job-alerts/unsubscribe", async (req, res, next) => {
+  try {
+    const token = typeof req.query.token === "string" ? req.query.token.trim() : "";
+    const decoded = token ? verifySubscriberUnsubscribeToken(token) : null;
+    if (!decoded) {
+      res
+        .status(400)
+        .type("html")
+        .send(
+          "<!doctype html><html><body style='font-family:sans-serif;padding:40px;text-align:center'><h2>Invalid unsubscribe link</h2><p>This link may be malformed or expired.</p></body></html>",
+        );
+      return;
+    }
+
+    await JobAlertSubscription.updateMany(
+      { email: decoded.email, category: decoded.category, deleted_at: null },
+      { $set: { deleted_at: new Date() } },
+    ).exec();
+
+    res
+      .status(200)
+      .type("html")
+      .send(
+        "<!doctype html><html><body style='font-family:sans-serif;padding:40px;text-align:center'><h2>Unsubscribed</h2><p>You will no longer receive job alert emails for this category.</p></body></html>",
+      );
+  } catch (error) {
+    next(error);
+  }
+});

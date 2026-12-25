@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import HubJobsView from "@/features/jobs/components/HubJobsView";
+import HubJobsServer from "@/features/jobs/components/HubJobsServer";
 
 async function Resolver({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return <HubJobsView kind="state" slug={slug} />;
+  return <HubJobsServer kind="state" slug={slug} />;
 }
 
 export default function StateHubPage({

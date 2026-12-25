@@ -8,8 +8,9 @@ import { Footer } from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
-import { fetchLookups, type MasterLookups } from "@/features/profile/services/profile.service";
+import { fetchLookups } from "@/features/profile/services/profile.service";
 import { getAuthApiBaseUrl } from "@/features/auth/services/auth.service";
+import { pickHubOptions, type HubInitialData } from "@/features/jobs/hub-options";
 import { normalizeJobRecord } from "@/services/stats.service";
 
 export type HubKind = "state" | "qualification" | "role" | "organisation-type";
@@ -51,31 +52,22 @@ function humanizeSlug(slug: string): string {
     .join(" ");
 }
 
-function resolveHubOptions(
-  kind: HubKind,
-  lookups: MasterLookups | null,
-): Array<{ name: string; slug: string }> {
-  if (!lookups) return [];
-  if (kind === "state") return lookups.states;
-  if (kind === "qualification") return lookups.degrees;
-  if (kind === "role") return lookups.job_roles;
-  return lookups.organisation_types;
-}
-
 export default function HubJobsView({
   kind,
   slug,
+  initial = null,
 }: {
   kind: HubKind;
   slug: string;
+  initial?: HubInitialData | null;
 }) {
   const cfg = HUB_CONFIG[kind];
-  const [title, setTitle] = useState(humanizeSlug(slug));
-  const [jobs, setJobs] = useState<JobListing[]>([]);
+  const [title, setTitle] = useState(initial?.title ?? humanizeSlug(slug));
+  const [jobs, setJobs] = useState<JobListing[]>(initial?.jobs ?? []);
   const [relatedHubs, setRelatedHubs] = useState<
     Array<{ name: string; slug: string }>
-  >([]);
-  const [loading, setLoading] = useState(true);
+  >(initial?.relatedHubs ?? []);
+  const [loading, setLoading] = useState(!initial);
 
   useEffect(() => {
     let active = true;
@@ -95,22 +87,15 @@ export default function HubJobsView({
     ])
       .then(([lookups, jobsRes]) => {
         if (!active) return;
-        const options = resolveHubOptions(kind, lookups);
-        const matched = options.find(
-          (o) =>
-            o.slug.toLowerCase() === normalizedSlug ||
-            o.name.toLowerCase() === normalizedSlug,
-        );
-        if (matched) {
-          setTitle(matched.name);
+        // A failed refresh must not wipe what the server already rendered.
+        if (lookups) {
+          const picked = pickHubOptions(kind, slug, lookups);
+          if (picked.title) setTitle(picked.title);
+          setRelatedHubs(picked.relatedHubs);
         }
-        setRelatedHubs(
-          options.filter((o) => o.slug.toLowerCase() !== normalizedSlug).slice(0, 10),
-        );
-        const rawList = Array.isArray(jobsRes?.data)
-          ? (jobsRes.data as Record<string, unknown>[])
-          : [];
-        setJobs(rawList.map(normalizeJobRecord));
+        if (Array.isArray(jobsRes?.data)) {
+          setJobs((jobsRes.data as Record<string, unknown>[]).map(normalizeJobRecord));
+        }
         setLoading(false);
       })
       .catch(() => {

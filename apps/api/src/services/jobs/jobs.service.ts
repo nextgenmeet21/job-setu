@@ -4,6 +4,7 @@ import {
   Degree,
   Job,
   JobDegree,
+  JobMatch,
   JobPost,
   JobRoleLink,
   JobRoleMaster,
@@ -17,6 +18,7 @@ import {
   State,
   User,
 } from "../../models/index.js";
+import { revalidateWebCache } from "./revalidate-web.js";
 import {
   evaluateCandidateForJob,
   getDefaultRelaxationMap,
@@ -504,37 +506,103 @@ export class JobsService {
           : { is_featured: -1, published_at: -1, createdAt: -1 };
 
     // Expiry is decided by the last date (IST), not only by the stored status,
-    // so a past-date job that is still "published" never shows as Open.
-    if (query.job_status) {
-      const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
-      const today = new Date(`${todayIst}T00:00:00.000Z`);
-      let expiryCondition: Record<string, unknown> = {
-        $or: [{ last_date: null }, { last_date: { $gte: today } }],
-      };
-      if (query.job_status === "expired") {
-        filter.status = { $in: ["published", "expired"] };
-        expiryCondition = { $or: [{ status: "expired" }, { last_date: { $lt: today } }] };
-      }
-      filter.$and = [...((filter.$and as Record<string, unknown>[]) ?? []), expiryCondition];
+    // so an unfiltered call or a past-date job still marked "published" never shows as Open.
+    const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const today = new Date(`${todayIst}T00:00:00.000Z`);
+    if (query.job_status === "expired") {
+      filter.status = { $in: ["published", "expired"] };
+      filter.$and = [
+        ...((filter.$and as Record<string, unknown>[]) ?? []),
+        { $or: [{ status: "expired" }, { last_date: { $lt: today } }] },
+      ];
+    } else {
+      filter.$and = [
+        ...((filter.$and as Record<string, unknown>[]) ?? []),
+        { $or: [{ last_date: null }, { last_date: { $gte: today } }] },
+      ];
     }
 
-    const matchingJobDocs = await Job.find(filter).sort(sortSpec).lean();
-    const hydratedAll = await this.hydrateJobCards(matchingJobDocs, candidateUserId);
-
-    const filteredItems =
-      query.only_eligible && candidateUserId
-        ? hydratedAll.filter((item) => item.is_eligible === true)
-        : hydratedAll;
-
-    const total = filteredItems.length;
     const skip = (query.page - 1) * query.per_page;
-    const pagedItems = filteredItems.slice(skip, skip + query.per_page);
+    const categoryCounts = await this.computeCategoryCounts(filter);
 
-    // Real category counts across all currently published jobs
-    const categoryCounts: Record<string, number> = {};
-    for (const item of hydratedAll) {
-      categoryCounts[item.category] = (categoryCounts[item.category] ?? 0) + 1;
+    if (query.only_eligible && candidateUserId) {
+      const uid = new Types.ObjectId(candidateUserId);
+      const matchedRows = await JobMatch.find({ user_id: uid, deleted_at: null })
+        .select("job_id")
+        .lean();
+
+      if (matchedRows.length > 0) {
+        const matchedSet = new Set(matchedRows.map((m) => m.job_id.toString()));
+        const existingIn = (filter._id as { $in?: Types.ObjectId[] } | undefined)?.$in;
+        const allowedIds = existingIn
+          ? existingIn.filter((id) => matchedSet.has(id.toString()))
+          : matchedRows.map((m) => m.job_id);
+        filter._id = { $in: allowedIds };
+
+        const [total, pagedDocs] = await Promise.all([
+          Job.countDocuments(filter),
+          Job.find(filter).sort(sortSpec).skip(skip).limit(query.per_page).lean(),
+        ]);
+        const items = await this.hydrateJobCards(pagedDocs, candidateUserId);
+
+        return {
+          items,
+          meta: {
+            current_page: query.page,
+            per_page: query.per_page,
+            total,
+            last_page: Math.max(1, Math.ceil(total / query.per_page)),
+            categoryCounts,
+          },
+        };
+      }
+
+      // Fallback when JobMatch hasn't been materialized yet: filter by ID first, hydrate only the page slice
+      const [candidate, defaultRelax, candidateJobIds] = await Promise.all([
+        loadEvaluableCandidate(uid),
+        getDefaultRelaxationMap(),
+        Job.find(filter).sort(sortSpec).select("_id").lean(),
+      ]);
+
+      const eligibleIds: Types.ObjectId[] = [];
+      if (candidate) {
+        for (const row of candidateJobIds) {
+          const evalJob = await loadEvaluableJob(row._id);
+          if (evalJob && evaluateCandidateForJob(candidate, evalJob, defaultRelax).eligible) {
+            eligibleIds.push(row._id);
+          }
+        }
+      }
+
+      const total = eligibleIds.length;
+      const pageIds = eligibleIds.slice(skip, skip + query.per_page);
+      const rawPageDocs =
+        pageIds.length > 0
+          ? await Job.find({ _id: { $in: pageIds } }).lean()
+          : [];
+      const docOrder = new Map(rawPageDocs.map((d) => [d._id.toString(), d]));
+      const orderedDocs = pageIds
+        .map((id) => docOrder.get(id.toString()))
+        .filter((d): d is NonNullable<typeof d> => Boolean(d));
+      const items = await this.hydrateJobCards(orderedDocs, candidateUserId);
+
+      return {
+        items,
+        meta: {
+          current_page: query.page,
+          per_page: query.per_page,
+          total,
+          last_page: Math.max(1, Math.ceil(total / query.per_page)),
+          categoryCounts,
+        },
+      };
     }
+
+    const [total, pagedDocs] = await Promise.all([
+      Job.countDocuments(filter),
+      Job.find(filter).sort(sortSpec).skip(skip).limit(query.per_page).lean(),
+    ]);
+    const pagedItems = await this.hydrateJobCards(pagedDocs, candidateUserId);
 
     return {
       items: pagedItems,
@@ -546,6 +614,60 @@ export class JobsService {
         categoryCounts,
       },
     };
+  }
+
+  private async computeCategoryCounts(
+    filter: Record<string, unknown>,
+  ): Promise<Record<string, number>> {
+    const idDocs = await Job.find(filter).select("_id").lean();
+    if (idDocs.length === 0) return {};
+
+    const jobIds = idDocs.map((d) => d._id);
+    const [aggRows, roles] = await Promise.all([
+      JobRoleLink.aggregate<{ _id: Types.ObjectId; count: number }>([
+        { $match: { job_id: { $in: jobIds }, deleted_at: null } },
+        { $group: { _id: "$job_role_id", count: { $sum: 1 } } },
+      ]),
+      JobRoleMaster.find({ deleted_at: null }).select("_id name").lean(),
+    ]);
+
+    const roleNameMap = new Map(roles.map((r) => [r._id.toString(), r.name]));
+    const counts: Record<string, number> = {};
+    for (const row of aggRows) {
+      const name = roleNameMap.get(row._id.toString());
+      if (name) counts[name] = row.count;
+    }
+    return counts;
+  }
+
+  /** Flips past-deadline published jobs to "expired" so DB status matches IST date cutoffs. */
+  public async expirePastDeadlineJobs(): Promise<{ expired_count: number }> {
+    const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const today = new Date(`${todayIst}T00:00:00.000Z`);
+
+    const stale = await Job.find({
+      deleted_at: null,
+      status: "published",
+      last_date: { $lt: today },
+    })
+      .select("_id")
+      .lean();
+
+    if (stale.length === 0) {
+      return { expired_count: 0 };
+    }
+
+    const ids = stale.map((d) => d._id);
+    await Promise.all([
+      Job.updateMany({ _id: { $in: ids } }, { $set: { status: "expired" } }),
+      JobMatch.updateMany(
+        { job_id: { $in: ids }, deleted_at: null },
+        { $set: { deleted_at: new Date() } },
+      ),
+    ]);
+
+    await revalidateWebCache();
+    return { expired_count: ids.length };
   }
 
   public async getHomeFeed(candidateUserId?: Types.ObjectId | string | null) {
@@ -745,10 +867,14 @@ export class JobsService {
       throw new JobsServiceError("Job notification not found.", 404);
     }
 
+    const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const today = new Date(`${todayIst}T00:00:00.000Z`);
+
     const relatedDocs = await Job.find({
       _id: { $ne: job._id },
       deleted_at: null,
       status: "published",
+      $or: [{ last_date: null }, { last_date: { $gte: today } }],
     })
       .sort({ is_featured: -1, published_at: -1 })
       .limit(4)
