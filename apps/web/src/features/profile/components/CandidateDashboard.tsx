@@ -20,6 +20,7 @@ import {
   Pencil,
   UserCheck,
 } from "lucide-react";
+import { AdSlot } from "@/components/common/AdSlot";
 import { AmbientBackground } from "@/components/common/AmbientBackground";
 import { PillButton } from "@/components/common/PillButton";
 import { RotatingWord } from "@/components/common/RotatingWord";
@@ -507,6 +508,9 @@ export default function CandidateDashboard() {
           </Link>
         </div>
       </section>
+
+      {/* Candidate Dashboard Ad Placement */}
+      <AdSlot placement="dashboard" className="!my-1 !px-0" />
 
       {/* Row 2 & 3: Admin 2-Column Overview Layout */}
       <div className="animate-rise [animation-delay:280ms] grid grid-cols-1 items-start gap-4 lg:grid-cols-2">

@@ -1259,6 +1259,10 @@ export type AdminAdPlatform = "web" | "app";
 export type AdminAdProvider = "adsense" | "admob" | "manual";
 export type AdminAdSlot =
   | "home"
+  | "dashboard"
+  | "dashboard_jobs"
+  | "dashboard_alerts"
+  | "saved"
   | "listing"
   | "detail"
   | "hub"

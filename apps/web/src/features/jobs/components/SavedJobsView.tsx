@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bookmark, Loader2 } from "lucide-react";
+import { AdSlot } from "@/components/common/AdSlot";
 import { AmbientBackground } from "@/components/common/AmbientBackground";
 import { JobCard } from "@/components/ui/JobCard";
 import type { JobListing } from "@/data/home-data";
@@ -138,6 +139,8 @@ export default function SavedJobsView() {
             })}
           </div>
         )}
+
+        <AdSlot placement="saved" className="!my-1 !px-0" />
       </div>
     </CandidatePortalShell>
   );

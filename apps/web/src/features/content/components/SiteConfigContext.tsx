@@ -45,6 +45,10 @@ export interface PublicSitePagesCopy {
 
 export type AdPlacementSlot =
   | "home"
+  | "dashboard"
+  | "dashboard_jobs"
+  | "dashboard_alerts"
+  | "saved"
   | "listing"
   | "detail"
   | "hub"
@@ -146,6 +150,42 @@ export function sanitizePublicUrl(raw: string): string | null {
   if (
     trimmed.toLowerCase().startsWith("https://") ||
     trimmed.toLowerCase().startsWith("http://")
+  ) {
+    return trimmed;
+  }
+  return null;
+}
+
+export function sanitizePublicImageUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (
+    trimmed.toLowerCase().startsWith("https://") ||
+    trimmed.toLowerCase().startsWith("http://")
+  ) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.hostname.includes("google.") && parsed.pathname === "/imgres") {
+        const inner = parsed.searchParams.get("imgurl");
+        if (
+          inner &&
+          (inner.toLowerCase().startsWith("https://") ||
+            inner.toLowerCase().startsWith("http://"))
+        ) {
+          return inner;
+        }
+      }
+    } catch {
+      // Keep original http(s) URL if URL parsing throws on unusual characters
+    }
+    return trimmed;
+  }
+  const direct = sanitizePublicUrl(trimmed);
+  if (direct) return direct;
+  if (
+    /^data:image\/(png|jpe?g|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/i.test(
+      trimmed,
+    )
   ) {
     return trimmed;
   }

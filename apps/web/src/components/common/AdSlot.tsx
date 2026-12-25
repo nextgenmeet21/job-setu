@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Megaphone, Sparkles } from "lucide-react";
 import {
+  sanitizePublicImageUrl,
   sanitizePublicUrl,
   useSiteConfig,
   type AdPlacementSlot,
@@ -53,17 +54,43 @@ function splitAdUnit(adUnitId: string): { client: string | null; slot: string | 
   return { client: null, slot: trimmed || null };
 }
 
-function matchesPagePath(pattern: string | null, pathname: string): boolean {
-  if (!pattern) return false;
-  const cleanPattern = pattern.trim().toLowerCase();
-  const cleanPath = pathname.toLowerCase();
-  if (!cleanPattern) return false;
-  if (cleanPattern === "*") return true;
-  if (cleanPattern.endsWith("/*")) {
-    const prefix = cleanPattern.slice(0, -1);
-    return cleanPath.startsWith(prefix);
+function normalizePathToken(path: string): string {
+  const clean = path.trim().toLowerCase();
+  if (clean.length > 1 && clean.endsWith("/")) {
+    return clean.slice(0, -1);
   }
-  return cleanPattern === cleanPath;
+  return clean;
+}
+
+function matchRoutePattern(
+  pattern: string | null,
+  pathname: string,
+): "exact" | "wildcard" | null {
+  if (!pattern) return null;
+  const cleanPath = normalizePathToken(pathname);
+  const tokens = pattern
+    .split(",")
+    .map((t) => normalizePathToken(t))
+    .filter(Boolean);
+
+  let matchedWildcard = false;
+  for (const token of tokens) {
+    if (token === "*") {
+      matchedWildcard = true;
+      continue;
+    }
+    if (token.endsWith("/*")) {
+      const prefix = token.slice(0, -1);
+      if (cleanPath.startsWith(prefix)) {
+        matchedWildcard = true;
+      }
+      continue;
+    }
+    if (token === cleanPath) {
+      return "exact";
+    }
+  }
+  return matchedWildcard ? "wildcard" : null;
 }
 
 function resolveAdForContext(
@@ -72,14 +99,25 @@ function resolveAdForContext(
   ads: ReturnType<typeof useSiteConfig>["ads"],
   adItems: PublicAdSlotConfig[] | undefined,
 ): PublicAdSlotConfig | null {
-  const routeMatch = adItems?.find(
-    (item) => item.is_enabled && matchesPagePath(item.page_path, pathname),
-  );
-  if (routeMatch) return routeMatch;
+  if (adItems?.length) {
+    const exactMatch = adItems.find(
+      (item) => item.is_enabled && matchRoutePattern(item.page_path, pathname) === "exact",
+    );
+    if (exactMatch) return exactMatch;
+
+    const wildcardMatch = adItems.find(
+      (item) =>
+        item.is_enabled && matchRoutePattern(item.page_path, pathname) === "wildcard",
+    );
+    if (wildcardMatch) return wildcardMatch;
+  }
 
   const slotMatch = ads?.[placement];
-  if (slotMatch?.is_enabled) return slotMatch;
-  return null;
+  if (!slotMatch?.is_enabled) return null;
+  if (slotMatch.page_path?.trim()) {
+    return matchRoutePattern(slotMatch.page_path, pathname) ? slotMatch : null;
+  }
+  return slotMatch;
 }
 
 export function AdSlot({
@@ -130,7 +168,7 @@ export function AdSlot({
   if (!config?.is_enabled) return null;
 
   if (config.provider === "manual") {
-    const safeImage = config.image_url ? sanitizePublicUrl(config.image_url) : null;
+    const safeImage = config.image_url ? sanitizePublicImageUrl(config.image_url) : null;
     const safeTarget = config.target_url ? sanitizePublicUrl(config.target_url) : null;
     const ctaText = config.cta_text?.trim() || "Explore Now";
 
@@ -153,6 +191,7 @@ export function AdSlot({
                   <img
                     src={safeImage}
                     alt={config.title ?? "Sponsored"}
+                    referrerPolicy="no-referrer"
                     className="h-28 w-full rounded-xl object-cover sm:h-20 sm:w-32"
                   />
                 </div>

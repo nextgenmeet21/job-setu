@@ -25,6 +25,10 @@ describe("SettingsService defaults", () => {
   it("exposes expected AD7 placement constants", () => {
     expect(AD_PLACEMENTS).toEqual([
       "home",
+      "dashboard",
+      "dashboard_jobs",
+      "dashboard_alerts",
+      "saved",
       "listing",
       "detail",
       "hub",

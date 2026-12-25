@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
 import JobsBrowser from "@/features/jobs/components/JobsBrowser";
 import type { JobListing } from "@/data/home-data";
@@ -82,6 +83,13 @@ export default function PortalSection({ view }: { view: View }) {
 
         {error && <p role="alert" className="surface p-5 text-sm font-bold text-red-600">{error}</p>}
         {!error && !data && <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#0866F5]" aria-label="Loading" />}
+
+        {data && (
+          <AdSlot
+            placement={view === "jobs" ? "dashboard_jobs" : "dashboard_alerts"}
+            className="!my-1 !px-0"
+          />
+        )}
 
         {data && view === "jobs" && <JobsBrowser embedded defaultOnlyEligible />}
 

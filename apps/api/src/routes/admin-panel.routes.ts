@@ -442,17 +442,40 @@ export function createAdminPanelRouter(
     controller.resetPage,
   );
 
+  const isSafeAdImageUrl = (val: string): boolean => {
+    if (!val) return true;
+    const lower = val.toLowerCase();
+    if (lower.startsWith("https://") || lower.startsWith("http://")) {
+      return true;
+    }
+    if (val.startsWith("/") && !val.startsWith("//")) {
+      return true;
+    }
+    return (
+      val.length <= 500_000 &&
+      /^data:image\/(png|jpe?g|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/i.test(val)
+    );
+  };
+
   // Ads Placements Management (AD7 - Manual & Network CRUD across pages)
   const adminAdItemSchema = z.object({
     placement: z.string().trim().min(2).max(60),
     platform: z.enum(AD_PLATFORMS),
     provider: z.enum(AD_PROVIDERS),
     ad_unit_id: z.string().trim().max(180).nullable().optional(),
-    page_path: z.string().trim().max(180).nullable().optional(),
+    page_path: z.string().trim().max(500).nullable().optional(),
     title: z.string().trim().max(160).nullable().optional(),
     description: z.string().trim().max(400).nullable().optional(),
-    image_url: z.string().trim().max(500).nullable().optional(),
-    target_url: z.string().trim().max(500).nullable().optional(),
+    image_url: z
+      .string()
+      .trim()
+      .refine(
+        isSafeAdImageUrl,
+        "Provide a valid https:// / http:// image link (including Google Images) or upload a PNG/JPEG/WebP/GIF image.",
+      )
+      .nullable()
+      .optional(),
+    target_url: z.string().trim().nullable().optional(),
     cta_text: z.string().trim().max(60).nullable().optional(),
     is_enabled: z.boolean(),
   });

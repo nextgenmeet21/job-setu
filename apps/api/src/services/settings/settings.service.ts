@@ -119,6 +119,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
 
 export const AD_PLACEMENTS = [
   "home",
+  "dashboard",
+  "dashboard_jobs",
+  "dashboard_alerts",
+  "saved",
   "listing",
   "detail",
   "hub",
@@ -347,7 +351,9 @@ export class SettingsService {
       AdPlacement.find({
         platform: "web",
         deleted_at: null,
-      }).lean(),
+      })
+        .sort({ updatedAt: -1 })
+        .lean(),
     ]);
 
     const stored =
@@ -360,6 +366,10 @@ export class SettingsService {
 
     const ads: PublicAdsConfig = {
       home: makeDefaultSlot("home"),
+      dashboard: makeDefaultSlot("dashboard"),
+      dashboard_jobs: makeDefaultSlot("dashboard_jobs"),
+      dashboard_alerts: makeDefaultSlot("dashboard_alerts"),
+      saved: makeDefaultSlot("saved"),
       listing: makeDefaultSlot("listing"),
       detail: makeDefaultSlot("detail"),
       hub: makeDefaultSlot("hub"),
