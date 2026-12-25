@@ -18,7 +18,6 @@ import {
 const ROLE_LABELS: Record<AdminUserRole, string> = {
   super_admin: "Super Admin",
   editor: "Editor",
-  moderator: "Moderator",
 };
 
 const EMPTY_META: PaginationMeta = {
@@ -310,7 +309,6 @@ export function AdminUsersManager({
               className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm font-medium disabled:bg-slate-100 disabled:text-slate-500"
             >
               <option value="editor">Editor</option>
-              <option value="moderator">Moderator</option>
               <option value="super_admin">Super Admin</option>
             </select>
             {isEditingSelf && (
@@ -413,7 +411,6 @@ export function AdminUsersManager({
               <option value="">All roles</option>
               <option value="super_admin">Super Admin</option>
               <option value="editor">Editor</option>
-              <option value="moderator">Moderator</option>
             </select>
             <span className="ml-auto rounded-full border border-blue-200 bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5] tabular-nums">
               {meta.total} {meta.total === 1 ? "admin" : "admins"}
@@ -463,9 +460,7 @@ export function AdminUsersManager({
                             className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                               item.role === "super_admin"
                                 ? "border-blue-200 bg-blue-50 text-blue-700"
-                                : item.role === "moderator"
-                                  ? "border-amber-200 bg-amber-50 text-amber-800"
-                                  : "border-slate-200 bg-slate-100 text-slate-600"
+                                : "border-slate-200 bg-slate-100 text-slate-600"
                             }`}
                           >
                             {ROLE_LABELS[item.role] ?? item.role}

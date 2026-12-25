@@ -877,7 +877,7 @@ export async function changeAdminPassword(input: {
   });
 }
 
-export type AdminUserRole = "super_admin" | "editor" | "moderator";
+export type AdminUserRole = "super_admin" | "editor";
 
 export const ADMIN_MODULE_OPTIONS: Array<{ key: string; label: string }> = [
   { key: "overview", label: "Dashboard" },
