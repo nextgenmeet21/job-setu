@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import JobDetailView from "@/features/jobs/components/JobDetailView";
+import { getPublicJobDetail } from "@/features/jobs/services/job-detail.server";
 
 export async function generateMetadata({
   params,
@@ -70,7 +71,10 @@ async function JobDetailResolver({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <JobDetailView slug={slug} />;
+  const { job, related } = await getPublicJobDetail(slug);
+  return (
+    <JobDetailView key={slug} slug={slug} initialJob={job} initialRelated={related} />
+  );
 }
 
 export default function JobDetailPage({

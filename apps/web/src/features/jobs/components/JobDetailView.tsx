@@ -53,11 +53,19 @@ function RichText({ value }: { value: string }) {
   );
 }
 
-export default function JobDetailView({ slug }: { slug: string }) {
+export default function JobDetailView({
+  slug,
+  initialJob = null,
+  initialRelated = [],
+}: {
+  slug: string;
+  initialJob?: JobDetailData | null;
+  initialRelated?: JobListing[];
+}) {
   const router = useRouter();
-  const [job, setJob] = useState<JobDetailData | null>(null);
-  const [related, setRelated] = useState<JobListing[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [job, setJob] = useState<JobDetailData | null>(initialJob);
+  const [related, setRelated] = useState<JobListing[]>(initialRelated);
+  const [isLoading, setIsLoading] = useState(!initialJob);
   const [notFound, setNotFound] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -91,7 +99,8 @@ export default function JobDetailView({ slug }: { slug: string }) {
       })
       .catch(() => {
         if (mounted) {
-          setNotFound(true);
+          // Keep the server-rendered job if only the personalised refresh fails.
+          if (!initialJob) setNotFound(true);
           setIsLoading(false);
         }
       });
@@ -99,7 +108,7 @@ export default function JobDetailView({ slug }: { slug: string }) {
     return () => {
       mounted = false;
     };
-  }, [slug]);
+  }, [slug, initialJob]);
 
   const handleToggleSave = async () => {
     if (!job) return;
