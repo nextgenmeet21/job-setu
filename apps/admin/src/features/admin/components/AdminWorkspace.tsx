@@ -61,7 +61,6 @@ import {
   deleteAdminOrganisation,
   downloadAdminCsvTemplate,
   duplicateAdminJob,
-  downloadAdminJobCsv,
   fetchAdminActivityLogs,
   deleteAdminCandidate,
   downloadAdminCandidatesCsv,
@@ -100,7 +99,6 @@ import {
 import { CandidateListFilters, JobListFilters } from "./ListFilters";
 import { CandidateDetailModal } from "./CandidateDetailModal";
 import { CandidateLogsModal } from "./CandidateLogsModal";
-import { JobActivityModal } from "./JobActivityModal";
 import { AdminCandidateModal } from "@/features/admin/components/AdminCandidateModal";
 import { AdminDashboardOverview } from "@/features/admin/components/AdminDashboardOverview";
 import { AdminJobModal } from "@/features/admin/components/AdminJobModal";
@@ -239,12 +237,61 @@ function statusPillClass(status: string): string {
     case "published":
       return "bg-emerald-50 text-emerald-700 border-emerald-200";
     case "draft":
-      return "bg-amber-50 text-amber-800 border-amber-200";
     case "expired":
       return "bg-red-50 text-red-700 border-red-200";
     default:
       return "bg-slate-100 text-slate-700 border-slate-200";
   }
+}
+
+function JobStatusSelect({
+  title,
+  status,
+  onChangeStatus,
+}: {
+  title: string;
+  status: string;
+  onChangeStatus: (nextStatus: "published" | "draft") => void;
+}) {
+  const isPublished = status === "published";
+  const dotColor = isPublished
+    ? "bg-emerald-600"
+    : status === "draft" || status === "expired"
+      ? "bg-red-600"
+      : "bg-slate-500";
+  const pillColors = isPublished
+    ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 focus:ring-emerald-200"
+    : status === "draft" || status === "expired"
+      ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100 focus:ring-red-200"
+      : "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 focus:ring-slate-200";
+
+  return (
+    <div className="relative inline-flex items-center">
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-2.5 h-1.5 w-1.5 rounded-full ${dotColor}`}
+      />
+      <select
+        aria-label={`Status for ${title}`}
+        value={isPublished || status === "draft" ? status : status}
+        onChange={(e) => {
+          const next = e.target.value;
+          if ((next === "published" || next === "draft") && next !== status) {
+            onChangeStatus(next);
+          }
+        }}
+        className={`cursor-pointer appearance-none rounded-full border py-1 pl-5 pr-3 text-[11px] font-semibold capitalize outline-none transition-colors focus:ring-2 ${pillColors}`}
+      >
+        <option value="published">Published</option>
+        <option value="draft">Unpublished</option>
+        {!isPublished && status !== "draft" && (
+          <option value={status} disabled>
+            {status}
+          </option>
+        )}
+      </select>
+    </div>
+  );
 }
 
 export function AdminWorkspace() {
@@ -339,7 +386,6 @@ export function AdminWorkspace() {
   const [candidateExtra, setCandidateExtra] = useState<AdminCandidateExtraFilters>({});
   const [viewCandidateId, setViewCandidateId] = useState<string | null>(null);
   const [logsCandidate, setLogsCandidate] = useState<AdminCandidateItem | null>(null);
-  const [activityJob, setActivityJob] = useState<{ id: string; title: string } | null>(null);
   const [candidateModalOpen, setCandidateModalOpen] = useState(false);
   const [editingCandidate, setEditingCandidate] =
     useState<AdminCandidateItem | null>(null);
@@ -715,17 +761,6 @@ export function AdminWorkspace() {
       setStatusMsg({
         type: "err",
         text: err instanceof Error ? err.message : "Failed to load job details.",
-      });
-    }
-  }
-
-  async function handleDownloadJob(jobId: string, slug: string) {
-    try {
-      await downloadAdminJobCsv(jobId, slug);
-    } catch (err) {
-      setStatusMsg({
-        type: "err",
-        text: err instanceof Error ? err.message : "Failed to download job.",
       });
     }
   }
@@ -1667,13 +1702,15 @@ export function AdminWorkspace() {
                                 {job.advt_no ? ` · ${job.advt_no}` : ""}
                               </div>
                             </div>
-                            <span
-                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${statusPillClass(
-                                job.status,
-                              )}`}
-                            >
-                              {job.status}
-                            </span>
+                            <div className="shrink-0">
+                              <JobStatusSelect
+                                title={job.title}
+                                status={job.status}
+                                onChangeStatus={(nextStatus) =>
+                                  void handleQuickJobStatus(job, { status: nextStatus })
+                                }
+                              />
+                            </div>
                           </div>
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-700">
                             <span>
@@ -1730,20 +1767,6 @@ export function AdminWorkspace() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => void handleDownloadJob(job.id, job.slug)}
-                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#0866F5]"
-                            >
-                              Download
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setActivityJob({ id: job.id, title: job.title })}
-                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#0866F5]"
-                            >
-                              Activity
-                            </button>
-                            <button
-                              type="button"
                               onClick={() => void handleDuplicateJob(job.id)}
                               className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
                             >
@@ -1763,7 +1786,7 @@ export function AdminWorkspace() {
                   </div>
 
                   {/* Desktop table */}
-                  <div className="hidden md:block overflow-x-auto">
+                  <div className="hidden md:block overflow-x-auto lg:overflow-visible">
                     <table className="w-full min-w-[680px] text-left text-xs">
                       <thead>
                         <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
@@ -1821,97 +1844,83 @@ export function AdminWorkspace() {
                                 )}
                               </td>
                               <td className="py-3 pr-4">
-                                <span
-                                  className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusPillClass(
-                                    job.status,
-                                  )}`}
-                                >
-                                  {job.status}
-                                </span>
+                                <JobStatusSelect
+                                  title={job.title}
+                                  status={job.status}
+                                  onChangeStatus={(nextStatus) =>
+                                    void handleQuickJobStatus(job, { status: nextStatus })
+                                  }
+                                />
                               </td>
                               <td className="py-3 text-right">
                                 <div className="inline-flex items-center gap-1.5">
                                   <button
                                     type="button"
-                                    title="Toggle featured"
+                                    title={job.is_featured ? "Featured" : "Feature"}
+                                    aria-label={job.is_featured ? "Remove featured" : "Mark featured"}
                                     onClick={() =>
                                       void handleQuickJobStatus(job, {
                                         is_featured: !job.is_featured,
                                       })
                                     }
-                                    className={`rounded-lg border p-1.5 ${
+                                    className={`group inline-flex items-center rounded-full border p-1.5 transition-all hover:px-2.5 focus-visible:px-2.5 ${
                                       job.is_featured
-                                        ? "border-amber-300 bg-amber-50 text-amber-600"
-                                        : "border-slate-200 text-slate-600 hover:text-amber-600"
+                                        ? "border-amber-300 bg-amber-50 text-amber-600 hover:bg-amber-100"
+                                        : "border-slate-300 bg-white/80 text-slate-600 hover:bg-white hover:text-amber-600"
                                     }`}
                                   >
-                                    <Star className="h-3.5 w-3.5" />
+                                    <Star className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[65px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[65px]">
+                                      {job.is_featured ? "Featured" : "Feature"}
+                                    </span>
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      void handleQuickJobStatus(job, {
-                                        status:
-                                          job.status === "published"
-                                            ? "draft"
-                                            : "published",
-                                      })
-                                    }
-                                    className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#0866F5] hover:bg-[#EFF7FF]"
-                                  >
-                                    {job.status === "published"
-                                      ? "Unpublish"
-                                      : "Publish"}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    title="Download job"
-                                    aria-label="Download job"
-                                    onClick={() => void handleDownloadJob(job.id, job.slug)}
-                                    className="rounded-lg border border-slate-200 p-1.5 text-[#0866F5]"
-                                  >
-                                    <Download className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    title="Job activity"
-                                    aria-label="Job activity"
-                                    onClick={() => setActivityJob({ id: job.id, title: job.title })}
-                                    className="rounded-lg border border-slate-200 p-1.5 text-[#0866F5]"
-                                  >
-                                    <Activity className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    title="Preview job"
+                                    title="View"
+                                    aria-label={`Preview ${job.title}`}
                                     onClick={() => void handlePreviewJob(job.id)}
-                                    className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:text-[#0866F5]"
+                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                                   >
-                                    <Eye className="h-3.5 w-3.5" />
+                                    <Eye className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
+                                      View
+                                    </span>
                                   </button>
                                   <button
                                     type="button"
-                                    title="Edit job"
+                                    title="Edit"
+                                    aria-label={`Edit ${job.title}`}
                                     onClick={() => void handleEditJob(job.id)}
-                                    className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:text-[#0866F5]"
+                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                                   >
-                                    <Edit3 className="h-3.5 w-3.5" />
+                                    <Edit3 className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
+                                      Edit
+                                    </span>
                                   </button>
                                   <button
                                     type="button"
-                                    title="Duplicate job"
+                                    title="Copy"
+                                    aria-label={`Duplicate ${job.title}`}
                                     onClick={() => void handleDuplicateJob(job.id)}
-                                    className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:text-[#102B55]"
+                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0866F5] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                                   >
-                                    <Copy className="h-3.5 w-3.5" />
+                                    <Copy className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
+                                      Copy
+                                    </span>
                                   </button>
                                   <button
                                     type="button"
-                                    title="Delete job"
+                                    title="Delete"
+                                    aria-label={`Delete ${job.title}`}
                                     onClick={() => setPendingDelete({ kind: "job", job })}
-                                    className="rounded-lg border border-slate-200 p-1.5 text-red-600 hover:bg-red-50"
+                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-red-600 transition-all hover:bg-red-50 hover:px-2.5 focus-visible:px-2.5"
                                   >
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[60px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[60px]">
+                                      Delete
+                                    </span>
                                   </button>
                                 </div>
                               </td>
@@ -3059,9 +3068,6 @@ export function AdminWorkspace() {
       )}
       {logsCandidate && (
         <CandidateLogsModal candidate={logsCandidate} onClose={() => setLogsCandidate(null)} />
-      )}
-      {activityJob && (
-        <JobActivityModal job={activityJob} onClose={() => setActivityJob(null)} />
       )}
       {candidateModalOpen && (
         <AdminCandidateModal
