@@ -22,7 +22,7 @@ export async function generateMetadata({
 
   let title = `${fallbackTitle} | Job Setu`;
   let description =
-    "Official Government IT recruitment notification details, eligibility, vacancies, and application links on Job Setu.";
+    "Verified Government IT recruitment notification details, eligibility, vacancies, and application links on Job Setu.";
 
   if (apiBase) {
     try {

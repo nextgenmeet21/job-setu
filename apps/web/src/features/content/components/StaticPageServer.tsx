@@ -57,7 +57,7 @@ export async function getStaticPageMetadata(
     page?.subtitle?.trim() ||
     fallback.meta_description ||
     fallback.subtitle ||
-    "Job Setu — Official Government IT recruitment platform.";
+    "Job Setu — Government IT Jobs, in one place.";
 
   return {
     title,

@@ -103,6 +103,12 @@ export function createAuthRouter(
     controller.getMe,
   );
 
+  router.post(
+    "/me/consent",
+    ...protectedMiddlewares,
+    controller.acceptTermsConsent,
+  );
+
   router.delete(
     "/me",
     ...protectedMiddlewares,

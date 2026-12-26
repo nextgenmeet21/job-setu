@@ -38,6 +38,8 @@ export interface UserAttributes {
   last_login_at: Date | null;
   deleted_at: Date | null;
   deletion_scheduled_at: Date | null;
+  termsAcceptedAt: Date | null;
+  termsVersion: string | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -363,6 +365,34 @@ export class UserRepository {
         { _id: id, deleted_at: null },
         { $set: updateSet },
         { returnDocument: "after", session: options?.session },
+      )
+      .exec();
+
+    return doc as unknown as UserDocument | null;
+  }
+
+  /**
+   * Atomically records candidate acceptance of a Terms/Privacy version.
+   */
+  async acceptTermsConsent(
+    id: string | Types.ObjectId,
+    termsVersion: string,
+    acceptedAt = new Date(),
+  ): Promise<UserDocument | null> {
+    if (!mongoose.isValidObjectId(id)) {
+      return null;
+    }
+
+    const doc = await this.model
+      .findOneAndUpdate(
+        { _id: id, deleted_at: null },
+        {
+          $set: {
+            termsAcceptedAt: acceptedAt,
+            termsVersion: termsVersion.trim(),
+          },
+        },
+        { returnDocument: "after" },
       )
       .exec();
 

@@ -258,6 +258,9 @@ export interface AuthUser {
   onboarding_completed_at: Date | null;
   status: "active" | "blocked";
   last_login_at: Date | null;
+  terms_accepted_at: Date | null;
+  terms_version: string | null;
+  terms_accepted: boolean;
 }
 
 /**

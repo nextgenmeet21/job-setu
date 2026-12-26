@@ -85,7 +85,7 @@ export default async function JobOpenGraphImage({
           >
             <span>JOB SETU</span>
             <span style={{ color: "#56AEF5", fontSize: 20, fontWeight: 600 }}>
-              • Official Government IT Jobs
+              • Verified Government IT Jobs
             </span>
           </div>
           <div

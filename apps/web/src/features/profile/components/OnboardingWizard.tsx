@@ -87,6 +87,15 @@ export default function OnboardingWizard({
           router.replace("/login?next=onboarding");
           return;
         }
+        if (
+          error instanceof AuthApiError &&
+          error.status === 403 &&
+          (error.code === "TERMS_CONSENT_REQUIRED" ||
+            error.fieldErrors?.some((e) => e.code === "TERMS_CONSENT_REQUIRED"))
+        ) {
+          router.replace("/consent?next=onboarding");
+          return;
+        }
         setLoadError(getErrorMessage(error));
         setIsLoading(false);
       });

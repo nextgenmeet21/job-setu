@@ -48,6 +48,15 @@ const userSchema = new Schema(
       type: Date,
       default: null,
     },
+    termsAcceptedAt: {
+      type: Date,
+      default: null,
+    },
+    termsVersion: {
+      type: String,
+      trim: true,
+      default: null,
+    },
   },
   {
     timestamps: true,

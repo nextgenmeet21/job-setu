@@ -125,12 +125,12 @@ export const DEFAULT_SITE_CONFIG: PublicSiteConfig = {
         "Search verified Central, State, PSU, and Public Sector Bank IT recruitment notifications across India.",
     },
     login: {
-      badge: "Official Government Jobs Platform",
+      badge: "Government IT Jobs, in one place",
       heading: "Welcome to Job Setu",
       subtitle: "Login or create your account to get started",
       security_title: "Your account is protected",
       security_description:
-        "We use secure passwordless OTP authentication and httpOnly session cookies.",
+        "No password needed. We email you a one-time code.",
     },
   },
   glance_stats: {

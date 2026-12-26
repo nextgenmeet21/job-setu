@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { RequestHandler, Router as ExpressRouter } from "express";
 import { jobsController } from "../controllers/jobs.controller.js";
 import { authenticateCandidate } from "../middleware/auth.middleware.js";
+import { requireTermsConsent } from "../middleware/terms-consent.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   candidateJobsPaginationSchema,
@@ -48,6 +49,7 @@ export function createJobsRouter(): ExpressRouter {
     "/me/matched-jobs",
     noStore,
     authenticateCandidate,
+    requireTermsConsent,
     validate({ query: candidateJobsPaginationSchema }),
     jobsController.getMatchedJobs,
   );
@@ -55,6 +57,7 @@ export function createJobsRouter(): ExpressRouter {
     "/me/recommended-jobs",
     noStore,
     authenticateCandidate,
+    requireTermsConsent,
     validate({ query: candidateJobsPaginationSchema }),
     jobsController.getRecommendedJobs,
   );
@@ -62,6 +65,7 @@ export function createJobsRouter(): ExpressRouter {
     "/me/saved-jobs",
     noStore,
     authenticateCandidate,
+    requireTermsConsent,
     validate({ query: candidateJobsPaginationSchema }),
     jobsController.getSavedJobs,
   );
@@ -69,6 +73,7 @@ export function createJobsRouter(): ExpressRouter {
     "/jobs/:id/save",
     noStore,
     authenticateCandidate,
+    requireTermsConsent,
     validate({ params: jobObjectIdParamSchema }),
     jobsController.saveJob,
   );
@@ -76,6 +81,7 @@ export function createJobsRouter(): ExpressRouter {
     "/jobs/:id/save",
     noStore,
     authenticateCandidate,
+    requireTermsConsent,
     validate({ params: jobObjectIdParamSchema }),
     jobsController.unsaveJob,
   );

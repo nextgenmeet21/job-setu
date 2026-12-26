@@ -70,6 +70,7 @@ import type {
   VerifyOtpOptions,
   VerifyOtpResult,
 } from "./auth.types.js";
+import { hasAcceptedCurrentTerms } from "../../config/terms.js";
 import { googleAuthVerifier, GoogleAuthVerifier } from "./google-auth.verifier.js";
 import { appleAuthVerifier, AppleAuthVerifier } from "./apple-auth.verifier.js";
 
@@ -88,6 +89,9 @@ function toAuthUser(doc: UserDocument): AuthUser {
     onboarding_completed_at: doc.onboarding_completed_at ?? null,
     status: doc.status,
     last_login_at: doc.last_login_at ?? null,
+    terms_accepted_at: doc.termsAcceptedAt ?? null,
+    terms_version: doc.termsVersion ?? null,
+    terms_accepted: hasAcceptedCurrentTerms(doc),
   };
 }
 

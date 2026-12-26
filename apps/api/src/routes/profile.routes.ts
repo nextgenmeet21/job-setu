@@ -4,6 +4,7 @@ import multer from "multer";
 import { profileController } from "../controllers/profile.controller.js";
 import { dataExportHandlers } from "../controllers/data-export.controller.js";
 import { authenticateCandidate } from "../middleware/auth.middleware.js";
+import { requireTermsConsent } from "../middleware/terms-consent.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import { sendError } from "../utils/api-response.js";
 import {
@@ -76,8 +77,10 @@ export function createProfileRouter(): ExpressRouter {
     profileController.downloadResumeByToken,
   );
 
-  // All remaining profile/onboarding endpoints require authenticated candidate session
-  router.get("/profile", authenticateCandidate, profileController.getProfile);
+  // All remaining profile/onboarding endpoints require authenticated candidate + current terms consent
+  router.use("/profile", authenticateCandidate, requireTermsConsent);
+
+  router.get("/profile", profileController.getProfile);
 
   router.get("/profile/export", authenticateCandidate, ...dataExportHandlers);
 

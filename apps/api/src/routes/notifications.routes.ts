@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { NextFunction, Request, Response, Router as ExpressRouter } from "express";
 import { z } from "zod";
 import { authenticateCandidate } from "../middleware/auth.middleware.js";
+import { requireTermsConsent } from "../middleware/terms-consent.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   NOTIFICATION_TYPES,
@@ -47,6 +48,7 @@ export function createNotificationsRouter(): ExpressRouter {
   router.get(
     "/notification-settings",
     authenticateCandidate,
+    requireTermsConsent,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const data = await notificationsService.getCandidateSettings(req.user!._id);
@@ -60,6 +62,7 @@ export function createNotificationsRouter(): ExpressRouter {
   router.put(
     "/notification-settings",
     authenticateCandidate,
+    requireTermsConsent,
     validate({ body: updateSettingsBodySchema }),
     async (req: Request, res: Response, next: NextFunction) => {
       try {
@@ -103,6 +106,7 @@ export function createNotificationsRouter(): ExpressRouter {
   router.post(
     "/me/devices",
     authenticateCandidate,
+    requireTermsConsent,
     validate({ body: deviceRegisterBodySchema }),
     async (req: Request, res: Response, next: NextFunction) => {
       try {
@@ -118,6 +122,7 @@ export function createNotificationsRouter(): ExpressRouter {
   router.delete(
     "/me/devices",
     authenticateCandidate,
+    requireTermsConsent,
     validate({ body: deviceDeleteBodySchema }),
     async (req: Request, res: Response, next: NextFunction) => {
       try {
@@ -133,6 +138,7 @@ export function createNotificationsRouter(): ExpressRouter {
   router.get(
     "/me/notifications",
     authenticateCandidate,
+    requireTermsConsent,
     validate({ query: listQuerySchema }),
     async (req: Request, res: Response, next: NextFunction) => {
       try {
@@ -161,6 +167,7 @@ export function createNotificationsRouter(): ExpressRouter {
   router.patch(
     "/me/notifications/:id/read",
     authenticateCandidate,
+    requireTermsConsent,
     validate({ params: idParamSchema }),
     async (req: Request, res: Response, next: NextFunction) => {
       try {

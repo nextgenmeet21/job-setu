@@ -49,7 +49,7 @@ Note: Email transmission is subject to mail server processing. Delivery dispatch
 
 ========================================
 JOB SETU — Government & Public Sector Career Opportunities
-Official Government & Public Sector Employment Platform
+Government IT Jobs, in one place
 This is an automated system notification. Please do not reply directly to this email.`;
 
   const html = `<!DOCTYPE html>
@@ -140,7 +140,7 @@ This is an automated system notification. Please do not reply directly to this e
           <!-- Footer -->
           <tr>
             <td style="background-color: #F8FAFF; border-top: 1px solid #E5EEF9; padding: 20px 32px; text-align: center;">
-              <p style="margin: 0 0 5px; color: #475569; font-size: 12px; font-weight: 600; line-height: 18px;">&copy; ${currentYear} Job Setu &bull; Official Government &amp; Public Sector Employment Platform</p>
+              <p style="margin: 0 0 5px; color: #475569; font-size: 12px; font-weight: 600; line-height: 18px;">&copy; ${currentYear} Job Setu &bull; Government IT Jobs, in one place</p>
               <p style="margin: 0; color: #94A3B8; font-size: 11px; line-height: 16px;">This is an automated system notification. Please do not reply directly to this email.</p>
             </td>
           </tr>
@@ -342,7 +342,7 @@ export function renderNotificationEmail(
 ${params.message}
 ${params.actionUrl ? `\n${params.actionLabel || "View on Job Setu"}: ${params.actionUrl}\n` : ""}
 ${params.unsubscribeUrl ? `\nUnsubscribe from these emails: ${params.unsubscribeUrl}\n` : ""}
-© ${currentYear} Job Setu • Official Government & Public Sector Employment Platform`;
+© ${currentYear} Job Setu • Government IT Jobs, in one place`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">

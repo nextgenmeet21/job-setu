@@ -1,3 +1,8 @@
+import {
+  buildConsentRedirectUrl,
+  isTermsConsentRequiredError,
+} from "./consent-redirect";
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -8,6 +13,22 @@ export interface AuthUser {
   onboarding_completed_at: string | null;
   status: string;
   last_login_at: string | null;
+  terms_accepted_at?: string | null;
+  terms_version?: string | null;
+  terms_accepted?: boolean;
+}
+
+export const CURRENT_TERMS_VERSION = "1.0";
+
+/** Checks whether the candidate has accepted the current Terms & Privacy version. */
+export function isCandidateTermsAccepted(
+  user: AuthUser | null | undefined,
+): boolean {
+  if (!user) return false;
+  if (typeof user.terms_accepted === "boolean") return user.terms_accepted;
+  return Boolean(
+    user.terms_accepted_at && user.terms_version === CURRENT_TERMS_VERSION,
+  );
 }
 
 export interface CandidateProfileSummary {
@@ -224,12 +245,29 @@ export async function parseAuthErrorResponse(res: Response): Promise<AuthApiErro
       ? body.message
       : `Request failed with status ${res.status}.`;
 
+  // Centrally redirect authenticated candidates to /consent on 403 TERMS_CONSENT_REQUIRED
+  if (
+    typeof window !== "undefined" &&
+    isTermsConsentRequiredError(res.status, fieldErrors)
+  ) {
+    const currentPath = `${window.location.pathname}${window.location.search}`;
+    const isAuthOrConsentPage =
+      window.location.pathname.startsWith("/consent") ||
+      window.location.pathname.startsWith("/login");
+    if (!isAuthOrConsentPage && !consentRedirectPending) {
+      consentRedirectPending = true;
+      window.location.replace(buildConsentRedirectUrl(currentPath));
+    }
+  }
+
   return new AuthApiError(message, res.status, {
     code: firstCode,
     retryAfterSeconds,
     fieldErrors,
   });
 }
+
+let consentRedirectPending = false;
 
 function requireApiBaseUrl(): string {
   const baseUrl = getAuthApiBaseUrl();
@@ -408,6 +446,46 @@ export async function logoutAllCandidates(): Promise<{ revoked_count?: number }>
     data?: { revoked_count?: number };
   };
   return body.data ?? {};
+}
+
+export async function acceptCandidateTermsConsent(
+  version: string = CURRENT_TERMS_VERSION,
+): Promise<{
+  terms_accepted_at: string | null;
+  terms_version: string | null;
+  terms_accepted: boolean;
+}> {
+  invalidateAuthSessionCache();
+  const baseUrl = requireApiBaseUrl();
+
+  const res = await fetch(`${baseUrl}/api/v1/me/consent`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ version }),
+  });
+
+  if (!res.ok) {
+    throw await parseAuthErrorResponse(res);
+  }
+
+  const payload = (await res.json()) as {
+    data?: {
+      terms_accepted_at: string | null;
+      terms_version: string | null;
+      terms_accepted: boolean;
+    };
+  };
+  return (
+    payload.data ?? {
+      terms_accepted_at: new Date().toISOString(),
+      terms_version: version,
+      terms_accepted: true,
+    }
+  );
 }
 
 export async function logoutCandidate(): Promise<void> {

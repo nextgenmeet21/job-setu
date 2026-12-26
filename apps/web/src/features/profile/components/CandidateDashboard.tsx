@@ -166,6 +166,15 @@ export default function CandidateDashboard() {
           router.replace("/login?next=dashboard");
           return;
         }
+        if (
+          err instanceof AuthApiError &&
+          err.status === 403 &&
+          (err.code === "TERMS_CONSENT_REQUIRED" ||
+            err.fieldErrors?.some((e) => e.code === "TERMS_CONSENT_REQUIRED"))
+        ) {
+          router.replace("/consent?next=dashboard");
+          return;
+        }
         setError(getErrorMessage(err));
         setIsLoading(false);
       });

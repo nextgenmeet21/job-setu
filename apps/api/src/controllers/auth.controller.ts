@@ -1,4 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
+import {
+  CURRENT_TERMS_VERSION,
+  hasAcceptedCurrentTerms,
+} from "../config/terms.js";
 import { authService, AuthService } from "../services/auth/index.js";
 import {
   candidateProfileRepository,
@@ -535,6 +539,9 @@ export class AuthController {
               onboarding_step: user.onboarding_step ?? 0,
               onboarding_completed_at: user.onboarding_completed_at ?? null,
               status: user.status,
+              terms_accepted_at: user.termsAcceptedAt ?? null,
+              terms_version: user.termsVersion ?? null,
+              terms_accepted: hasAcceptedCurrentTerms(user),
               created_at: user.createdAt,
               updated_at: user.updatedAt,
             },
@@ -548,6 +555,75 @@ export class AuthController {
               : null,
           },
           message: "Candidate profile retrieved successfully",
+        },
+        200,
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /**
+   * POST /api/v1/me/consent
+   * Records candidate acceptance of the current Terms of Service and Privacy Policy version.
+   */
+  public acceptTermsConsent = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authUser = req.user as UserDocument | undefined;
+      if (!authUser || !authUser._id) {
+        sendError(
+          res,
+          "Authentication required. Bearer token missing.",
+          [],
+          401,
+        );
+        return;
+      }
+
+      const body = (req.body ?? {}) as { version?: unknown };
+      const requestedVersion =
+        typeof body.version === "string" && body.version.trim()
+          ? body.version.trim()
+          : CURRENT_TERMS_VERSION;
+
+      if (requestedVersion !== CURRENT_TERMS_VERSION) {
+        sendError(
+          res,
+          `Outdated terms version. Current version is ${CURRENT_TERMS_VERSION}.`,
+          [
+            {
+              field: "version",
+              code: "TERMS_VERSION_MISMATCH",
+              message: `Expected version ${CURRENT_TERMS_VERSION}.`,
+            },
+          ],
+          400,
+        );
+        return;
+      }
+
+      const updated = await this.userRepo.acceptTermsConsent(
+        authUser._id,
+        CURRENT_TERMS_VERSION,
+      );
+      if (!updated) {
+        sendError(res, "Candidate record not found.", [], 404);
+        return;
+      }
+
+      sendSuccess(
+        res,
+        {
+          data: {
+            terms_accepted_at: updated.termsAcceptedAt ?? null,
+            terms_version: updated.termsVersion ?? null,
+            terms_accepted: hasAcceptedCurrentTerms(updated),
+          },
+          message: "Terms and Privacy consent recorded.",
         },
         200,
       );

@@ -23,6 +23,7 @@ import { OtpModal } from "@/features/auth/components/OtpModal";
 import {
   AuthApiError,
   getAuthenticatedCandidate,
+  isCandidateTermsAccepted,
   // loginWithAppleIdToken,
   loginWithGoogleIdToken,
   logoutCandidate,
@@ -134,9 +135,13 @@ function GoogleIcon() {
 }
 
 function resolvePostAuthPath(
+  user: AuthUser,
   onboardingCompleted: boolean,
   nextIntent: string | null,
 ): string {
+  if (!isCandidateTermsAccepted(user)) {
+    return nextIntent ? `/consent?next=${encodeURIComponent(nextIntent)}` : "/consent";
+  }
   if (!onboardingCompleted) {
     return "/onboarding";
   }
@@ -163,8 +168,6 @@ export default function LoginPage() {
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [otpTargetEmail, setOtpTargetEmail] = useState("");
   const [otpCooldown, setOtpCooldown] = useState(60);
-  const [acceptedConsent, setAcceptedConsent] = useState(false);
-  const [consentError, setConsentError] = useState<string | null>(null);
   const [otpNotice, setOtpNotice] = useState<string | null>(null);
   const [otpModalNonce, setOtpModalNonce] = useState(0);
 
@@ -183,7 +186,7 @@ export default function LoginPage() {
         if (me?.user) {
           setAuthenticatedUser(me.user);
           const isCompleted = Boolean(me.user.onboarding_completed_at);
-          router.replace(resolvePostAuthPath(isCompleted, nextIntent));
+          router.replace(resolvePostAuthPath(me.user, isCompleted, nextIntent));
         } else {
           // Drop a user kept from an earlier visit, otherwise the loader never ends.
           setAuthenticatedUser(null);
@@ -203,14 +206,6 @@ export default function LoginPage() {
   const handleRequestOtp = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSocialNotice(null);
-
-    if (!acceptedConsent) {
-      setConsentError(
-        "Please accept the Terms of Service and Privacy Policy to continue.",
-      );
-      return;
-    }
-    setConsentError(null);
 
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !EMAIL_PATTERN.test(normalizedEmail)) {
@@ -265,7 +260,11 @@ export default function LoginPage() {
           ? "Signed in! Redirecting to your candidate dashboard..."
           : "Signed in! Redirecting you to complete your profile...",
     );
-    const targetPath = resolvePostAuthPath(result.onboarding_completed, nextIntent);
+    const targetPath = resolvePostAuthPath(
+      result.user,
+      result.onboarding_completed,
+      nextIntent,
+    );
     router.replace(targetPath);
   };
 
@@ -392,6 +391,7 @@ export default function LoginPage() {
               <div className="mt-6 flex flex-col gap-3">
                 <Link
                   href={resolvePostAuthPath(
+                    authenticatedUser,
                     Boolean(authenticatedUser.onboarding_completed_at),
                     nextIntent,
                   )}
@@ -438,13 +438,6 @@ export default function LoginPage() {
                 type="button"
                 disabled={isSocialLoading !== null}
                 onClick={() => {
-                  if (!acceptedConsent) {
-                    setConsentError(
-                      "Please accept the Terms of Service and Privacy Policy to continue.",
-                    );
-                    return;
-                  }
-                  setConsentError(null);
                   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
                   if (!clientId) {
                     setSocialNotice(
@@ -476,7 +469,11 @@ export default function LoginPage() {
                             .then((res) => {
                               setAuthenticatedUser(res.user);
                               router.replace(
-                                resolvePostAuthPath(res.onboarding_completed, nextIntent),
+                                resolvePostAuthPath(
+                                  res.user,
+                                  res.onboarding_completed,
+                                  nextIntent,
+                                ),
                               );
                             })
                             .catch((err: unknown) => {
@@ -691,50 +688,24 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Required Consent Checkbox (applies to both Google & Email OTP) */}
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-3">
-                <label className="flex min-h-[44px] cursor-pointer items-start gap-3 text-xs leading-5 text-slate-700 sm:text-sm">
-                  <input
-                    id="login-consent-checkbox"
-                    type="checkbox"
-                    checked={acceptedConsent}
-                    aria-invalid={Boolean(consentError)}
-                    aria-describedby={consentError ? "login-consent-error" : undefined}
-                    onChange={(e) => {
-                      setAcceptedConsent(e.target.checked);
-                      if (e.target.checked && consentError) setConsentError(null);
-                    }}
-                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#2563EB]"
-                  />
-                  <span>
-                    I agree to {siteConfig.site_name}&apos;s{" "}
-                    <Link
-                      href="/terms"
-                      className="font-semibold text-[#2563EB] underline-offset-2 hover:underline"
-                    >
-                      Terms of Service
-                    </Link>{" "}
-                    and{" "}
-                    <Link
-                      href="/privacy"
-                      className="font-semibold text-[#2563EB] underline-offset-2 hover:underline"
-                    >
-                      Privacy Policy
-                    </Link>
-                    .
-                  </span>
-                </label>
-                {consentError && (
-                  <p
-                    id="login-consent-error"
-                    role="alert"
-                    className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-red-700"
-                  >
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{consentError}</span>
-                  </p>
-                )}
-              </div>
+              {/* Legal Links (consent is asked once after login) */}
+              <p className="mt-5 text-center text-xs leading-5 text-slate-600 sm:text-sm">
+                Review our{" "}
+                <Link
+                  href="/terms"
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </>
           )}
         </div>
