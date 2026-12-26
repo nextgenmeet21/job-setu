@@ -41,7 +41,7 @@ export function ConfirmDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-end justify-center bg-[#102B55]/45 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-[#0B192C]/45 p-4 backdrop-blur-sm sm:items-center"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
@@ -60,7 +60,7 @@ export function ConfirmDialog({
           <div className="min-w-0">
             <h2
               id="confirm-title"
-              className="font-display text-base font-extrabold text-[#102B55]"
+              className="font-display text-base font-extrabold text-[#0B192C]"
             >
               {title}
             </h2>

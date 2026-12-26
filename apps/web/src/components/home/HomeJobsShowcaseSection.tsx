@@ -92,7 +92,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
   };
 
   return (
-    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 transition-colors duration-200 hover:border-[#0866F5]/60">
+    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 transition-colors duration-200 hover:border-[#2563EB]/60">
       <div>
         {/* Top Row: Org Logo + Org Name + Save Button */}
         <div className="flex items-start justify-between gap-3">
@@ -106,7 +106,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
                 className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/80 bg-white object-contain p-1"
               />
             ) : (
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-[#EFF7FF] text-[#0866F5]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-[#EFF6FF] text-[#2563EB]">
                 <Building2 className="h-5 w-5" aria-hidden="true" />
               </div>
             )}
@@ -115,7 +115,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
               <p className="truncate text-xs font-bold text-[#0B192C]">
                 {job.organization}
               </p>
-              <span className="mt-0.5 inline-block rounded-full bg-[#EFF7FF] px-2 py-0.5 text-[10.5px] font-bold text-[#0866F5]">
+              <span className="mt-0.5 inline-block rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10.5px] font-bold text-[#2563EB]">
                 {job.orgType}
               </span>
             </div>
@@ -128,8 +128,8 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
             aria-label={isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
             className={`relative z-10 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border transition ${
               isSaved
-                ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5]"
-                : "border-slate-200/80 bg-white text-slate-400 hover:border-[#0866F5]/40 hover:text-[#0866F5]"
+                ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
+                : "border-slate-200/80 bg-white text-slate-400 hover:border-[#2563EB]/40 hover:text-[#2563EB]"
             }`}
           >
             <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
@@ -137,7 +137,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
         </div>
 
         {/* Job Title */}
-        <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#0B192C] transition-colors group-hover:text-[#0866F5]">
+        <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#0B192C] transition-colors group-hover:text-[#2563EB]">
           <Link
             href={job.detailUrl}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
@@ -149,15 +149,15 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
         {/* Metadata Pills: Location & Deadline Countdown */}
         <div className="mt-3.5 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#0B192C]">
-            <MapPin className="h-3.5 w-3.5 text-[#0866F5]" aria-hidden="true" />
+            <MapPin className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
             <span className="truncate max-w-[160px]">{job.location}</span>
           </span>
 
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
               deadline.urgent
-                ? "bg-amber-50 text-[#FF8A00] border border-amber-200/80"
-                : "bg-[#EFF7FF] text-[#0B192C] border border-blue-200/60"
+                ? "bg-amber-50 text-[#F97316] border border-amber-200/80"
+                : "bg-[#EFF6FF] text-[#0B192C] border border-blue-200/60"
             }`}
           >
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -169,7 +169,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
       {/* Bottom Row: Vacancies & View Details */}
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
-          <Users className="h-3.5 w-3.5 text-[#0866F5]" aria-hidden="true" />
+          <Users className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
           <span>
             {typeof job.vacancies === "number"
               ? `${job.vacancies} Vacancies`
@@ -179,7 +179,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
 
         <Link
           href={job.detailUrl}
-          className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[#0866F5] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0B192C]"
+          className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0B192C]"
         >
           <span>View Details</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -244,7 +244,7 @@ export function HomeJobsShowcaseSection({
         {/* Section Header + 3-Tab Switcher */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-1.5 text-xs font-bold text-[#0866F5] sm:text-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-1.5 text-xs font-bold text-[#2563EB] sm:text-sm">
               <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
               <span>Live Official Notifications</span>
             </div>
@@ -296,7 +296,7 @@ export function HomeJobsShowcaseSection({
 
             <Link
               href="/jobs"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#0866F5] bg-white px-5 text-xs font-bold text-[#0866F5] transition-colors hover:bg-[#0866F5] hover:text-white sm:text-sm"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#2563EB] bg-white px-5 text-xs font-bold text-[#2563EB] transition-colors hover:bg-[#2563EB] hover:text-white sm:text-sm"
             >
               <span>All Jobs</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -314,7 +314,7 @@ export function HomeJobsShowcaseSection({
         ) : (
           <div className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-10 text-center">
             <BriefcaseBusiness
-              className="mx-auto h-9 w-9 text-[#0866F5]"
+              className="mx-auto h-9 w-9 text-[#2563EB]"
               aria-hidden="true"
             />
             <h3 className="mt-3 font-display text-lg font-extrabold text-[#0B192C]">
@@ -325,7 +325,7 @@ export function HomeJobsShowcaseSection({
             </p>
             <Link
               href="/jobs"
-              className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white transition-colors hover:bg-[#0B192C]"
+              className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white transition-colors hover:bg-[#0B192C]"
             >
               <span>Browse All Jobs</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

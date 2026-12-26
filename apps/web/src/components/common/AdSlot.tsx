@@ -177,16 +177,16 @@ export function AdSlot({
         aria-label="Sponsored banner"
         className={`mx-auto my-6 w-full max-w-[1280px] px-4 sm:px-6 lg:px-0 ${className}`}
       >
-        <div className="relative overflow-hidden rounded-[26px] border border-slate-200/90 bg-white shadow-[0_20px_50px_-32px_rgba(16,43,85,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0866F5]/35 hover:shadow-[0_24px_55px_-28px_rgba(8,102,245,0.22)]">
+        <div className="relative overflow-hidden rounded-[26px] border border-slate-200/90 bg-white shadow-[0_20px_50px_-32px_rgba(11,25,44,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2563EB]/35 hover:shadow-[0_24px_55px_-28px_rgba(37,99,235,0.22)]">
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-[#FF8A00] via-[#0866F5] to-[#12B76A]"
+            className="h-[3px] w-full bg-gradient-to-r from-[#F97316] via-[#2563EB] to-[#10B981]"
           />
 
           <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
               {safeImage ? (
-                <div className="shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F5F7FA] p-1 shadow-xs">
+                <div className="shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-1 shadow-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={safeImage}
@@ -196,14 +196,14 @@ export function AdSlot({
                   />
                 </div>
               ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#0866F5]/15 bg-[#EFF7FF] text-[#0866F5] shadow-xs sm:h-16 sm:w-16">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#2563EB]/15 bg-[#EFF6FF] text-[#2563EB] shadow-xs sm:h-16 sm:w-16">
                   <Sparkles className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
                 </div>
               )}
 
               <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#0866F5]/20 bg-[#EFF7FF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#0866F5]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#2563EB]">
                     Sponsored
                   </span>
                   <span className="text-[11px] font-semibold text-slate-400">
@@ -211,7 +211,7 @@ export function AdSlot({
                   </span>
                 </div>
 
-                <h3 className="font-display text-base font-extrabold leading-snug text-[#102B55] sm:text-lg">
+                <h3 className="font-display text-base font-extrabold leading-snug text-[#0B192C] sm:text-lg">
                   {config.title || "Featured Career Resource"}
                 </h3>
 
@@ -228,12 +228,12 @@ export function AdSlot({
                 {safeTarget.startsWith("/") ? (
                   <Link
                     href={safeTarget}
-                    className="group/btn inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-xs font-bold text-white shadow-xs transition-colors duration-300 hover:bg-[#0866F5] sm:w-auto sm:text-sm"
+                    className="group/btn inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-5 text-xs font-bold text-white shadow-xs transition-colors duration-300 hover:bg-[#2563EB] sm:w-auto sm:text-sm"
                   >
                     <span>{ctaText}</span>
                     <span
                       aria-hidden="true"
-                      className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
                     >
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
@@ -243,12 +243,12 @@ export function AdSlot({
                     href={safeTarget}
                     target="_blank"
                     rel="noopener noreferrer sponsored"
-                    className="group/btn inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-xs font-bold text-white shadow-xs transition-colors duration-300 hover:bg-[#0866F5] sm:w-auto sm:text-sm"
+                    className="group/btn inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-5 text-xs font-bold text-white shadow-xs transition-colors duration-300 hover:bg-[#2563EB] sm:w-auto sm:text-sm"
                   >
                     <span>{ctaText}</span>
                     <span
                       aria-hidden="true"
-                      className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
                     >
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
@@ -267,10 +267,10 @@ export function AdSlot({
       aria-label="Sponsored advertisement"
       className={`mx-auto my-6 w-full max-w-[1280px] px-4 sm:px-6 lg:px-0 ${className}`}
     >
-      <div className="rounded-[24px] border border-slate-200/90 bg-white p-4 shadow-[0_14px_34px_-26px_rgba(16,43,85,0.22)] sm:p-5">
+      <div className="rounded-[24px] border border-slate-200/90 bg-white p-4 shadow-[0_14px_34px_-26px_rgba(11,25,44,0.22)] sm:p-5">
         <div className="mb-2.5 flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-            <Megaphone className="h-3 w-3 text-[#0866F5]" aria-hidden="true" />
+            <Megaphone className="h-3 w-3 text-[#2563EB]" aria-hidden="true" />
             Advertisement
           </span>
         </div>
@@ -287,7 +287,7 @@ export function AdSlot({
           />
         ) : (
           <div className="flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-slate-200 bg-[#F8FAFC] px-4 py-3 text-center">
-            <p className="text-xs font-bold text-[#102B55]">
+            <p className="text-xs font-bold text-[#0B192C]">
               {config.provider === "admob" ? "Google AdMob" : "Google AdSense"} Placement Active ({config.placement})
             </p>
             <p className="text-[11px] text-slate-500">

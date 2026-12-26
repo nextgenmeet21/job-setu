@@ -132,7 +132,7 @@ export function formatActionBadge(action: string): {
   }
   return {
     label: "UPDATE",
-    cls: "bg-blue-50 text-[#0866F5] border border-blue-200",
+    cls: "bg-blue-50 text-[#2563EB] border border-blue-200",
   };
 }
 

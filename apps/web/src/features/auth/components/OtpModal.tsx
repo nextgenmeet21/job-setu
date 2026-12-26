@@ -253,7 +253,7 @@ export function OtpModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#102B55]/55 p-3 backdrop-blur-xs animate-fade-in sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B192C]/55 p-3 backdrop-blur-xs animate-fade-in sm:p-4"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isVerifying && !isResending) {
@@ -266,16 +266,16 @@ export function OtpModal({
         aria-modal="true"
         aria-labelledby="otp-modal-title"
         aria-describedby="otp-modal-desc"
-        className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-[460px] overflow-y-auto rounded-3xl border border-blue-200/80 bg-white shadow-[0_32px_80px_-24px_rgba(16,43,85,0.48)]"
+        className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-[460px] overflow-y-auto rounded-3xl border border-blue-200/80 bg-white shadow-[0_32px_80px_-24px_rgba(11,25,44,0.48)]"
       >
         {/* Indian Civic Tricolour Top Hairline */}
         <div
           aria-hidden="true"
-          className="h-1 w-full bg-gradient-to-r from-[#FF8A00] via-slate-100 to-[#12B76A]"
+          className="h-1 w-full bg-gradient-to-r from-[#F97316] via-slate-100 to-[#10B981]"
         />
 
         {/* Soft Blue Theme Header Band */}
-        <div className="relative overflow-hidden border-b border-blue-100 bg-gradient-to-b from-[#EFF7FF] via-[#F6FAFF] to-white px-4 pt-6 pb-5 sm:px-7 sm:pt-7">
+        <div className="relative overflow-hidden border-b border-blue-100 bg-gradient-to-b from-[#EFF6FF] via-[#F6FAFF] to-white px-4 pt-6 pb-5 sm:px-7 sm:pt-7">
           <div
             aria-hidden="true"
             className="grid-bg pointer-events-none absolute inset-0 opacity-65"
@@ -287,31 +287,31 @@ export function OtpModal({
             onClick={onClose}
             disabled={isVerifying || isResending}
             aria-label="Close OTP verification modal"
-            className="absolute top-3.5 right-3.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-[#102B55] shadow-xs transition-colors hover:border-[#0866F5]/40 hover:bg-[#EFF7FF] hover:text-[#0866F5] disabled:opacity-50"
+            className="absolute top-3.5 right-3.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-[#0B192C] shadow-xs transition-colors hover:border-[#2563EB]/40 hover:bg-[#EFF6FF] hover:text-[#2563EB] disabled:opacity-50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
 
           <div className="relative flex flex-col items-center text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#0866F5]/20 bg-white px-3.5 py-1 text-[11px] font-bold text-[#0866F5] shadow-xs sm:text-xs">
-              <span className="h-2 w-2 rounded-full bg-[#12B76A]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/20 bg-white px-3.5 py-1 text-[11px] font-bold text-[#2563EB] shadow-xs sm:text-xs">
+              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
               <span>Secure Email Verification</span>
             </div>
 
-            <div className="mt-4 flex h-13 w-13 items-center justify-center rounded-2xl bg-[#102B55] text-white shadow-sm">
+            <div className="mt-4 flex h-13 w-13 items-center justify-center rounded-2xl bg-[#0B192C] text-white shadow-sm">
               <Mail className="h-6 w-6 text-[#60A5FA]" aria-hidden="true" />
             </div>
 
             <h2
               id="otp-modal-title"
-              className="mt-3.5 font-display text-xl font-extrabold tracking-tight text-[#102B55] sm:text-2xl"
+              className="mt-3.5 font-display text-xl font-extrabold tracking-tight text-[#0B192C] sm:text-2xl"
             >
               Enter Verification{" "}
-              <span className="relative inline-block text-[#0866F5]">
+              <span className="relative inline-block text-[#2563EB]">
                 Code
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-[#FF8A00]"
+                  className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-[#F97316]"
                 />
               </span>
             </h2>
@@ -325,14 +325,14 @@ export function OtpModal({
 
             {/* Email Chip — prevents awkward mid-word wrapping */}
             <div className="mt-2.5 inline-flex max-w-full items-center gap-2 rounded-full border border-blue-200/90 bg-white py-1 pr-2 pl-3.5 shadow-xs">
-              <span className="truncate text-xs font-bold text-[#102B55] sm:text-sm">
+              <span className="truncate text-xs font-bold text-[#0B192C] sm:text-sm">
                 {email}
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isVerifying || isResending}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EFF7FF] px-2.5 py-1 text-[11px] font-bold text-[#0866F5] transition-colors hover:bg-[#0866F5] hover:text-white disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-bold text-[#2563EB] transition-colors hover:bg-[#2563EB] hover:text-white disabled:opacity-50"
               >
                 <Pencil className="h-3 w-3" aria-hidden="true" />
                 <span>Edit</span>
@@ -364,12 +364,12 @@ export function OtpModal({
                     onChange={(e) => handleDigitChange(index, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     onPaste={handlePaste}
-                    className={`h-12 w-full rounded-xl border text-center font-mono text-lg font-extrabold text-[#102B55] outline-none transition-all duration-150 sm:h-14 sm:rounded-2xl sm:text-2xl ${
+                    className={`h-12 w-full rounded-xl border text-center font-mono text-lg font-extrabold text-[#0B192C] outline-none transition-all duration-150 sm:h-14 sm:rounded-2xl sm:text-2xl ${
                       errorMessage
                         ? "border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-2 focus:ring-red-100"
                         : digit
-                          ? "border-[#0866F5] bg-[#EFF7FF]/70 shadow-xs focus:ring-2 focus:ring-[#0866F5]/20"
-                          : "border-slate-200 bg-[#F5F7FA] focus:border-[#0866F5] focus:bg-white focus:ring-2 focus:ring-[#0866F5]/20"
+                          ? "border-[#2563EB] bg-[#EFF6FF]/70 shadow-xs focus:ring-2 focus:ring-[#2563EB]/20"
+                          : "border-slate-200 bg-[#F8FAFC] focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/20"
                     }`}
                   />
                 ))}
@@ -396,7 +396,7 @@ export function OtpModal({
                 className="mt-4 flex items-start gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/85 px-3.5 py-2.5 text-xs font-semibold text-emerald-800"
               >
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#12B76A]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]"
                   aria-hidden="true"
                 />
                 <span>{statusMessage}</span>
@@ -407,7 +407,7 @@ export function OtpModal({
             <button
               type="submit"
               disabled={!isComplete || isVerifying}
-              className="group/btn mt-5 flex h-12 w-full items-center justify-between gap-2.5 rounded-full bg-[#102B55] pr-2 pl-6 text-sm font-bold text-white shadow-[0_14px_28px_-14px_rgba(16,43,85,0.55)] transition-colors duration-300 hover:bg-[#0866F5] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none sm:text-base"
+              className="group/btn mt-5 flex h-12 w-full items-center justify-between gap-2.5 rounded-full bg-[#0B192C] pr-2 pl-6 text-sm font-bold text-white shadow-[0_14px_28px_-14px_rgba(11,25,44,0.55)] transition-colors duration-300 hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none sm:text-base"
             >
               <span className="flex-1 text-center">
                 {isVerifying ? "Verifying Code..." : "Verify & Continue"}
@@ -418,7 +418,7 @@ export function OtpModal({
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-all duration-500 ${
                   !isComplete || isVerifying
                     ? "bg-slate-300 text-slate-500"
-                    : "bg-[#0866F5] text-white group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                    : "bg-[#2563EB] text-white group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
                 }`}
               >
                 {isVerifying ? (
@@ -435,8 +435,8 @@ export function OtpModal({
             <div className="inline-flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600">
               <span>Didn&apos;t receive the code?</span>
               {cooldown > 0 ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F7FA] px-2.5 py-1 font-mono text-[11px] font-bold text-[#102B55]">
-                  <Clock className="h-3 w-3 text-[#FF8A00]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0B192C]">
+                  <Clock className="h-3 w-3 text-[#F97316]" aria-hidden="true" />
                   Resend in {formatCountdown(cooldown)}
                 </span>
               ) : (
@@ -444,7 +444,7 @@ export function OtpModal({
                   type="button"
                   onClick={() => void handleResend()}
                   disabled={isResending || isVerifying}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#EFF7FF] px-3 py-1 font-bold text-[#0866F5] transition-colors hover:bg-[#0866F5] hover:text-white disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-3 py-1 font-bold text-[#2563EB] transition-colors hover:bg-[#2563EB] hover:text-white disabled:opacity-50"
                 >
                   {isResending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -458,7 +458,7 @@ export function OtpModal({
 
             <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
               <ShieldCheck
-                className="h-3.5 w-3.5 shrink-0 text-[#12B76A]"
+                className="h-3.5 w-3.5 shrink-0 text-[#10B981]"
                 aria-hidden="true"
               />
               <span>Code expires in 10 minutes • Maximum 5 attempts</span>

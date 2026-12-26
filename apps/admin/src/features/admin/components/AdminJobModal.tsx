@@ -24,10 +24,10 @@ function previewHtml(html: string) {
 import { AuthApiError } from "@/lib/api-client";
 
 const INPUT_CLASS =
-  "min-h-[44px] w-full surface-sm px-3 py-2 text-sm font-medium text-[#102B55] placeholder:text-slate-400 focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10";
+  "min-h-[44px] w-full surface-sm px-3 py-2 text-sm font-medium text-[#0B192C] placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none focus:ring-4 focus:ring-[#2563EB]/10";
 
 const LABEL_CLASS =
-  "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#102B55]";
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#0B192C]";
 
 function ChipMultiSelect({
   label,
@@ -43,7 +43,7 @@ function ChipMultiSelect({
   return (
     <div>
       <span className={LABEL_CLASS}>{label}</span>
-      <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-[#F5F7FA]/60 p-2.5">
+      <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-[#F8FAFC]/60 p-2.5">
         {items.map((item) => {
           const active = selectedIds.includes(item.id);
           return (
@@ -53,8 +53,8 @@ function ChipMultiSelect({
               onClick={() => onToggle(item.id)}
               className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold transition ${
                 active
-                  ? "border-[#0866F5] bg-[#0866F5] text-white"
-                  : "border-slate-200 bg-white text-[#102B55] hover:border-[#0866F5]/40"
+                  ? "border-[#2563EB] bg-[#2563EB] text-white"
+                  : "border-slate-200 bg-white text-[#0B192C] hover:border-[#2563EB]/40"
               }`}
             >
               {active && <Check className="h-3 w-3" />}
@@ -293,19 +293,19 @@ export function AdminJobModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#102B55]/45 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0B192C]/45 p-3 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={isEditing ? "Edit Government IT Job" : "Post Government IT Job"}
     >
       <div className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] modal-panel">
-        <span aria-hidden="true" className="h-[3px] shrink-0 bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]" />
-        <div className="flex items-center justify-between border-b border-slate-200 bg-[#EFF7FF]/70 px-5 py-4 sm:px-7">
+        <span aria-hidden="true" className="h-[3px] shrink-0 bg-gradient-to-r from-[#F97316] via-[#2563EB]/30 to-[#10B981]" />
+        <div className="flex items-center justify-between border-b border-slate-200 bg-[#EFF6FF]/70 px-5 py-4 sm:px-7">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0866F5]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
               {isEditing ? "Edit Notification" : "New Recruitment Notification"}
             </p>
-            <h2 className="font-display text-lg font-extrabold text-[#102B55] sm:text-xl">
+            <h2 className="font-display text-lg font-extrabold text-[#0B192C] sm:text-xl">
               {isEditing ? initialJob?.title : "Create Government IT Job"}
             </h2>
           </div>
@@ -313,7 +313,7 @@ export function AdminJobModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-[#102B55] hover:bg-slate-50"
+            className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-[#0B192C] hover:bg-slate-50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -459,7 +459,7 @@ export function AdminJobModal({
             </div>
 
             {/* Dates & Fee */}
-            <div className="grid gap-4 rounded-2xl border border-slate-200 bg-[#F5F7FA]/75 p-4 sm:grid-cols-3">
+            <div className="grid gap-4 rounded-2xl border border-slate-200 bg-[#F8FAFC]/75 p-4 sm:grid-cols-3">
               <div>
                 <label htmlFor="job-notif-date" className={LABEL_CLASS}>
                   Notification Date
@@ -537,8 +537,8 @@ export function AdminJobModal({
             </div>
 
             {/* Structured Matching Rules */}
-            <div className="space-y-4 rounded-2xl border border-[#0866F5]/15 bg-[#EFF7FF]/45 p-4">
-              <p className="text-xs font-extrabold uppercase tracking-wide text-[#0866F5]">
+            <div className="space-y-4 rounded-2xl border border-[#2563EB]/15 bg-[#EFF6FF]/45 p-4">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-[#2563EB]">
                 Structured Eligibility Rules (Used by Matching Engine)
               </p>
 
@@ -612,12 +612,12 @@ export function AdminJobModal({
                   />
                 </div>
                 <div className="flex items-end pb-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#102B55]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#0B192C]">
                     <input
                       type="checkbox"
                       checked={finalYearAllowed}
                       onChange={(e) => setFinalYearAllowed(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
+                      className="h-4 w-4 rounded border-slate-300 text-[#2563EB]"
                     />
                     <span>Final-Year Students Eligible</span>
                   </label>
@@ -748,7 +748,7 @@ export function AdminJobModal({
               <button
                 type="button"
                 onClick={() => setPosts([...posts, { post_name: "", vacancies: 0, category_split: null }])}
-                className="text-xs font-bold text-[#0866F5]"
+                className="text-xs font-bold text-[#2563EB]"
               >
                 Add post
               </button>
@@ -758,7 +758,7 @@ export function AdminJobModal({
               <legend className={LABEL_CLASS}>Age relaxation for this job (years, blank = default)</legend>
               <div className="grid gap-3 sm:grid-cols-4">
                 {lookups.categories.map((category) => (
-                  <label key={category.id} className="text-xs font-semibold text-[#102B55]">
+                  <label key={category.id} className="text-xs font-semibold text-[#0B192C]">
                     {category.name}
                     <input
                       type="number"
@@ -785,16 +785,16 @@ export function AdminJobModal({
             </div>
 
             {showPreview && (
-              <section aria-label="Preview" className="rounded-2xl border border-blue-200 bg-[#EFF7FF]/60 p-5">
-                <h3 className="text-lg font-extrabold text-[#102B55]">{title || "Untitled job"}</h3>
+              <section aria-label="Preview" className="rounded-2xl border border-blue-200 bg-[#EFF6FF]/60 p-5">
+                <h3 className="text-lg font-extrabold text-[#0B192C]">{title || "Untitled job"}</h3>
                 <p className="text-sm text-slate-600">
                   {organisations.find((o) => o.id === organisationId)?.name}
                 </p>
-                <p className="mt-2 text-sm text-[#102B55]">
+                <p className="mt-2 text-sm text-[#0B192C]">
                   Vacancies: {totalVacancies || "not set"}. Last date: {lastDate || "not set"}.
                 </p>
                 {posts.some((p) => p.post_name.trim()) && (
-                  <ul className="mt-2 text-sm text-[#102B55]">
+                  <ul className="mt-2 text-sm text-[#0B192C]">
                     {posts.filter((p) => p.post_name.trim()).map((p, n) => (
                       <li key={n}>{p.post_name}: {p.vacancies}</li>
                     ))}
@@ -807,7 +807,7 @@ export function AdminJobModal({
                 ] as const).map(([heading, html]) =>
                   html ? (
                     <div key={heading} className="mt-3">
-                      <h4 className="font-bold text-[#102B55]">{heading}</h4>
+                      <h4 className="font-bold text-[#0B192C]">{heading}</h4>
                       {/* Editor output is safe; untouched plain text is shown as text */}
                       {/<\/?[a-z!][\s\S]*>/i.test(html) ? (
                         <div className="rich-text text-sm text-slate-700" dangerouslySetInnerHTML={{ __html: previewHtml(html) }} />
@@ -850,12 +850,12 @@ export function AdminJobModal({
                     <option value="archived">Archived</option>
                   </select>
                 </div>
-                <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#102B55]">
+                <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#0B192C]">
                   <input
                     type="checkbox"
                     checked={isFeatured}
                     onChange={(e) => setIsFeatured(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
+                    className="h-4 w-4 rounded border-slate-300 text-[#2563EB]"
                   />
                   <span>Feature this notification</span>
                 </label>
@@ -866,21 +866,21 @@ export function AdminJobModal({
                   type="button"
                   aria-pressed={showPreview}
                   onClick={() => setShowPreview(!showPreview)}
-                  className="min-h-[44px] rounded-full border border-slate-300 bg-white px-5 text-sm font-bold text-[#102B55] hover:bg-slate-50"
+                  className="min-h-[44px] rounded-full border border-slate-300 bg-white px-5 text-sm font-bold text-[#0B192C] hover:bg-slate-50"
                 >
                   {showPreview ? "Hide preview" : "Preview"}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] rounded-full border border-slate-300 bg-white px-5 text-sm font-bold text-[#102B55] hover:bg-slate-50"
+                  className="min-h-[44px] rounded-full border border-slate-300 bg-white px-5 text-sm font-bold text-[#0B192C] hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#102B55] px-6 text-sm font-bold text-white shadow-sm hover:bg-[#0866F5] disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B192C] px-6 text-sm font-bold text-white shadow-sm hover:bg-[#2563EB] disabled:opacity-60"
                 >
                   {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{isEditing ? "Save Job Changes" : "Create Job"}</span>

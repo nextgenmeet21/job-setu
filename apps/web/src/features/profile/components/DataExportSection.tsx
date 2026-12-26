@@ -39,7 +39,7 @@ export function DataExportSection() {
 
   return (
     <section className="surface p-5 sm:p-8">
-      <h2 className="text-base font-extrabold text-[#102B55]">Download my data</h2>
+      <h2 className="text-base font-extrabold text-[#0B192C]">Download my data</h2>
       <p className="mt-1.5 text-xs text-slate-600">
         Get a copy of your account, profile, saved jobs and notification data as
         a JSON file.
@@ -53,7 +53,7 @@ export function DataExportSection() {
         type="button"
         onClick={() => void handleDownload()}
         disabled={busy}
-        className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white disabled:opacity-50"
+        className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white disabled:opacity-50"
       >
         {busy ? "Preparing..." : "Download my data"}
       </button>

@@ -39,7 +39,7 @@ export function SmartBackButton({
       onClick={handleBack}
       className={
         className ||
-        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#102B55] shadow-xs transition hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0B192C] shadow-xs transition hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
       }
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

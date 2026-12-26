@@ -233,7 +233,7 @@ export function AdminUsersManager({
     <div className="animate-panel-enter space-y-5">
       <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
         <form onSubmit={handleSubmit} className="h-fit space-y-4 surface p-5 shadow-xs">
-          <h3 className="font-display text-base font-extrabold text-[#102B55]">
+          <h3 className="font-display text-base font-extrabold text-[#0B192C]">
             {editing ? "Edit Admin User" : "Add Admin User"}
           </h3>
 
@@ -328,7 +328,7 @@ export function AdminUsersManager({
                   <button
                     type="button"
                     onClick={() => setPermittedModules([])}
-                    className="text-[11px] font-semibold text-[#0866F5] hover:underline"
+                    className="text-[11px] font-semibold text-[#2563EB] hover:underline"
                   >
                     Allow all
                   </button>
@@ -341,13 +341,13 @@ export function AdminUsersManager({
                 {ADMIN_MODULE_OPTIONS.map((mod) => (
                   <label
                     key={mod.key}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#102B55]"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#0B192C]"
                   >
                     <input
                       type="checkbox"
                       checked={permittedModules.includes(mod.key)}
                       onChange={() => toggleModulePermission(mod.key)}
-                      className="h-3.5 w-3.5 accent-[#0866F5]"
+                      className="h-3.5 w-3.5 accent-[#2563EB]"
                     />
                     <span className="truncate">{mod.label}</span>
                   </label>
@@ -369,7 +369,7 @@ export function AdminUsersManager({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#102B55] px-4 text-sm font-bold text-white hover:bg-[#0866F5] disabled:opacity-60"
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0B192C] px-4 text-sm font-bold text-white hover:bg-[#2563EB] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -396,7 +396,7 @@ export function AdminUsersManager({
                   }
                 }}
                 placeholder="Search name or email, press Enter"
-                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-[#F5F7FA] pr-3 pl-9 text-sm"
+                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pr-3 pl-9 text-sm"
               />
             </div>
             <select
@@ -412,7 +412,7 @@ export function AdminUsersManager({
               <option value="super_admin">Super Admin</option>
               <option value="editor">Editor</option>
             </select>
-            <span className="ml-auto rounded-full border border-blue-200 bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5] tabular-nums">
+            <span className="ml-auto rounded-full border border-blue-200 bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB] tabular-nums">
               {meta.total} {meta.total === 1 ? "admin" : "admins"}
             </span>
           </div>
@@ -441,9 +441,9 @@ export function AdminUsersManager({
                       <tr key={item.id} className="text-sm">
                         <td className="py-3 pr-4">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-bold text-[#102B55]">{item.name}</p>
+                            <p className="font-bold text-[#0B192C]">{item.name}</p>
                             {isSelf && (
-                              <span className="rounded bg-[#EFF7FF] px-2 py-0.5 text-[11px] font-bold text-[#2563EB]">
+                              <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-bold text-[#2563EB]">
                                 You
                               </span>
                             )}
@@ -490,7 +490,7 @@ export function AdminUsersManager({
                                 setPermittedModules(item.permitted_modules ?? []);
                                 setPassword("");
                               }}
-                              className="rounded-lg border border-slate-200 p-1.5 text-[#102B55] hover:bg-slate-50"
+                              className="rounded-lg border border-slate-200 p-1.5 text-[#0B192C] hover:bg-slate-50"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>
@@ -568,7 +568,7 @@ export function AdminUsersManager({
             onSubmit={confirmReset}
             className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-5 shadow-xl"
           >
-            <h3 className="font-display text-base font-extrabold text-[#102B55]">
+            <h3 className="font-display text-base font-extrabold text-[#0B192C]">
               Reset password for {resetTarget.name}
             </h3>
             <p className="text-xs text-slate-600">
@@ -600,7 +600,7 @@ export function AdminUsersManager({
               <button
                 type="submit"
                 disabled={isResetting}
-                className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#102B55] px-4 text-sm font-bold text-white hover:bg-[#0866F5] disabled:opacity-60"
+                className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0B192C] px-4 text-sm font-bold text-white hover:bg-[#2563EB] disabled:opacity-60"
               >
                 {isResetting && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>Reset password</span>

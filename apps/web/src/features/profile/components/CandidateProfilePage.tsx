@@ -109,15 +109,15 @@ export default function CandidateProfilePage() {
         <AmbientBackground />
         {isLoading ? (
           <div className="surface w-full max-w-md p-14 text-center">
-            <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
-            <p className="mt-4 text-sm font-bold text-[#102B55]">
+            <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#2563EB]" />
+            <p className="mt-4 text-sm font-bold text-[#0B192C]">
               Loading your candidate profile...
             </p>
           </div>
         ) : (
           <div className="surface w-full max-w-md p-8 text-center">
             <AlertCircle className="mx-auto h-9 w-9 text-red-500" />
-            <h1 className="font-display mt-3 text-xl font-extrabold text-[#102B55]">
+            <h1 className="font-display mt-3 text-xl font-extrabold text-[#0B192C]">
               Unable to Load Profile
             </h1>
             <p className="mt-2 text-sm text-slate-600">{error}</p>
@@ -129,13 +129,13 @@ export default function CandidateProfilePage() {
                   setIsLoading(true);
                   setReloadNonce((n) => n + 1);
                 }}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white transition hover:bg-[#0654CC]"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white transition hover:bg-[#1D4ED8]"
               >
                 Retry
               </button>
               <Link
                 href="/login?next=profile"
-                className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#0B192C] transition hover:bg-slate-50"
               >
                 Sign In
               </Link>
@@ -157,19 +157,19 @@ export default function CandidateProfilePage() {
         <section className="animate-rise surface relative isolate overflow-hidden p-4 sm:p-6">
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]"
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F97316] via-[#2563EB]/30 to-[#10B981]"
           />
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0866F5]">
+              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
                 Job Setu Candidate
               </p>
-              <h1 className="text-xl font-extrabold tracking-tight text-[#102B55] sm:text-[26px]">
+              <h1 className="text-xl font-extrabold tracking-tight text-[#0B192C] sm:text-[26px]">
                 Manage Candidate Profile
               </h1>
               <p className="mt-1.5 text-xs text-slate-600 sm:text-[13px]">
                 {profile.user.email} · Profile Completion:{" "}
-                <span className="font-bold text-[#0866F5]">
+                <span className="font-bold text-[#2563EB]">
                   {profile.completion.percent}%
                 </span>
               </p>
@@ -178,7 +178,7 @@ export default function CandidateProfilePage() {
             <SmartBackButton
               fallbackHref="/dashboard"
               label="Back"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#2563EB] bg-white/60 px-4 py-2 text-xs font-bold text-[#2563EB] backdrop-blur transition hover:bg-[#2563EB] hover:text-white"
             />
           </div>
         </section>
@@ -199,8 +199,8 @@ export default function CandidateProfilePage() {
                   onClick={() => setActiveTab(tab.key)}
                   className={`inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 active:scale-[0.98] ${
                     active
-                      ? "bg-[#102B55] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(16,43,85,0.6)]"
-                      : "surface-sm font-medium text-slate-600 hover:bg-[#0866F5]/10 hover:text-[#0866F5]"
+                      ? "bg-[#0B192C] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(11,25,44,0.6)]"
+                      : "surface-sm font-medium text-slate-600 hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />

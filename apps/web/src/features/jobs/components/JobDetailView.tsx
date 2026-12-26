@@ -154,15 +154,15 @@ export default function JobDetailView({
     <>
       {isLoading ? (
         <div className="rounded-[26px] border border-slate-200 bg-white p-14 text-center shadow-xs">
-          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
-          <p className="mt-4 text-sm font-bold text-[#102B55]">
+          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#2563EB]" />
+          <p className="mt-4 text-sm font-bold text-[#0B192C]">
             Loading official recruitment notification...
           </p>
         </div>
       ) : notFound || !job ? (
         <div className="rounded-[26px] border border-slate-200 bg-white p-10 text-center shadow-xs">
-          <AlertCircle className="mx-auto h-10 w-10 text-[#FF8A00]" />
-          <h1 className="font-display mt-3 text-2xl font-extrabold text-[#102B55]">
+          <AlertCircle className="mx-auto h-10 w-10 text-[#F97316]" />
+          <h1 className="font-display mt-3 text-2xl font-extrabold text-[#0B192C]">
             Notification Not Found
           </h1>
           <p className="mt-2 text-sm text-slate-600">
@@ -171,7 +171,7 @@ export default function JobDetailView({
           <SmartBackButton
             fallbackHref={backHref}
             label="Back"
-            className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white transition hover:bg-[#0654cc]"
+            className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white transition hover:bg-[#1D4ED8]"
           />
         </div>
       ) : (
@@ -263,27 +263,27 @@ export default function JobDetailView({
                 ]),
               }}
             />
-            <section className="relative overflow-hidden rounded-[28px] border border-[#0866F5]/15 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(16,43,85,0.28)] sm:p-8">
+            <section className="relative overflow-hidden rounded-[28px] border border-[#2563EB]/15 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(11,25,44,0.28)] sm:p-8">
               <div
                 aria-hidden="true"
                 className="grid-bg pointer-events-none absolute inset-0"
               />
               <div
                 aria-hidden="true"
-                className="absolute top-0 right-0 left-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-slate-100 to-[#12B76A]"
+                className="absolute top-0 right-0 left-0 h-[3px] bg-gradient-to-r from-[#F97316] via-slate-100 to-[#10B981]"
               />
 
               <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]">
                       <Building2 className="h-3.5 w-3.5" />
                       {job.organization}
                     </span>
-                    <span className="rounded-full bg-[#F5F7FA] px-3 py-1 text-xs font-bold text-[#102B55]">
+                    <span className="rounded-full bg-[#F8FAFC] px-3 py-1 text-xs font-bold text-[#0B192C]">
                       {job.org_type}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#12B76A]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#10B981]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       Verified Official Link
                     </span>
@@ -294,23 +294,23 @@ export default function JobDetailView({
                     )}
                   </div>
 
-                  <h1 className="font-display mt-3 text-2xl font-extrabold tracking-tight text-[#102B55] sm:text-4xl">
+                  <h1 className="font-display mt-3 text-2xl font-extrabold tracking-tight text-[#0B192C] sm:text-4xl">
                     {job.title}
                   </h1>
 
                   <div className="mt-3 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600 sm:text-sm">
                     {job.advt_no && (
                       <span>
-                        Advt No: <strong className="text-[#102B55]">{job.advt_no}</strong>
+                        Advt No: <strong className="text-[#0B192C]">{job.advt_no}</strong>
                       </span>
                     )}
                     {job.department && (
                       <span>
-                        Department: <strong className="text-[#102B55]">{job.department}</strong>
+                        Department: <strong className="text-[#0B192C]">{job.department}</strong>
                       </span>
                     )}
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-4 w-4 text-[#0866F5]" />
+                      <MapPin className="h-4 w-4 text-[#2563EB]" />
                       {job.locations.length > 0 ? job.locations.join(", ") : "Pan India"}
                     </span>
                   </div>
@@ -324,8 +324,8 @@ export default function JobDetailView({
                     disabled={isSaving}
                     className={`inline-flex min-h-[46px] items-center gap-2 rounded-full border px-4 text-xs font-bold transition sm:text-sm ${
                       isSaved
-                        ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5]"
-                        : "border-slate-200 bg-white text-[#102B55] hover:bg-slate-50"
+                        ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
+                        : "border-slate-200 bg-white text-[#0B192C] hover:bg-slate-50"
                     }`}
                   >
                     <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
@@ -335,7 +335,7 @@ export default function JobDetailView({
                   <button
                     type="button"
                     onClick={() => void handleShare()}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-[#102B55] hover:bg-slate-50 sm:text-sm"
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-[#0B192C] hover:bg-slate-50 sm:text-sm"
                   >
                     <Share2 className="h-4 w-4" />
                     <span>{copiedLink ? "Link Copied!" : "Share"}</span>
@@ -346,12 +346,12 @@ export default function JobDetailView({
                       href={applyTarget}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group/btn inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-6 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#0866F5]"
+                      className="group/btn inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-6 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#2563EB]"
                     >
                       <span>Apply on Official Website</span>
                       <span
                         aria-hidden="true"
-                        className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                        className="grid h-8 w-8 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
                       >
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
@@ -370,21 +370,21 @@ export default function JobDetailView({
                     <p className="text-[11px] font-bold uppercase text-slate-500">
                       Total Vacancies
                     </p>
-                    <p className="font-display mt-1.5 text-2xl font-extrabold text-[#102B55]">
+                    <p className="font-display mt-1.5 text-2xl font-extrabold text-[#0B192C]">
                       {job.total_vacancies ?? "Refer Notice"}
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="flex items-center gap-1 text-[11px] font-bold uppercase text-slate-500">
-                      <Clock className="h-3.5 w-3.5 text-[#FF8A00]" />
+                      <Clock className="h-3.5 w-3.5 text-[#F97316]" />
                       <span>Last Date to Apply</span>
                     </p>
-                    <p className="font-display mt-1.5 text-2xl font-extrabold text-[#102B55]">
+                    <p className="font-display mt-1.5 text-2xl font-extrabold text-[#0B192C]">
                       {job.last_date ?? "Check PDF"}
                     </p>
                     {job.days_left !== null && job.days_left >= 0 && (
-                      <p className="mt-0.5 text-xs font-bold text-[#FF8A00]">
+                      <p className="mt-0.5 text-xs font-bold text-[#F97316]">
                         {job.days_left} day(s) remaining
                       </p>
                     )}
@@ -392,10 +392,10 @@ export default function JobDetailView({
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="flex items-center gap-1 text-[11px] font-bold uppercase text-slate-500">
-                      <IndianRupee className="h-3.5 w-3.5 text-[#12B76A]" />
+                      <IndianRupee className="h-3.5 w-3.5 text-[#10B981]" />
                       <span>Pay Scale / Level</span>
                     </p>
-                    <p className="font-display mt-1.5 text-base font-extrabold text-[#102B55]">
+                    <p className="font-display mt-1.5 text-base font-extrabold text-[#0B192C]">
                       {job.pay_scale || "As per Govt norms"}
                     </p>
                   </div>
@@ -403,34 +403,34 @@ export default function JobDetailView({
 
                 {/* Dates & Age Table */}
                 <section className="rounded-[24px] border border-slate-200 bg-white p-6">
-                  <h2 className="font-display text-lg font-extrabold text-[#102B55]">
+                  <h2 className="font-display text-lg font-extrabold text-[#0B192C]">
                     Important Dates, Fee & Criteria
                   </h2>
                   <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                    <div className="flex items-center justify-between rounded-xl bg-[#F5F7FA] px-4 py-3">
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-4 py-3">
                       <span className="flex items-center gap-2 font-semibold text-slate-600">
-                        <Calendar className="h-4 w-4 text-[#0866F5]" />
+                        <Calendar className="h-4 w-4 text-[#2563EB]" />
                         Start Date
                       </span>
-                      <strong className="text-[#102B55]">
+                      <strong className="text-[#0B192C]">
                         {job.start_date ?? "-"}
                       </strong>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-[#F5F7FA] px-4 py-3">
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-4 py-3">
                       <span className="font-semibold text-slate-600">Last Date</span>
-                      <strong className="text-[#102B55]">{job.last_date ?? "-"}</strong>
+                      <strong className="text-[#0B192C]">{job.last_date ?? "-"}</strong>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-[#F5F7FA] px-4 py-3">
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-4 py-3">
                       <span className="font-semibold text-slate-600">Age Limit</span>
-                      <strong className="text-[#102B55]">
+                      <strong className="text-[#0B192C]">
                         {job.min_age || job.max_age
                           ? `${job.min_age ?? 18} – ${job.max_age ?? "No upper"} yrs`
                           : "As per notification"}
                       </strong>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-[#F5F7FA] px-4 py-3">
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-4 py-3">
                       <span className="font-semibold text-slate-600">Application Fee</span>
-                      <strong className="text-right text-[#102B55]">
+                      <strong className="text-right text-[#0B192C]">
                         {job.fee_text || "Refer notice"}
                       </strong>
                     </div>
@@ -441,7 +441,7 @@ export default function JobDetailView({
                       {job.degrees.map((d) => (
                         <span
                           key={d}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5]"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]"
                         >
                           <GraduationCap className="h-3.5 w-3.5" />
                           {d}
@@ -450,7 +450,7 @@ export default function JobDetailView({
                       {job.roles.map((r) => (
                         <span
                           key={r}
-                          className="rounded-full bg-[#F5F7FA] px-3 py-1 text-xs font-bold text-[#102B55]"
+                          className="rounded-full bg-[#F8FAFC] px-3 py-1 text-xs font-bold text-[#0B192C]"
                         >
                           {r}
                         </span>
@@ -464,7 +464,7 @@ export default function JobDetailView({
                   <section className="space-y-5 rounded-[24px] border border-slate-200 bg-white p-6">
                     {job.eligibility_html && (
                       <div>
-                        <h3 className="font-display text-base font-extrabold text-[#102B55]">
+                        <h3 className="font-display text-base font-extrabold text-[#0B192C]">
                           Eligibility Criteria
                         </h3>
                         <RichText value={job.eligibility_html} />
@@ -472,7 +472,7 @@ export default function JobDetailView({
                     )}
                     {job.selection_html && (
                       <div className="border-t border-slate-100 pt-4">
-                        <h3 className="font-display text-base font-extrabold text-[#102B55]">
+                        <h3 className="font-display text-base font-extrabold text-[#0B192C]">
                           Selection Process
                         </h3>
                         <RichText value={job.selection_html} />
@@ -480,7 +480,7 @@ export default function JobDetailView({
                     )}
                     {job.how_to_apply_html && (
                       <div className="border-t border-slate-100 pt-4">
-                        <h3 className="font-display text-base font-extrabold text-[#102B55]">
+                        <h3 className="font-display text-base font-extrabold text-[#0B192C]">
                           How to Apply
                         </h3>
                         <RichText value={job.how_to_apply_html} />
@@ -495,7 +495,7 @@ export default function JobDetailView({
                       href={job.notification_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#0866F5] bg-white px-5 text-sm font-bold text-[#0866F5] hover:bg-[#EFF7FF]"
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#2563EB] bg-white px-5 text-sm font-bold text-[#2563EB] hover:bg-[#EFF6FF]"
                     >
                       <FileText className="h-4 w-4" />
                       <span>Download Official Notification PDF</span>
@@ -507,7 +507,7 @@ export default function JobDetailView({
 
               {/* Right Column: Candidate Eligibility Checklist */}
               <aside className="h-fit space-y-5 rounded-[24px] border border-slate-200 bg-white p-6">
-                <h2 className="font-display text-lg font-extrabold text-[#102B55]">
+                <h2 className="font-display text-lg font-extrabold text-[#0B192C]">
                   Your Eligibility Check
                 </h2>
 
@@ -530,15 +530,15 @@ export default function JobDetailView({
                         {job.eligibility.checks.map((chk) => (
                           <li
                             key={chk.rule}
-                            className="flex items-start gap-2.5 rounded-xl bg-[#F5F7FA] p-3 text-xs"
+                            className="flex items-start gap-2.5 rounded-xl bg-[#F8FAFC] p-3 text-xs"
                           >
                             {chk.passed ? (
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#12B76A]" />
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
                             ) : (
                               <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
                             )}
                             <div>
-                              <p className="font-bold text-[#102B55]">{chk.label}</p>
+                              <p className="font-bold text-[#0B192C]">{chk.label}</p>
                               <p className="mt-0.5 text-slate-600">{chk.reason}</p>
                             </div>
                           </li>
@@ -552,20 +552,20 @@ export default function JobDetailView({
 
                     <Link
                       href="/profile"
-                      className="block text-center text-xs font-bold text-[#0866F5] hover:underline"
+                      className="block text-center text-xs font-bold text-[#2563EB] hover:underline"
                     >
                       Update Profile Details →
                     </Link>
                   </>
                 ) : (
-                  <div className="rounded-2xl border border-[#0866F5]/15 bg-[#EFF7FF]/70 p-4 text-center">
-                    <p className="text-xs font-semibold leading-relaxed text-[#102B55]">
+                  <div className="rounded-2xl border border-[#2563EB]/15 bg-[#EFF6FF]/70 p-4 text-center">
+                    <p className="text-xs font-semibold leading-relaxed text-[#0B192C]">
                       Sign in with your Job Setu profile to check instant Age, Degree,
                       and Category eligibility for this post.
                     </p>
                     <Link
                       href="/login"
-                      className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#0866F5] px-5 text-xs font-bold text-white hover:bg-[#0654cc]"
+                      className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#2563EB] px-5 text-xs font-bold text-white hover:bg-[#1D4ED8]"
                     >
                       Sign In & Check Eligibility
                     </Link>
@@ -578,7 +578,7 @@ export default function JobDetailView({
 
             {related.length > 0 && (
               <section className="pt-4">
-                <h2 className="font-display mb-4 text-xl font-extrabold text-[#102B55]">
+                <h2 className="font-display mb-4 text-xl font-extrabold text-[#0B192C]">
                   Related Government IT Opportunities
                 </h2>
                 <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -599,6 +599,7 @@ export default function JobDetailView({
         activeNav="jobs"
         userName={portalUser.name}
         subtitleLabel={portalUser.email}
+        hideBreadcrumbs
       >
         {detailContent}
       </CandidatePortalShell>
@@ -606,7 +607,7 @@ export default function JobDetailView({
   }
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF6FF] via-[#F8FAFC] to-white pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
 
       <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-10">

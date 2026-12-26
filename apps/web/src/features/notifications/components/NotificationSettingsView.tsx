@@ -134,8 +134,8 @@ export default function NotificationSettingsView() {
       <div className="relative flex min-h-dvh items-center justify-center px-4">
         <AmbientBackground />
         <div className="surface w-full max-w-md p-14 text-center">
-          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
-          <p className="mt-4 text-sm font-bold text-[#102B55]">
+          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#2563EB]" />
+          <p className="mt-4 text-sm font-bold text-[#0B192C]">
             Loading notification settings...
           </p>
         </div>
@@ -149,13 +149,13 @@ export default function NotificationSettingsView() {
         <AmbientBackground />
         <div className="surface w-full max-w-md p-8 text-center">
           <AlertCircle className="mx-auto h-9 w-9 text-red-500" />
-          <h1 className="font-display mt-3 text-xl font-extrabold text-[#102B55]">
+          <h1 className="font-display mt-3 text-xl font-extrabold text-[#0B192C]">
             Unable to Load Settings
           </h1>
           <p className="mt-2 text-sm text-slate-600">{error}</p>
           <Link
             href="/dashboard"
-            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
+            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white"
           >
             Back to Dashboard
           </Link>
@@ -174,14 +174,14 @@ export default function NotificationSettingsView() {
         <section className="animate-rise surface relative isolate overflow-hidden p-4 sm:p-6">
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]"
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F97316] via-[#2563EB]/30 to-[#10B981]"
           />
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0866F5]">
+              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
                 Job Setu Candidate
               </p>
-              <h1 className="text-xl font-extrabold tracking-tight text-[#102B55] sm:text-[26px]">
+              <h1 className="text-xl font-extrabold tracking-tight text-[#0B192C] sm:text-[26px]">
                 Notification Settings
               </h1>
               <p className="mt-1.5 text-xs text-slate-600 sm:text-[13px]">
@@ -192,7 +192,7 @@ export default function NotificationSettingsView() {
             <SmartBackButton
               fallbackHref="/dashboard"
               label="Back"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] transition hover:bg-[#0866F5] hover:text-white"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#2563EB] bg-white/60 px-4 py-2 text-xs font-bold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white"
             />
           </div>
         </section>
@@ -207,7 +207,7 @@ export default function NotificationSettingsView() {
             }`}
           >
             {statusMsg.type === "ok" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#12B76A]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
             ) : (
               <AlertCircle className="h-4 w-4 shrink-0" />
             )}
@@ -218,11 +218,11 @@ export default function NotificationSettingsView() {
         {/* Quiet Hours Banner */}
         <section className="surface flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
               <Moon className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-sm font-bold text-[#102B55]">
+              <p className="text-sm font-bold text-[#0B192C]">
                 Automatic Push Quiet Hours ({quietHours})
               </p>
               <p className="text-xs text-slate-600">
@@ -244,7 +244,7 @@ export default function NotificationSettingsView() {
         {/* Per-Type Channel Preferences */}
         <section className="surface overflow-hidden">
           <div className="border-b border-slate-100 px-5 py-4">
-            <h2 className="text-sm font-bold text-[#102B55]">
+            <h2 className="text-sm font-bold text-[#0B192C]">
               Channel Preferences
             </h2>
           </div>
@@ -256,7 +256,7 @@ export default function NotificationSettingsView() {
                 className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#102B55]">{item.label}</p>
+                  <p className="text-sm font-bold text-[#0B192C]">{item.label}</p>
                   <p className="mt-0.5 text-xs text-slate-600">
                     {item.description}
                   </p>
@@ -269,7 +269,7 @@ export default function NotificationSettingsView() {
                     aria-pressed={item.push}
                     className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition ${
                       item.push
-                        ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5]"
+                        ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
                         : "border-slate-200 bg-white text-slate-500"
                     }`}
                   >
@@ -283,7 +283,7 @@ export default function NotificationSettingsView() {
                     aria-pressed={item.email}
                     className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition ${
                       item.email
-                        ? "border-[#12B76A] bg-emerald-50 text-emerald-700"
+                        ? "border-[#10B981] bg-emerald-50 text-emerald-700"
                         : "border-slate-200 bg-white text-slate-500"
                     }`}
                   >
@@ -300,7 +300,7 @@ export default function NotificationSettingsView() {
               type="button"
               onClick={() => void handleSave()}
               disabled={isSaving}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#102B55] px-6 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B192C] px-6 text-xs font-bold text-white transition hover:bg-[#2563EB] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -315,7 +315,7 @@ export default function NotificationSettingsView() {
         {/* Recent Delivered Alerts */}
         <section className="surface overflow-hidden">
           <div className="border-b border-slate-100 px-5 py-4">
-            <h2 className="text-sm font-bold text-[#102B55]">
+            <h2 className="text-sm font-bold text-[#0B192C]">
               Recent Alert History
             </h2>
           </div>
@@ -333,10 +333,10 @@ export default function NotificationSettingsView() {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-[#102B55]">
+                      <span className="text-xs font-bold text-[#0B192C]">
                         {n.title}
                       </span>
-                      <span className="rounded-full bg-[#EFF7FF] px-2 py-0.5 text-[10px] font-bold uppercase text-[#0866F5]">
+                      <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-bold uppercase text-[#2563EB]">
                         {n.channel}
                       </span>
                     </div>
@@ -351,7 +351,7 @@ export default function NotificationSettingsView() {
                     <button
                       type="button"
                       onClick={() => void handleMarkRead(n.id)}
-                      className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-bold text-[#0866F5] hover:bg-[#EFF7FF]"
+                      className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-bold text-[#2563EB] hover:bg-[#EFF6FF]"
                     >
                       Mark Read
                     </button>

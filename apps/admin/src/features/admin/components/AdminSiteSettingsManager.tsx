@@ -316,15 +316,15 @@ export function AdminSiteSettingsManager({
         {/* Global Branding & Social Links */}
         <form onSubmit={handleSaveSettings} className="surface space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-[#0866F5]" />
-            <h2 className="text-base font-extrabold text-[#102B55]">
+            <Globe className="h-4 w-4 text-[#2563EB]" />
+            <h2 className="text-base font-extrabold text-[#0B192C]">
               Branding &amp; Social Links
             </h2>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block space-y-1">
-              <span className="text-[11px] font-bold uppercase text-[#102B55]">
+              <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                 Site Name
               </span>
               <input
@@ -334,12 +334,12 @@ export function AdminSiteSettingsManager({
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, site_name: e.target.value }))
                 }
-                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
               />
             </label>
 
             <label className="block space-y-1">
-              <span className="text-[11px] font-bold uppercase text-[#102B55]">
+              <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                 Support Email
               </span>
               <input
@@ -349,13 +349,13 @@ export function AdminSiteSettingsManager({
                 onChange={(e) =>
                   setSettings((s) => ({ ...s, support_email: e.target.value }))
                 }
-                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
               />
             </label>
           </div>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               Logo URL
             </span>
             <input
@@ -364,12 +364,12 @@ export function AdminSiteSettingsManager({
               onChange={(e) =>
                 setSettings((s) => ({ ...s, logo_url: e.target.value }))
               }
-              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               Tagline
             </span>
             <input
@@ -378,12 +378,12 @@ export function AdminSiteSettingsManager({
               onChange={(e) =>
                 setSettings((s) => ({ ...s, tagline: e.target.value }))
               }
-              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               Footer Disclaimer Text
             </span>
             <textarea
@@ -392,7 +392,7 @@ export function AdminSiteSettingsManager({
               onChange={(e) =>
                 setSettings((s) => ({ ...s, disclaimer_text: e.target.value }))
               }
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-[#102B55]"
+              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-[#0B192C]"
             />
           </label>
 
@@ -424,7 +424,7 @@ export function AdminSiteSettingsManager({
                       },
                     }))
                   }
-                  className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                 />
               </label>
             ))}
@@ -433,7 +433,7 @@ export function AdminSiteSettingsManager({
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0B192C] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB] disabled:opacity-60"
           >
             {savingSettings ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -449,8 +449,8 @@ export function AdminSiteSettingsManager({
           <form onSubmit={handleSaveSettings} className="surface space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <LayoutTemplate className="h-4 w-4 text-[#0866F5]" />
-                <h2 className="text-base font-extrabold text-[#102B55]">
+                <LayoutTemplate className="h-4 w-4 text-[#2563EB]" />
+                <h2 className="text-base font-extrabold text-[#0B192C]">
                   Core Site Pages Copy
                 </h2>
               </div>
@@ -468,8 +468,8 @@ export function AdminSiteSettingsManager({
                     onClick={() => setCopyTab(tabKey)}
                     className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                       copyTab === tabKey
-                        ? "bg-[#102B55] text-white"
-                        : "border border-slate-200 bg-white text-[#102B55] hover:bg-[#EFF7FF]"
+                        ? "bg-[#0B192C] text-white"
+                        : "border border-slate-200 bg-white text-[#0B192C] hover:bg-[#EFF6FF]"
                     }`}
                   >
                     {label}
@@ -481,7 +481,7 @@ export function AdminSiteSettingsManager({
             {copyTab === "home" && (
               <div className="space-y-3">
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     Hero Eyebrow Badge
                   </span>
                   <input
@@ -496,12 +496,12 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                   />
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     Hero Supporting Subtitle
                   </span>
                   <textarea
@@ -516,13 +516,13 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#102B55]"
+                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#0B192C]"
                   />
                 </label>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                       Primary CTA Button
                     </span>
                     <input
@@ -540,11 +540,11 @@ export function AdminSiteSettingsManager({
                           },
                         }))
                       }
-                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                       Secondary CTA Button
                     </span>
                     <input
@@ -562,15 +562,15 @@ export function AdminSiteSettingsManager({
                           },
                         }))
                       }
-                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                     />
                   </label>
                 </div>
 
-                <div className="rounded-2xl border border-blue-200/80 bg-[#EFF7FF]/60 p-3.5 space-y-2.5">
+                <div className="rounded-2xl border border-blue-200/80 bg-[#EFF6FF]/60 p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#102B55]">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#0B192C]">
                         Job Setu at a Glance (Homepage Numbers)
                       </span>
                       <p className="text-[11px] text-slate-600">
@@ -585,7 +585,7 @@ export function AdminSiteSettingsManager({
                           glance_stats: { ...DEFAULT_GLANCE_STATS },
                         }))
                       }
-                      className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#102B55] hover:border-[#0866F5] hover:text-[#0866F5]"
+                      className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0B192C] hover:border-[#2563EB] hover:text-[#2563EB]"
                     >
                       Reset to Live DB
                     </button>
@@ -601,7 +601,7 @@ export function AdminSiteSettingsManager({
                       ] as const
                     ).map(([field, label]) => (
                       <label key={field} className="block space-y-1">
-                        <span className="text-[10px] font-bold uppercase text-[#102B55]">
+                        <span className="text-[10px] font-bold uppercase text-[#0B192C]">
                           {label}
                         </span>
                         <input
@@ -623,7 +623,7 @@ export function AdminSiteSettingsManager({
                               },
                             }));
                           }}
-                          className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold tabular-nums text-[#102B55]"
+                          className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold tabular-nums text-[#0B192C]"
                         />
                       </label>
                     ))}
@@ -631,7 +631,7 @@ export function AdminSiteSettingsManager({
                 </div>
 
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     Bottom CTA Heading
                   </span>
                   <input
@@ -646,12 +646,12 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                   />
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     Bottom CTA Subtitle
                   </span>
                   <textarea
@@ -666,7 +666,7 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#102B55]"
+                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#0B192C]"
                   />
                 </label>
               </div>
@@ -675,7 +675,7 @@ export function AdminSiteSettingsManager({
             {copyTab === "jobs" && (
               <div className="space-y-3">
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     /jobs Page Heading
                   </span>
                   <input
@@ -690,12 +690,12 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+                    className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
                   />
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     /jobs Page Subtitle
                   </span>
                   <textarea
@@ -710,7 +710,7 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-[#102B55]"
+                    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-[#0B192C]"
                   />
                 </label>
               </div>
@@ -720,7 +720,7 @@ export function AdminSiteSettingsManager({
               <div className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                       Login Badge
                     </span>
                     <input
@@ -735,11 +735,11 @@ export function AdminSiteSettingsManager({
                           },
                         }))
                       }
-                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                    <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                       Login Card Heading
                     </span>
                     <input
@@ -754,13 +754,13 @@ export function AdminSiteSettingsManager({
                           },
                         }))
                       }
-                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                      className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                     />
                   </label>
                 </div>
 
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     Login Subtitle
                   </span>
                   <input
@@ -775,12 +775,12 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                   />
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     Security Box Title
                   </span>
                   <input
@@ -798,12 +798,12 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                    className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                   />
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                  <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                     Security Box Description
                   </span>
                   <textarea
@@ -821,7 +821,7 @@ export function AdminSiteSettingsManager({
                         },
                       }))
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#102B55]"
+                    className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-[#0B192C]"
                   />
                 </label>
               </div>
@@ -830,7 +830,7 @@ export function AdminSiteSettingsManager({
             <button
               type="submit"
               disabled={savingSettings}
-              className="inline-flex items-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0B192C] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB] disabled:opacity-60"
             >
               {savingSettings ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -844,8 +844,8 @@ export function AdminSiteSettingsManager({
           {/* SMTP Test Email */}
           <form onSubmit={handleSendTestEmail} className="surface space-y-4 p-5 sm:p-6">
             <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-[#0866F5]" />
-              <h2 className="text-base font-extrabold text-[#102B55]">
+              <Mail className="h-4 w-4 text-[#2563EB]" />
+              <h2 className="text-base font-extrabold text-[#0B192C]">
                 SMTP Test Email
               </h2>
             </div>
@@ -859,12 +859,12 @@ export function AdminSiteSettingsManager({
                 value={testEmailTo}
                 onChange={(e) => setTestEmailTo(e.target.value)}
                 placeholder="admin@jobsetu.in"
-                className="min-h-[42px] flex-1 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+                className="min-h-[42px] flex-1 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#0B192C]"
               />
               <button
                 type="submit"
                 disabled={sendingTest}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-xs font-bold text-white transition hover:bg-[#0654CC] disabled:opacity-60"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#2563EB] px-5 text-xs font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
               >
                 {sendingTest && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Send Test Email</span>
@@ -876,8 +876,8 @@ export function AdminSiteSettingsManager({
           <div className="surface space-y-3 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <RefreshCw className="h-4 w-4 text-[#0866F5]" />
-                <h2 className="text-base font-extrabold text-[#102B55]">
+                <RefreshCw className="h-4 w-4 text-[#2563EB]" />
+                <h2 className="text-base font-extrabold text-[#0B192C]">
                   Sitemap &amp; Web Cache
                 </h2>
               </div>
@@ -908,12 +908,12 @@ export function AdminSiteSettingsManager({
                   setRegeneratingSitemap(false);
                 }
               }}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-slate-200 bg-white px-5 text-xs font-bold text-[#102B55] transition hover:border-[#0866F5] hover:bg-[#EFF7FF] disabled:opacity-60"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-slate-200 bg-white px-5 text-xs font-bold text-[#0B192C] transition hover:border-[#2563EB] hover:bg-[#EFF6FF] disabled:opacity-60"
             >
               {regeneratingSitemap ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0866F5]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563EB]" />
               ) : (
-                <RefreshCw className="h-3.5 w-3.5 text-[#0866F5]" />
+                <RefreshCw className="h-3.5 w-3.5 text-[#2563EB]" />
               )}
               <span>Regenerate Sitemap &amp; Purge Cache</span>
             </button>
@@ -925,7 +925,7 @@ export function AdminSiteSettingsManager({
       <form onSubmit={handleSavePage} className="surface space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h2 className="text-base font-extrabold text-[#102B55]">
+            <h2 className="text-base font-extrabold text-[#0B192C]">
               Static Pages Editor (/about, /privacy, /terms, /disclaimer, /contact)
             </h2>
             <p className="text-xs text-slate-600">
@@ -941,8 +941,8 @@ export function AdminSiteSettingsManager({
                 onClick={() => handleSelectPage(p.slug)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold capitalize transition ${
                   selectedSlug === p.slug
-                    ? "bg-[#102B55] text-white"
-                    : "border border-slate-200 bg-white text-[#102B55] hover:bg-[#EFF7FF]"
+                    ? "bg-[#0B192C] text-white"
+                    : "border border-slate-200 bg-white text-[#0B192C] hover:bg-[#EFF6FF]"
                 }`}
               >
                 /{p.slug}
@@ -953,7 +953,7 @@ export function AdminSiteSettingsManager({
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               Page Heading (H1) *
             </span>
             <input
@@ -961,36 +961,36 @@ export function AdminSiteSettingsManager({
               required
               value={pageTitle}
               onChange={(e) => setPageTitle(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#0B192C]"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               Eyebrow Badge Label
             </span>
             <input
               type="text"
               value={pageBadgeLabel}
               onChange={(e) => setPageBadgeLabel(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#0B192C]"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               Browser Meta Title
             </span>
             <input
               type="text"
               value={pageMetaTitle}
               onChange={(e) => setPageMetaTitle(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#0B192C]"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               Publish Status
             </span>
             <select
@@ -998,7 +998,7 @@ export function AdminSiteSettingsManager({
               onChange={(e) =>
                 setPageStatus(e.target.value === "draft" ? "draft" : "published")
               }
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
             >
               <option value="published">Published (Live on Website)</option>
               <option value="draft">Draft (Hidden)</option>
@@ -1008,7 +1008,7 @@ export function AdminSiteSettingsManager({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               Intro Subtitle
             </span>
             <input
@@ -1016,31 +1016,31 @@ export function AdminSiteSettingsManager({
               value={pageSubtitle}
               onChange={(e) => setPageSubtitle(e.target.value)}
               placeholder="Displayed directly under the page heading"
-              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#0B192C]"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase text-[#0B192C]">
               SEO Meta Description
             </span>
             <input
               type="text"
               value={pageMetaDesc}
               onChange={(e) => setPageMetaDesc(e.target.value)}
-              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55]"
+              className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#0B192C]"
             />
           </label>
         </div>
 
         {selectedSlug === "contact" && (
-          <div className="rounded-2xl border border-[#DCE6F5] bg-[#EFF7FF]/60 p-4 space-y-3">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#0866F5]">
+          <div className="rounded-2xl border border-[#DCE6F5] bg-[#EFF6FF]/60 p-4 space-y-3">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#2563EB]">
               /contact Page Support Card Fields
             </p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Contact Email (optional override)
                 </span>
                 <input
@@ -1050,12 +1050,12 @@ export function AdminSiteSettingsManager({
                   onChange={(e) =>
                     setContactDetails((c) => ({ ...c, email: e.target.value }))
                   }
-                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                 />
               </label>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Support Phone / Helpline
                 </span>
                 <input
@@ -1065,12 +1065,12 @@ export function AdminSiteSettingsManager({
                   onChange={(e) =>
                     setContactDetails((c) => ({ ...c, phone: e.target.value }))
                   }
-                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                 />
               </label>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Response Time Label
                 </span>
                 <input
@@ -1080,12 +1080,12 @@ export function AdminSiteSettingsManager({
                   onChange={(e) =>
                     setContactDetails((c) => ({ ...c, response_time: e.target.value }))
                   }
-                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                 />
               </label>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Office / Postal Address
                 </span>
                 <input
@@ -1095,7 +1095,7 @@ export function AdminSiteSettingsManager({
                   onChange={(e) =>
                     setContactDetails((c) => ({ ...c, address: e.target.value }))
                   }
-                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#102B55]"
+                  className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-[#0B192C]"
                 />
               </label>
             </div>
@@ -1113,7 +1113,7 @@ export function AdminSiteSettingsManager({
           <button
             type="submit"
             disabled={savingPage || resettingPage}
-            className="inline-flex items-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0B192C] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB] disabled:opacity-60"
           >
             {savingPage ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1127,7 +1127,7 @@ export function AdminSiteSettingsManager({
             type="button"
             disabled={savingPage || resettingPage}
             onClick={() => void handleResetPage()}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-[#102B55] transition hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-[#0B192C] transition hover:bg-slate-50 disabled:opacity-60"
           >
             {resettingPage ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

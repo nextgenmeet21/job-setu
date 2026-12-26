@@ -109,7 +109,7 @@ export default function HubJobsView({
   }, [cfg.queryParam, kind, slug]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white text-[#102B55] pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EFF6FF] via-[#F8FAFC] to-white text-[#0B192C] pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-8">
@@ -122,15 +122,15 @@ export default function HubJobsView({
           ]}
         />
 
-        <section className="relative overflow-hidden rounded-[26px] border border-[#0866F5]/15 bg-white p-6 shadow-xs sm:p-8">
+        <section className="relative overflow-hidden rounded-[26px] border border-[#2563EB]/15 bg-white p-6 shadow-xs sm:p-8">
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5] to-[#12B76A]"
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F97316] via-[#2563EB] to-[#10B981]"
           />
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#0866F5]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
             {cfg.sectionLabel} Hub
           </p>
-          <h1 className="font-display mt-1.5 text-2xl font-extrabold text-[#102B55] sm:text-3xl">
+          <h1 className="font-display mt-1.5 text-2xl font-extrabold text-[#0B192C] sm:text-3xl">
             Government IT Jobs — {title}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
@@ -140,15 +140,15 @@ export default function HubJobsView({
 
         {loading ? (
           <div className="rounded-[24px] border border-slate-200 bg-white p-12 text-center">
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#0866F5]" />
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#2563EB]" />
             <p className="mt-3 text-sm font-semibold text-slate-600">
               Loading notifications for {title}...
             </p>
           </div>
         ) : jobs.length === 0 ? (
           <div className="rounded-[24px] border border-dashed border-slate-200 bg-white p-10 text-center">
-            <BriefcaseBusiness className="mx-auto h-9 w-9 text-[#0866F5]" />
-            <h2 className="font-display mt-3 text-lg font-extrabold text-[#102B55]">
+            <BriefcaseBusiness className="mx-auto h-9 w-9 text-[#2563EB]" />
+            <h2 className="font-display mt-3 text-lg font-extrabold text-[#0B192C]">
               No Active Openings Listed for {title}
             </h2>
             <p className="mt-1.5 text-sm text-slate-600">
@@ -156,7 +156,7 @@ export default function HubJobsView({
             </p>
             <Link
               href="/#latest-jobs"
-              className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-sm font-bold text-white hover:bg-[#0654CC]"
+              className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#2563EB] px-5 text-sm font-bold text-white hover:bg-[#1D4ED8]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Browse All IT Jobs</span>
@@ -174,7 +174,7 @@ export default function HubJobsView({
 
         {relatedHubs.length > 0 && (
           <section className="rounded-[24px] border border-slate-200/80 bg-white p-6">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#102B55]">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#0B192C]">
               Explore More {cfg.sectionLabel}
             </h2>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -182,7 +182,7 @@ export default function HubJobsView({
                 <Link
                   key={hub.slug}
                   href={`${cfg.basePath}/${hub.slug}`}
-                  className="rounded-full border border-slate-200 bg-[#F5F7FA] px-3.5 py-1.5 text-xs font-semibold text-[#102B55] transition hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+                  className="rounded-full border border-slate-200 bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-semibold text-[#0B192C] transition hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
                 >
                   {hub.name}
                 </Link>

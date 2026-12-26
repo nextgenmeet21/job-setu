@@ -156,9 +156,9 @@ export function AdminNotificationsManager({
         <div className="surface p-4">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-600">
             <span>Emails Sent Today</span>
-            <Mail className="h-4 w-4 text-[#0866F5]" />
+            <Mail className="h-4 w-4 text-[#2563EB]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#102B55] tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-[#0B192C] tabular-nums">
             {summary.email_sent.toLocaleString("en-IN")}
           </p>
         </div>
@@ -166,9 +166,9 @@ export function AdminNotificationsManager({
         <div className="surface p-4">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-600">
             <span>Push Sent Today</span>
-            <Bell className="h-4 w-4 text-[#12B76A]" />
+            <Bell className="h-4 w-4 text-[#10B981]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#102B55] tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-[#0B192C] tabular-nums">
             {summary.push_sent.toLocaleString("en-IN")}
           </p>
         </div>
@@ -178,7 +178,7 @@ export function AdminNotificationsManager({
             <span>Delivery Failures Today</span>
             <Users className="h-4 w-4 text-amber-700" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#102B55] tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-[#0B192C] tabular-nums">
             {summary.failed.toLocaleString("en-IN")}
           </p>
         </div>
@@ -187,7 +187,7 @@ export function AdminNotificationsManager({
       {/* Compose Broadcast + History */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.15fr] lg:items-start">
         <form onSubmit={handleSubmit} className="surface space-y-4 p-5 sm:p-6">
-          <h2 className="text-base font-extrabold text-[#102B55]">
+          <h2 className="text-base font-extrabold text-[#0B192C]">
             Compose Broadcast
           </h2>
           <p className="text-xs text-slate-600">
@@ -196,7 +196,7 @@ export function AdminNotificationsManager({
           </p>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-[#0B192C]">
               Title *
             </span>
             <input
@@ -206,12 +206,12 @@ export function AdminNotificationsManager({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., NIC Scientist-B Last Date Extended"
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#102B55] outline-none focus:border-[#0866F5]"
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#0B192C] outline-none focus:border-[#2563EB]"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-[#102B55]">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-[#0B192C]">
               Message *
             </span>
             <textarea
@@ -221,13 +221,13 @@ export function AdminNotificationsManager({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Enter notification message for candidates..."
-              className="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-[#102B55] outline-none focus:border-[#0866F5]"
+              className="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-[#0B192C] outline-none focus:border-[#2563EB]"
             />
           </label>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-[#102B55]">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-[#0B192C]">
                 Preference Category
               </span>
               <select
@@ -237,7 +237,7 @@ export function AdminNotificationsManager({
                     e.target.value as "announcements" | "job_alerts" | "marketing",
                   )
                 }
-                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
               >
                 <option value="announcements">Platform Announcements</option>
                 <option value="job_alerts">Job Match Alerts</option>
@@ -246,7 +246,7 @@ export function AdminNotificationsManager({
             </label>
 
             <label className="block space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-[#102B55]">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-[#0B192C]">
                 Target Audience
               </span>
               <select
@@ -254,7 +254,7 @@ export function AdminNotificationsManager({
                 onChange={(e) =>
                   setAudience(e.target.value === "filtered" ? "filtered" : "all")
                 }
-                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
               >
                 <option value="all">All Active Candidates</option>
                 <option value="filtered">Filtered Segment</option>
@@ -263,7 +263,7 @@ export function AdminNotificationsManager({
           </div>
 
           {audience === "filtered" && (
-            <div className="grid gap-3 rounded-xl border border-slate-200 bg-[#F5F7FA] p-3 sm:grid-cols-3">
+            <div className="grid gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 sm:grid-cols-3">
               <label className="block space-y-1">
                 <span className="text-[10px] font-bold uppercase text-slate-600">
                   Domicile State
@@ -271,7 +271,7 @@ export function AdminNotificationsManager({
                 <select
                   value={stateId}
                   onChange={(e) => setStateId(e.target.value)}
-                  className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-[#102B55]"
+                  className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-[#0B192C]"
                 >
                   <option value="">All States</option>
                   {lookups.states.map((s) => (
@@ -289,7 +289,7 @@ export function AdminNotificationsManager({
                 <select
                   value={degreeId}
                   onChange={(e) => setDegreeId(e.target.value)}
-                  className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-[#102B55]"
+                  className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-[#0B192C]"
                 >
                   <option value="">All Degrees</option>
                   {lookups.degrees.map((d) => (
@@ -307,7 +307,7 @@ export function AdminNotificationsManager({
                 <select
                   value={roleId}
                   onChange={(e) => setRoleId(e.target.value)}
-                  className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-[#102B55]"
+                  className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-[#0B192C]"
                 >
                   <option value="">All Roles</option>
                   {lookups.job_roles.map((r) => (
@@ -321,22 +321,22 @@ export function AdminNotificationsManager({
           )}
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#102B55]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#0B192C]">
               <input
                 type="checkbox"
                 checked={sendEmail}
                 onChange={(e) => setSendEmail(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
+                className="h-4 w-4 rounded border-slate-300 text-[#2563EB]"
               />
               Email
             </label>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#102B55]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#0B192C]">
               <input
                 type="checkbox"
                 checked={sendPush}
                 onChange={(e) => setSendPush(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
+                className="h-4 w-4 rounded border-slate-300 text-[#2563EB]"
               />
               Push (FCM)
             </label>
@@ -345,7 +345,7 @@ export function AdminNotificationsManager({
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex items-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0B192C] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB] disabled:opacity-60"
           >
             {sending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -359,13 +359,13 @@ export function AdminNotificationsManager({
         {/* Delivery History */}
         <section className="surface overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <h2 className="text-sm font-bold text-[#102B55]">
+            <h2 className="text-sm font-bold text-[#0B192C]">
               Broadcast Delivery History
             </h2>
             <button
               type="button"
               onClick={() => void loadHistory()}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#102B55] hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0B192C] hover:bg-slate-50"
             >
               <RefreshCw className="h-3 w-3" />
               Refresh
@@ -385,7 +385,7 @@ export function AdminNotificationsManager({
               {items.map((item) => (
                 <li key={item.id} className="space-y-2 px-5 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-[#102B55]">
+                    <span className="text-sm font-bold text-[#0B192C]">
                       {item.title}
                     </span>
                     <div className="flex items-center gap-2">

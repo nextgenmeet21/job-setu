@@ -40,7 +40,7 @@ export function RotatingWord({
 
   return (
     <span
-      className={`rotating-word inline-block text-[#0866F5] ${
+      className={`rotating-word inline-block text-[#2563EB] ${
         phase === "out" ? "rotating-word-out" : "rotating-word-in"
       } ${className}`}
       aria-live="off"

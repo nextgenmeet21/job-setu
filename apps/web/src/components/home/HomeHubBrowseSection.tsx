@@ -56,7 +56,7 @@ export function HomeHubBrowseSection({
     <section id="browse-hubs" className="bg-white py-14 sm:py-16">
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#0866F5] sm:text-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#2563EB] sm:text-sm">
             <Layers className="h-4 w-4" aria-hidden="true" />
             <span>Quick Hub Directory</span>
           </div>
@@ -79,7 +79,7 @@ export function HomeHubBrowseSection({
                 className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/70 p-6"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-[#0866F5]">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-[#2563EB]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <h3 className="font-display text-lg font-extrabold text-[#0B192C]">
@@ -92,7 +92,7 @@ export function HomeHubBrowseSection({
                     <Link
                       key={item.slug}
                       href={`${group.basePath}/${item.slug}`}
-                      className="rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+                      className="rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
                     >
                       {item.name}
                     </Link>

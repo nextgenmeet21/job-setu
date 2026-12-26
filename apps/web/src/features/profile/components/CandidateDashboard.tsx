@@ -276,7 +276,7 @@ export default function CandidateDashboard() {
         <AmbientBackground />
         <div className="surface w-full max-w-md p-8 text-center">
           <AlertCircle className="mx-auto h-9 w-9 text-red-500" />
-          <h1 className="font-display mt-3 text-xl font-extrabold text-[#102B55]">
+          <h1 className="font-display mt-3 text-xl font-extrabold text-[#0B192C]">
             Unable to Load Dashboard
           </h1>
           <p className="mt-2 text-sm text-slate-600">{error}</p>
@@ -288,13 +288,13 @@ export default function CandidateDashboard() {
                 setIsLoading(true);
                 setReloadNonce((n) => n + 1);
               }}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white transition hover:bg-[#0654CC]"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white transition hover:bg-[#1D4ED8]"
             >
               Retry
             </button>
             <Link
               href="/login?next=dashboard"
-              className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#0B192C] transition hover:bg-slate-50"
             >
               Sign In Again
             </Link>
@@ -330,13 +330,13 @@ export default function CandidateDashboard() {
       <section className="animate-rise surface relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden p-5 sm:p-8">
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]"
+          className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F97316] via-[#2563EB]/30 to-[#10B981]"
         />
         <div className="min-w-0">
-          <h1 className="font-extrabold tracking-tight text-[#102B55] text-3xl leading-[1.1] sm:text-[44px]">
-            {greeting()}, <span className="text-[#0866F5]">{firstName}</span>
+          <h1 className="font-extrabold tracking-tight text-[#0B192C] text-3xl leading-[1.1] sm:text-[44px]">
+            {greeting()}, <span className="text-[#2563EB]">{firstName}</span>
           </h1>
-          <p className="mt-2 text-lg font-extrabold tracking-tight text-[#102B55] sm:text-2xl">
+          <p className="mt-2 text-lg font-extrabold tracking-tight text-[#0B192C] sm:text-2xl">
             Discovering{" "}
             <RotatingWord
               words={["Eligible Jobs", "Govt IT Roles", "PSU Drives", "Deadlines"]}
@@ -365,7 +365,7 @@ export default function CandidateDashboard() {
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 sm:w-auto sm:shrink-0">
           <Link
             href="/profile"
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-5 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2563EB] bg-white/60 px-5 py-2 text-xs font-bold text-[#2563EB] backdrop-blur transition hover:bg-[#2563EB] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             Edit Profile
@@ -395,35 +395,35 @@ export default function CandidateDashboard() {
           <button
             type="button"
             onClick={() => jumpToFeed("matched")}
-            className="group block min-w-0 surface p-3.5 text-left transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5] sm:p-5"
+            className="group block min-w-0 surface p-3.5 text-left transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] sm:p-5"
           >
             <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <span className="min-w-0 max-w-full break-words text-[11px] font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#0866F5] sm:text-xs">
+              <span className="min-w-0 max-w-full break-words text-[11px] font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#2563EB] sm:text-xs">
                 Eligible Jobs
               </span>
               <span
                 aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF7FF] text-[#0866F5]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]"
               >
                 <BriefcaseBusiness className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight text-[#102B55] tabular-nums sm:text-3xl">
+            <div className="mt-3 text-2xl font-bold tracking-tight text-[#0B192C] tabular-nums sm:text-3xl">
               <CountUp value={matchedJobs.length} />
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-slate-600 sm:mt-3 sm:text-xs">
               <span>Matches for your profile</span>
-              <span className="font-semibold text-[#0866F5]">Browse</span>
+              <span className="font-semibold text-[#2563EB]">Browse</span>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => jumpToFeed("latest")}
-            className="group block min-w-0 surface p-3.5 text-left transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5] sm:p-5"
+            className="group block min-w-0 surface p-3.5 text-left transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] sm:p-5"
           >
             <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <span className="min-w-0 max-w-full break-words text-[11px] font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#0866F5] sm:text-xs">
+              <span className="min-w-0 max-w-full break-words text-[11px] font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#2563EB] sm:text-xs">
                 Published Jobs
               </span>
               <span
@@ -433,21 +433,21 @@ export default function CandidateDashboard() {
                 <Building2 className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight text-[#102B55] tabular-nums sm:text-3xl">
+            <div className="mt-3 text-2xl font-bold tracking-tight text-[#0B192C] tabular-nums sm:text-3xl">
               <CountUp value={allJobs.length} />
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-slate-600 tabular-nums sm:mt-3 sm:text-xs">
               <span>{closingSoonJobs.length} closing in 14d</span>
-              <span className="font-semibold text-[#0866F5]">All drives</span>
+              <span className="font-semibold text-[#2563EB]">All drives</span>
             </div>
           </button>
 
           <Link
             href="/saved"
-            className="group block min-w-0 surface p-3.5 text-left transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5] sm:p-5"
+            className="group block min-w-0 surface p-3.5 text-left transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] sm:p-5"
           >
             <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <span className="min-w-0 max-w-full break-words text-[11px] font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#0866F5] sm:text-xs">
+              <span className="min-w-0 max-w-full break-words text-[11px] font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#2563EB] sm:text-xs">
                 Saved Jobs
               </span>
               <span
@@ -457,31 +457,31 @@ export default function CandidateDashboard() {
                 <BookmarkCheck className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight text-[#102B55] tabular-nums sm:text-3xl">
+            <div className="mt-3 text-2xl font-bold tracking-tight text-[#0B192C] tabular-nums sm:text-3xl">
               <CountUp value={savedJobs.length} />
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-slate-600 sm:mt-3 sm:text-xs">
               <span>Bookmarked deadlines</span>
-              <span className="font-semibold text-[#0866F5]">Open</span>
+              <span className="font-semibold text-[#2563EB]">Open</span>
             </div>
           </Link>
 
           <Link
             href="/profile"
-            className="group block min-w-0 surface p-3.5 text-left transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5] sm:p-5"
+            className="group block min-w-0 surface p-3.5 text-left transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] sm:p-5"
           >
             <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <span className="min-w-0 max-w-full break-words text-[11px] font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#0866F5] sm:text-xs">
+              <span className="min-w-0 max-w-full break-words text-[11px] font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#2563EB] sm:text-xs">
                 Profile Strength
               </span>
               <span
                 aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#102B55]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0B192C]"
               >
                 <UserCheck className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight text-[#102B55] tabular-nums sm:text-3xl">
+            <div className="mt-3 text-2xl font-bold tracking-tight text-[#0B192C] tabular-nums sm:text-3xl">
               <CountUp value={profile.completion.percent} />%
             </div>
             <div className="mt-2 space-y-1.5 text-[11px] text-slate-600 sm:mt-3 sm:text-xs">
@@ -494,7 +494,7 @@ export default function CandidateDashboard() {
                 aria-label={`Profile completion ${profile.completion.percent}%`}
               >
                 <div
-                  className="h-full rounded-full bg-[#12B76A]"
+                  className="h-full rounded-full bg-[#10B981]"
                   style={{ width: `${Math.min(100, profile.completion.percent)}%` }}
                 />
               </div>
@@ -502,7 +502,7 @@ export default function CandidateDashboard() {
                 <span className="font-semibold text-emerald-700">
                   {checklistDone} of {checklist.length} done
                 </span>
-                <span className="font-semibold text-[#0866F5]">Update</span>
+                <span className="font-semibold text-[#2563EB]">Update</span>
               </div>
             </div>
           </Link>
@@ -531,7 +531,7 @@ export default function CandidateDashboard() {
               />
               <h2
                 id="needs-attention-heading"
-                className="text-sm font-bold text-[#102B55]"
+                className="text-sm font-bold text-[#0B192C]"
               >
                 Needs attention
               </h2>
@@ -576,7 +576,7 @@ export default function CandidateDashboard() {
                       />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-semibold text-[#102B55] sm:text-sm">
+                          <span className="text-xs font-semibold text-[#0B192C] sm:text-sm">
                             Complete {stepLabels[missingSteps[0]]}
                           </span>
                           <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
@@ -609,7 +609,7 @@ export default function CandidateDashboard() {
                       />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-semibold text-[#102B55] sm:text-sm">
+                          <span className="text-xs font-semibold text-[#0B192C] sm:text-sm">
                             Eligible drives closing within 14 days
                           </span>
                           <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
@@ -622,7 +622,7 @@ export default function CandidateDashboard() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#102B55] tabular-nums">
+                      <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#0B192C] tabular-nums">
                         {closingSoonJobs.length}
                       </span>
                       <ArrowRight
@@ -645,12 +645,12 @@ export default function CandidateDashboard() {
         >
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div className="flex items-center gap-2">
-              <UserCheck className="h-4 w-4 text-[#0866F5]" aria-hidden="true" />
-              <h2 id="checklist-heading" className="text-sm font-bold text-[#102B55]">
+              <UserCheck className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+              <h2 id="checklist-heading" className="text-sm font-bold text-[#0B192C]">
                 Profile checklist
               </h2>
             </div>
-            <span className="text-xs font-bold text-[#102B55] tabular-nums">
+            <span className="text-xs font-bold text-[#0B192C] tabular-nums">
               {checklistDone} / {checklist.length} done
             </span>
           </div>
@@ -661,9 +661,9 @@ export default function CandidateDashboard() {
                 key={item.label}
                 className="flex items-center justify-between gap-3 px-5 py-3 text-xs hover:bg-slate-50/70"
               >
-                <span className="flex min-w-0 items-center gap-2.5 font-medium text-[#102B55]">
+                <span className="flex min-w-0 items-center gap-2.5 font-medium text-[#0B192C]">
                   {item.done ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#12B76A]" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
                   ) : (
                     <Circle className="h-4 w-4 shrink-0 text-slate-300" />
                   )}
@@ -676,7 +676,7 @@ export default function CandidateDashboard() {
                 ) : (
                   <Link
                     href={item.href}
-                    className="shrink-0 text-xs font-semibold text-[#0866F5] hover:underline"
+                    className="shrink-0 text-xs font-semibold text-[#2563EB] hover:underline"
                   >
                     Add
                   </Link>
@@ -695,10 +695,10 @@ export default function CandidateDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div className="flex items-center gap-2">
               <BriefcaseBusiness
-                className="h-4 w-4 text-[#0866F5]"
+                className="h-4 w-4 text-[#2563EB]"
                 aria-hidden="true"
               />
-              <h2 id="jobs-feed-heading" className="text-sm font-bold text-[#102B55]">
+              <h2 id="jobs-feed-heading" className="text-sm font-bold text-[#0B192C]">
                 Jobs For You
               </h2>
             </div>
@@ -717,8 +717,8 @@ export default function CandidateDashboard() {
                   onClick={() => setFeedTab(key)}
                   className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
                     feedTab === key
-                      ? "bg-[#102B55] text-white"
-                      : "border border-slate-200 bg-white text-[#102B55] hover:bg-[#EFF7FF]"
+                      ? "bg-[#0B192C] text-white"
+                      : "border border-slate-200 bg-white text-[#0B192C] hover:bg-[#EFF6FF]"
                   }`}
                 >
                   {label}
@@ -731,7 +731,7 @@ export default function CandidateDashboard() {
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
-              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-[#102B55] transition hover:bg-slate-50"
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-[#0B192C] transition hover:bg-slate-50"
               aria-expanded={filtersOpen}
             >
               <span>Filters</span>
@@ -747,7 +747,7 @@ export default function CandidateDashboard() {
                 <select
                   value={orgTypeFilter}
                   onChange={(e) => setOrgTypeFilter(e.target.value)}
-                  className="min-h-[32px] rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#102B55]"
+                  className="min-h-[32px] rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#0B192C]"
                   aria-label="Filter by organisation type"
                 >
                   <option value="all">Org Type: All</option>
@@ -764,7 +764,7 @@ export default function CandidateDashboard() {
                       e.target.value === "any" ? null : Number(e.target.value),
                     )
                   }
-                  className="min-h-[32px] rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#102B55]"
+                  className="min-h-[32px] rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#0B192C]"
                   aria-label="Filter by closing window"
                 >
                   <option value="any">Closing: Any time</option>
@@ -777,7 +777,7 @@ export default function CandidateDashboard() {
                   onChange={(e) =>
                     setSortMode(e.target.value === "vacancies" ? "vacancies" : "closing")
                   }
-                  className="min-h-[32px] rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#102B55]"
+                  className="min-h-[32px] rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#0B192C]"
                   aria-label="Sort jobs"
                 >
                   <option value="closing">Sort: Closing Soon</option>
@@ -790,7 +790,7 @@ export default function CandidateDashboard() {
                       setOrgTypeFilter("all");
                       setClosingWithin(null);
                     }}
-                    className="min-h-[32px] px-2 text-xs font-bold text-[#0866F5] hover:underline"
+                    className="min-h-[32px] px-2 text-xs font-bold text-[#2563EB] hover:underline"
                   >
                     Clear
                   </button>
@@ -808,10 +808,10 @@ export default function CandidateDashboard() {
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-7 text-center">
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EFF7FF] text-[#0866F5]">
+                <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
                   <Building2 className="h-6 w-6" />
                 </div>
-                <h3 className="font-display mt-3 text-base font-extrabold text-[#102B55]">
+                <h3 className="font-display mt-3 text-base font-extrabold text-[#0B192C]">
                   {feedTab === "saved"
                     ? "No Saved Jobs Yet"
                     : feedTab === "matched"
@@ -830,14 +830,14 @@ export default function CandidateDashboard() {
                     <button
                       type="button"
                       onClick={() => setFeedTab("latest")}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#102B55] px-4 text-xs font-bold text-white transition hover:bg-[#0866F5]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B192C] px-4 text-xs font-bold text-white transition hover:bg-[#2563EB]"
                     >
                       <span>Show All Active Jobs ({allJobs.length})</span>
                     </button>
                   )}
                   <Link
                     href="/profile"
-                    className="inline-flex min-h-[38px] items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-[#102B55] transition hover:bg-slate-50"
+                    className="inline-flex min-h-[38px] items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-[#0B192C] transition hover:bg-slate-50"
                   >
                     Review Profile Rules
                   </Link>
@@ -855,10 +855,10 @@ export default function CandidateDashboard() {
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 text-[#FF8A00]" aria-hidden="true" />
+              <Bell className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
               <h2
                 id="closing-alerts-heading"
-                className="text-sm font-bold text-[#102B55]"
+                className="text-sm font-bold text-[#0B192C]"
               >
                 Closing soon alerts
               </h2>
@@ -866,7 +866,7 @@ export default function CandidateDashboard() {
             <button
               type="button"
               onClick={() => jumpToFeed("latest")}
-              className="text-xs font-semibold text-[#0866F5] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+              className="text-xs font-semibold text-[#2563EB] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
             >
               All jobs
             </button>
@@ -885,11 +885,11 @@ export default function CandidateDashboard() {
                     className="flex items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-slate-50/70"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#EFF7FF] text-[#0866F5]">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
                         <CalendarClock className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 space-y-0.5">
-                        <div className="truncate text-xs font-semibold text-[#102B55]">
+                        <div className="truncate text-xs font-semibold text-[#0B192C]">
                           {job.title}
                         </div>
                         <div className="truncate text-[11px] text-slate-600">

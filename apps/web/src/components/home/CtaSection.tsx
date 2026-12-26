@@ -20,10 +20,10 @@ export function CtaSection() {
   return (
     <section
       id="create-account"
-      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F6FAFF] to-[#EFF7FF] py-12 sm:py-16"
+      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F6FAFF] to-[#EFF6FF] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
-        <div className="relative overflow-hidden rounded-3xl border border-blue-200/90 bg-white p-7 shadow-[0_28px_65px_-30px_rgba(16,43,85,0.2)] sm:p-10 lg:p-14">
+        <div className="relative overflow-hidden rounded-3xl border border-blue-200/90 bg-white p-7 shadow-[0_28px_65px_-30px_rgba(11,25,44,0.2)] sm:p-10 lg:p-14">
           {/* Subtle Architectural Grid & Soft Blue Ambient Corner */}
           <div
             aria-hidden="true"
@@ -31,18 +31,18 @@ export function CtaSection() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#0866F5]/10 blur-3xl"
+            className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#2563EB]/10 blur-3xl"
           />
 
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
             {/* Left Content */}
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#0866F5]/20 bg-[#EFF7FF] px-4 py-1.5 text-xs font-bold text-[#0866F5] sm:text-sm">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-4 py-1.5 text-xs font-bold text-[#2563EB] sm:text-sm">
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
                 <span>Start Your Public Sector Tech Journey</span>
               </span>
 
-              <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-[#102B55] sm:text-4xl lg:text-[46px]">
+              <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-[#0B192C] sm:text-4xl lg:text-[46px]">
                 {homeCopy.cta_heading}
               </h2>
 
@@ -54,7 +54,7 @@ export function CtaSection() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   href={portalHref}
-                  className="group/btn inline-flex h-12.5 items-center justify-center gap-2.5 rounded-full bg-[#0866F5] px-7 text-sm font-bold text-white shadow-[0_12px_26px_-8px_rgba(8,102,245,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_16px_30px_-8px_rgba(8,102,245,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2 sm:text-base"
+                  className="group/btn inline-flex h-12.5 items-center justify-center gap-2.5 rounded-full bg-[#2563EB] px-7 text-sm font-bold text-white shadow-[0_12px_26px_-8px_rgba(37,99,235,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:shadow-[0_16px_30px_-8px_rgba(37,99,235,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:text-base"
                 >
                   <span>
                     {authUser
@@ -72,24 +72,24 @@ export function CtaSection() {
 
                 <a
                   href="#latest-jobs"
-                  className="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-[#D4E4FA] bg-white px-7 text-sm font-bold text-[#102B55] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2 sm:text-base"
+                  className="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-[#D4E4FA] bg-white px-7 text-sm font-bold text-[#0B192C] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:text-base"
                 >
                   <Compass className="h-4 w-4" aria-hidden="true" />
                   <span>Explore All Jobs</span>
                 </a>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-slate-200/80 pt-6 text-xs font-bold text-[#102B55] sm:text-sm">
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-slate-200/80 pt-6 text-xs font-bold text-[#0B192C] sm:text-sm">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#12B76A]" aria-hidden="true" />
+                  <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
                   100% Free Forever
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-[#0866F5]" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
                   Official Portal Links
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <LockKeyhole className="h-4 w-4 text-[#FF8A00]" aria-hidden="true" />
+                  <LockKeyhole className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
                   DPDP Privacy Protected
                 </span>
               </div>
@@ -97,7 +97,7 @@ export function CtaSection() {
 
             {/* Right Illustration */}
             <div className="mx-auto w-full max-w-[460px]">
-              <div className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-[#EFF7FF] via-white to-[#E6F1FF] p-5 shadow-xs">
+              <div className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-[#EFF6FF] via-white to-[#E6F1FF] p-5 shadow-xs">
                 <Image
                   src="/job-career-illustration.png"
                   alt="Candidate profile and government IT career discovery illustration"

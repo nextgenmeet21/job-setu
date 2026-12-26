@@ -15,9 +15,9 @@ import {
 type Notice = { type: "ok" | "err"; text: string } | null;
 
 const inputCls =
-  "w-full px-3.5 py-2.5 text-base sm:text-sm text-[#102B55] outline-none";
+  "w-full px-3.5 py-2.5 text-base sm:text-sm text-[#0B192C] outline-none";
 const buttonCls =
-  "inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#102B55] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5] disabled:opacity-60";
+  "inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#0B192C] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB] disabled:opacity-60";
 const cardCls =
   "space-y-4 surface p-5 sm:p-6 shadow-xs";
 
@@ -64,7 +64,7 @@ function Field({
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#102B55]"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0B192C]"
           >
             {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -123,7 +123,7 @@ function TwoFactorCard({
 
   return (
     <form onSubmit={submit} className={`${cardCls} lg:col-span-2`}>
-      <h2 className="text-lg font-extrabold text-[#102B55]">Two-factor authentication</h2>
+      <h2 className="text-lg font-extrabold text-[#0B192C]">Two-factor authentication</h2>
       <p className="text-sm text-slate-600">
         {enabled
           ? "On. Signing in needs a code from your authenticator app."
@@ -136,10 +136,10 @@ function TwoFactorCard({
             In Google Authenticator or a similar app, add an account with this setup key
             (time based), then enter the 6-digit code it shows.
           </p>
-          <code className="block select-all break-all rounded-[14px] border border-slate-300/60 bg-slate-100/70 px-3.5 py-2.5 text-sm text-[#102B55]">
+          <code className="block select-all break-all rounded-[14px] border border-slate-300/60 bg-slate-100/70 px-3.5 py-2.5 text-sm text-[#0B192C]">
             {setup.secret}
           </code>
-          <a href={setup.otpauth_url} className="inline-block text-xs font-bold text-[#0866F5] underline">
+          <a href={setup.otpauth_url} className="inline-block text-xs font-bold text-[#2563EB] underline">
             Open in authenticator app on this device
           </a>
           <Field label="6-digit code" type="text" inputMode="numeric" autoComplete="one-time-code"
@@ -239,11 +239,11 @@ export function AdminProfileSettings({
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
       <form onSubmit={saveProfile} className={cardCls}>
-        <h2 className="text-lg font-extrabold text-[#102B55]">Account details</h2>
+        <h2 className="text-lg font-extrabold text-[#0B192C]">Account details</h2>
         <div className="flex justify-center py-2">
           <span
             aria-hidden="true"
-            className="grid h-24 w-24 place-items-center rounded-full bg-[#102B55] text-4xl font-extrabold text-white shadow-[0_14px_30px_-14px_rgba(16,43,85,0.7)]"
+            className="grid h-24 w-24 place-items-center rounded-full bg-[#0B192C] text-4xl font-extrabold text-white shadow-[0_14px_30px_-14px_rgba(11,25,44,0.7)]"
           >
             {(name.trim() || email).charAt(0).toUpperCase()}
           </span>
@@ -254,10 +254,10 @@ export function AdminProfileSettings({
           onChange={(e) => setEmail(e.target.value)} />
         <div className="space-y-1.5">
           <span className="text-[11px] font-bold uppercase tracking-wide text-slate-600">Role</span>
-          <div className="flex items-center justify-between rounded-[14px] border border-slate-300/60 bg-slate-100/70 px-3.5 py-2.5 text-sm text-[#102B55]">
+          <div className="flex items-center justify-between rounded-[14px] border border-slate-300/60 bg-slate-100/70 px-3.5 py-2.5 text-sm text-[#0B192C]">
             <span>Super Administrator</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#0866F5]" aria-hidden="true" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
               Super Admin
             </span>
           </div>
@@ -270,7 +270,7 @@ export function AdminProfileSettings({
       </form>
 
       <form onSubmit={savePassword} className={cardCls}>
-        <h2 className="text-lg font-extrabold text-[#102B55]">Change password</h2>
+        <h2 className="text-lg font-extrabold text-[#0B192C]">Change password</h2>
         <Field label="Current password" type="password" value={current} autoComplete="current-password"
           onChange={(e) => setCurrent(e.target.value)} />
         <Field label="New password" type="password" value={next} autoComplete="new-password" maxLength={128}

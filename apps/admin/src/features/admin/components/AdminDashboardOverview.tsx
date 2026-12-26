@@ -120,10 +120,10 @@ function StatCardLink({
           onNavigate(href);
         }
       }}
-      className="group block min-w-0 surface p-3.5 sm:p-5 transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+      className="group block min-w-0 surface p-3.5 sm:p-5 transition duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
     >
       <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <span className="min-w-0 max-w-full break-words text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#0866F5]">
+        <span className="min-w-0 max-w-full break-words text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-600 group-hover:text-[#2563EB]">
           {title}
         </span>
         <span
@@ -133,7 +133,7 @@ function StatCardLink({
           {icon}
         </span>
       </div>
-      <div className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[#102B55] tabular-nums">
+      <div className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[#0B192C] tabular-nums">
         <CountUp value={value} />
       </div>
       <div className="mt-2 sm:mt-3 text-[11px] sm:text-xs text-slate-600">{footer}</div>
@@ -167,7 +167,7 @@ export function AdminDashboardOverview({
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-red-200 bg-red-50 p-6 text-[#102B55]"
+        className="rounded-2xl border border-red-200 bg-red-50 p-6 text-[#0B192C]"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -310,7 +310,7 @@ export function AdminDashboardOverview({
             title="Candidates"
             value={candidatesTotal}
             icon={<Users className="h-4 w-4" />}
-            iconToneClass="bg-[#EFF7FF] text-[#0866F5]"
+            iconToneClass="bg-[#EFF6FF] text-[#2563EB]"
             footer={
               candidatesTotal < 10 ? (
                 <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -332,7 +332,7 @@ export function AdminDashboardOverview({
                     aria-label={`Onboarding completion ${onboardingPct}%`}
                   >
                     <div
-                      className="h-full rounded-full bg-[#12B76A]"
+                      className="h-full rounded-full bg-[#10B981]"
                       style={{ width: `${Math.min(100, onboardingPct)}%` }}
                     />
                   </div>
@@ -372,7 +372,7 @@ export function AdminDashboardOverview({
             footer={
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <span>Central, State, PSU &amp; Banks</span>
-                <span className="font-semibold text-[#0866F5]">Browse</span>
+                <span className="font-semibold text-[#2563EB]">Browse</span>
               </div>
             }
           />
@@ -383,11 +383,11 @@ export function AdminDashboardOverview({
             title="Master Data"
             value={dashboard.master_total ?? masterTotalFallback}
             icon={<Database className="h-4 w-4" />}
-            iconToneClass="bg-slate-100 text-[#102B55]"
+            iconToneClass="bg-slate-100 text-[#0B192C]"
             footer={
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <span>10 active taxonomies</span>
-                <span className="font-semibold text-[#0866F5]">Manage</span>
+                <span className="font-semibold text-[#2563EB]">Manage</span>
               </div>
             }
           />
@@ -410,7 +410,7 @@ export function AdminDashboardOverview({
             />
             <h2
               id="needs-attention-heading"
-              className="text-sm font-bold text-[#102B55]"
+              className="text-sm font-bold text-[#0B192C]"
             >
               Needs attention
             </h2>
@@ -453,13 +453,13 @@ export function AdminDashboardOverview({
                       onNavigateUrl(row.href);
                     }
                   }}
-                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-5 py-3.5 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0866F5]"
+                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-5 py-3.5 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2563EB]"
                 >
                   <div className="flex items-start sm:items-center gap-3 min-w-0">
                     <span className="mt-0.5 sm:mt-0 shrink-0">{row.icon}</span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs sm:text-sm font-semibold text-[#102B55]">
+                        <span className="text-xs sm:text-sm font-semibold text-[#0B192C]">
                           {row.label}
                         </span>
                         <span
@@ -472,7 +472,7 @@ export function AdminDashboardOverview({
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                    <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#102B55] tabular-nums">
+                    <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#0B192C] tabular-nums">
                       {row.count.toLocaleString("en-IN")}
                     </span>
                     <ArrowRight
@@ -494,17 +494,17 @@ export function AdminDashboardOverview({
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <div className="flex items-center gap-2">
                 <TrendingUp
-                  className="h-4 w-4 text-[#0866F5]"
+                  className="h-4 w-4 text-[#2563EB]"
                   aria-hidden="true"
                 />
                 <h2
                   id="signups-30d-heading"
-                  className="text-sm font-bold text-[#102B55]"
+                  className="text-sm font-bold text-[#0B192C]"
                 >
                   Candidate signups (30d)
                 </h2>
               </div>
-              <span className="text-sm font-bold text-[#102B55] tabular-nums">
+              <span className="text-sm font-bold text-[#0B192C] tabular-nums">
                 {dashboard.candidates.new_30d.toLocaleString("en-IN")}
               </span>
             </div>
@@ -534,7 +534,7 @@ export function AdminDashboardOverview({
                         )}`}
                         className={`animate-bar flex-1 rounded-t-sm transition-colors ${
                           point.count > 0
-                            ? "bg-[#0866F5] hover:bg-[#0654CC]"
+                            ? "bg-[#2563EB] hover:bg-[#1D4ED8]"
                             : "bg-slate-200"
                         }`}
                         style={{ height: `${heightPct}%` }}
@@ -561,12 +561,12 @@ export function AdminDashboardOverview({
           <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <Activity
-                className="h-4 w-4 text-[#0866F5]"
+                className="h-4 w-4 text-[#2563EB]"
                 aria-hidden="true"
               />
               <h2
                 id="recent-activity-heading"
-                className="text-sm font-bold text-[#102B55]"
+                className="text-sm font-bold text-[#0B192C]"
               >
                 Recent activity
               </h2>
@@ -579,7 +579,7 @@ export function AdminDashboardOverview({
                   onNavigateUrl("/?tab=activity");
                 }
               }}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0866F5] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
             >
               View all <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -608,7 +608,7 @@ export function AdminDashboardOverview({
                         {badge.label}
                       </span>
                       <div className="min-w-0 space-y-1">
-                        <div className="text-xs sm:text-[13px] font-medium text-[#102B55] break-words">
+                        <div className="text-xs sm:text-[13px] font-medium text-[#0B192C] break-words">
                           {item.description || item.action}
                         </div>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600">
@@ -657,12 +657,12 @@ export function AdminDashboardOverview({
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <BookmarkCheck
-                  className="h-4 w-4 text-[#12B76A]"
+                  className="h-4 w-4 text-[#10B981]"
                   aria-hidden="true"
                 />
                 <h2
                   id="most-saved-heading"
-                  className="text-sm font-bold text-[#102B55]"
+                  className="text-sm font-bold text-[#0B192C]"
                 >
                   Most saved jobs
                 </h2>
@@ -675,7 +675,7 @@ export function AdminDashboardOverview({
                     onNavigateUrl("/?tab=jobs");
                   }
                 }}
-                className="text-xs font-semibold text-[#0866F5] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+                className="text-xs font-semibold text-[#2563EB] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
               >
                 All jobs
               </Link>
@@ -695,7 +695,7 @@ export function AdminDashboardOverview({
                       className="flex items-center justify-between gap-3 px-5 py-3.5"
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <div className="truncate text-xs font-semibold text-[#102B55]">
+                        <div className="truncate text-xs font-semibold text-[#0B192C]">
                           {job.title}
                         </div>
                         <div className="text-[11px] text-slate-600">
@@ -720,7 +720,7 @@ export function AdminDashboardOverview({
                           <span className="capitalize">{job.status}</span>
                         </div>
                       </div>
-                      <span className="shrink-0 rounded-full border border-blue-200 bg-[#EFF7FF] px-2.5 py-0.5 text-[11px] font-bold text-[#0866F5] tabular-nums">
+                      <span className="shrink-0 rounded-full border border-blue-200 bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#2563EB] tabular-nums">
                         {pluralize(job.saves, "save")}
                       </span>
                     </li>
@@ -737,7 +737,7 @@ export function AdminDashboardOverview({
             <div className="flex items-center justify-between gap-2">
               <h2
                 id="notifications-today-heading"
-                className="text-sm font-bold text-[#102B55]"
+                className="text-sm font-bold text-[#0B192C]"
               >
                 Notifications Today (IST)
               </h2>
@@ -749,14 +749,14 @@ export function AdminDashboardOverview({
                     onNavigateUrl("/?tab=notifications");
                   }
                 }}
-                className="text-xs font-semibold text-[#0866F5] hover:underline"
+                className="text-xs font-semibold text-[#2563EB] hover:underline"
               >
                 Broadcasts
               </Link>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-[#EFF7FF] px-2 py-2.5">
-                <div className="text-lg font-bold text-[#102B55] tabular-nums">
+              <div className="rounded-xl bg-[#EFF6FF] px-2 py-2.5">
+                <div className="text-lg font-bold text-[#0B192C] tabular-nums">
                   {notificationsToday.email_sent.toLocaleString("en-IN")}
                 </div>
                 <div className="text-[11px] font-medium text-slate-600">

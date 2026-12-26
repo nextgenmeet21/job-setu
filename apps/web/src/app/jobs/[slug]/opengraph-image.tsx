@@ -60,7 +60,7 @@ export default async function JobOpenGraphImage({
           justifyContent: "space-between",
           width: "100%",
           height: "100%",
-          background: "linear-gradient(135deg, #102B55 0%, #0D1F3F 60%, #0866F5 100%)",
+          background: "linear-gradient(135deg, #0B192C 0%, #0D1F3F 60%, #2563EB 100%)",
           color: "#FFFFFF",
           padding: "56px 64px",
           fontFamily: "sans-serif",

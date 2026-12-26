@@ -59,8 +59,8 @@ export default function SavedJobsView() {
       <div className="relative flex min-h-dvh items-center justify-center px-4">
         <AmbientBackground />
         <div className="surface w-full max-w-md p-14 text-center">
-          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
-          <p className="mt-4 text-sm font-bold text-[#102B55]">
+          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#2563EB]" />
+          <p className="mt-4 text-sm font-bold text-[#0B192C]">
             Loading your saved jobs...
           </p>
         </div>
@@ -79,14 +79,14 @@ export default function SavedJobsView() {
         <section className="animate-rise surface relative isolate overflow-hidden p-4 sm:p-6">
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]"
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F97316] via-[#2563EB]/30 to-[#10B981]"
           />
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0866F5]">
+              <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
                 Job Setu Candidate
               </p>
-              <h1 className="text-xl font-extrabold tracking-tight text-[#102B55] sm:text-[26px]">
+              <h1 className="text-xl font-extrabold tracking-tight text-[#0B192C] sm:text-[26px]">
                 Saved Government IT Jobs
               </h1>
               <p className="mt-1.5 text-xs text-slate-600 sm:text-[13px]">
@@ -97,15 +97,15 @@ export default function SavedJobsView() {
             <SmartBackButton
               fallbackHref="/dashboard"
               label="Back"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#2563EB] bg-white/60 px-4 py-2 text-xs font-bold text-[#2563EB] backdrop-blur transition hover:bg-[#2563EB] hover:text-white"
             />
           </div>
         </section>
 
         {jobs.length === 0 ? (
           <div className="rounded-[26px] border border-dashed border-slate-200 bg-white p-12 text-center shadow-xs">
-            <Bookmark className="mx-auto h-10 w-10 text-[#0866F5]" />
-            <h2 className="font-display mt-3 text-xl font-extrabold text-[#102B55]">
+            <Bookmark className="mx-auto h-10 w-10 text-[#2563EB]" />
+            <h2 className="font-display mt-3 text-xl font-extrabold text-[#0B192C]">
               No Saved Jobs Yet
             </h2>
             <p className="mt-2 text-sm text-slate-600">
@@ -113,7 +113,7 @@ export default function SavedJobsView() {
             </p>
             <Link
               href="/dashboard/jobs"
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white"
             >
               Browse Latest Jobs
             </Link>

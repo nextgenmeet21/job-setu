@@ -85,7 +85,7 @@ export default function JobDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-[#F5F7FA] text-sm font-bold text-[#102B55]">
+        <div className="flex min-h-dvh items-center justify-center bg-[#F8FAFC] text-sm font-bold text-[#0B192C]">
           Loading notification...
         </div>
       }

@@ -39,10 +39,10 @@ import {
 } from "@/features/profile/services/profile.service";
 
 export const STEP_INPUT_CLASS =
-  "min-h-[46px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-[#102B55] placeholder:text-slate-400 transition focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10";
+  "min-h-[46px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-[#0B192C] placeholder:text-slate-400 transition focus:border-[#2563EB] focus:outline-none focus:ring-4 focus:ring-[#2563EB]/10";
 
 export const STEP_LABEL_CLASS =
-  "mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#102B55]";
+  "mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#0B192C]";
 
 export function getErrorMessage(error: unknown): string {
   if (error instanceof AuthApiError) {
@@ -67,11 +67,11 @@ export function StepHeader({
 }) {
   return (
     <div className="mb-6 border-b border-slate-100 pb-5">
-      <div className="inline-flex items-center gap-2 rounded-full border border-[#0866F5]/15 bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5]">
+      <div className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/15 bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]">
         {icon}
         <span>{badge}</span>
       </div>
-      <h2 className="font-display mt-3 text-xl font-extrabold tracking-tight text-[#102B55] sm:text-2xl">
+      <h2 className="font-display mt-3 text-xl font-extrabold tracking-tight text-[#0B192C] sm:text-2xl">
         {title}
       </h2>
       <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
@@ -103,7 +103,7 @@ export function FormAlert({
       role="status"
       className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-emerald-800 sm:text-sm"
     >
-      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#12B76A]" aria-hidden="true" />
+      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
       <span>{success}</span>
     </div>
   );
@@ -129,7 +129,7 @@ export function PrimaryActionPill({
       type={type}
       onClick={onClick}
       disabled={isLoading || disabled}
-      className="group/btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_12px_24px_-6px_rgba(8,102,245,0.5)] active:translate-y-0 active:scale-[0.98] disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
+      className="group/btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:shadow-[0_12px_24px_-6px_rgba(37,99,235,0.5)] active:translate-y-0 active:scale-[0.98] disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
     >
       {isLoading ? (
         <>
@@ -269,7 +269,7 @@ export function BasicStepForm({
                 onClick={() => setGender(g)}
                 className={`min-h-[46px] rounded-xl border text-xs font-bold capitalize transition sm:text-sm ${
                   gender === g
-                    ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5] ring-2 ring-[#0866F5]/15"
+                    ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] ring-2 ring-[#2563EB]/15"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                 }`}
               >
@@ -331,7 +331,7 @@ export function BasicStepForm({
             Mobile Number (Optional)
           </label>
           <div className="flex items-center gap-2">
-            <span className="inline-flex min-h-[46px] items-center rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-sm font-bold text-[#102B55]">
+            <span className="inline-flex min-h-[46px] items-center rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 text-sm font-bold text-[#0B192C]">
               +91
             </span>
             <input
@@ -436,15 +436,15 @@ export function CategoryStepForm({
                   onClick={() => setCategoryId(cat.id)}
                   className={`flex min-h-[54px] items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
                     selected
-                      ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5] ring-2 ring-[#0866F5]/15"
-                      : "border-slate-200 bg-white text-[#102B55] hover:border-slate-300"
+                      ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] ring-2 ring-[#2563EB]/15"
+                      : "border-slate-200 bg-white text-[#0B192C] hover:border-slate-300"
                   }`}
                 >
                   <div>
                     <p className="text-sm font-bold">{cat.name}</p>
                     <p className="text-[11px] font-semibold text-slate-500">{cat.code}</p>
                   </div>
-                  {selected && <Check className="h-4 w-4 text-[#0866F5]" />}
+                  {selected && <Check className="h-4 w-4 text-[#2563EB]" />}
                 </button>
               );
             })}
@@ -452,8 +452,8 @@ export function CategoryStepForm({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-[#F5F7FA]/70 p-4">
-            <p className="text-sm font-bold text-[#102B55]">
+          <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC]/70 p-4">
+            <p className="text-sm font-bold text-[#0B192C]">
               Person with Benchmark Disability (PwBD)?
             </p>
             <p className="mt-0.5 text-xs text-slate-500">
@@ -473,7 +473,7 @@ export function CategoryStepForm({
                   }}
                   className={`min-h-[44px] rounded-xl border text-sm font-bold transition ${
                     isPwbd === opt.val
-                      ? "border-[#0866F5] bg-white text-[#0866F5] shadow-xs"
+                      ? "border-[#2563EB] bg-white text-[#2563EB] shadow-xs"
                       : "border-slate-200 bg-white/60 text-slate-600"
                   }`}
                 >
@@ -498,8 +498,8 @@ export function CategoryStepForm({
             )}
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-[#F5F7FA]/70 p-4">
-            <p className="text-sm font-bold text-[#102B55]">Ex-Serviceman (ESM)?</p>
+          <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC]/70 p-4">
+            <p className="text-sm font-bold text-[#0B192C]">Ex-Serviceman (ESM)?</p>
             <p className="mt-0.5 text-xs text-slate-500">
               Applies defence service age relaxation where applicable.
             </p>
@@ -514,7 +514,7 @@ export function CategoryStepForm({
                   onClick={() => setIsExServiceman(opt.val)}
                   className={`min-h-[44px] rounded-xl border text-sm font-bold transition ${
                     isExServiceman === opt.val
-                      ? "border-[#0866F5] bg-white text-[#0866F5] shadow-xs"
+                      ? "border-[#2563EB] bg-white text-[#2563EB] shadow-xs"
                       : "border-slate-200 bg-white/60 text-slate-600"
                   }`}
                 >
@@ -531,7 +531,7 @@ export function CategoryStepForm({
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#0B192C] transition hover:bg-slate-50"
           >
             Back
           </button>
@@ -655,20 +655,20 @@ export function EducationStepForm({
           {profile.educations.map((ed) => (
             <div
               key={ed.id}
-              className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-[#EFF7FF]/55 p-4"
+              className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-[#EFF6FF]/55 p-4"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#102B55] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                  <span className="rounded-full bg-[#0B192C] px-2.5 py-0.5 text-[11px] font-bold text-white">
                     {ed.level}
                   </span>
                   {ed.degree_id && (
-                    <span className="text-sm font-bold text-[#102B55]">
+                    <span className="text-sm font-bold text-[#0B192C]">
                       {degreeMap.get(ed.degree_id) ?? "Degree"}
                     </span>
                   )}
                   {ed.specialisation_id && (
-                    <span className="text-xs font-semibold text-[#0866F5]">
+                    <span className="text-xs font-semibold text-[#2563EB]">
                       • {specMap.get(ed.specialisation_id)}
                     </span>
                   )}
@@ -702,10 +702,10 @@ export function EducationStepForm({
       {/* Add Qualification Form */}
       <form
         onSubmit={handleAdd}
-        className="rounded-2xl border border-slate-200 bg-[#F5F7FA]/75 p-4 sm:p-5"
+        className="rounded-2xl border border-slate-200 bg-[#F8FAFC]/75 p-4 sm:p-5"
         noValidate
       >
-        <p className="mb-4 text-sm font-bold text-[#102B55]">
+        <p className="mb-4 text-sm font-bold text-[#0B192C]">
           {profile.educations.length > 0
             ? "Add Another Qualification"
             : "Add Your Primary Qualification"}
@@ -815,7 +815,7 @@ export function EducationStepForm({
                   onClick={() => setStatus(st.id as "completed" | "final_year")}
                   className={`min-h-[46px] rounded-xl border text-xs font-bold transition sm:text-sm ${
                     status === st.id
-                      ? "border-[#0866F5] bg-white text-[#0866F5] ring-2 ring-[#0866F5]/15"
+                      ? "border-[#2563EB] bg-white text-[#2563EB] ring-2 ring-[#2563EB]/15"
                       : "border-slate-200 bg-white text-slate-600"
                   }`}
                 >
@@ -864,7 +864,7 @@ export function EducationStepForm({
           <button
             type="submit"
             disabled={isSaving}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#0866F5] bg-white px-5 text-sm font-bold text-[#0866F5] transition hover:bg-[#EFF7FF] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#2563EB] bg-white px-5 text-sm font-bold text-[#2563EB] transition hover:bg-[#EFF6FF] disabled:opacity-60"
           >
             {isSaving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -881,7 +881,7 @@ export function EducationStepForm({
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#0B192C] transition hover:bg-slate-50"
           >
             Back
           </button>
@@ -1038,8 +1038,8 @@ export function SkillsStepForm({
                   onClick={() => toggleId(skill.id, skillIds, setSkillIds)}
                   className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition ${
                     selected
-                      ? "border-[#0866F5] bg-[#0866F5] text-white"
-                      : "border-slate-200 bg-white text-[#102B55] hover:border-[#0866F5]/40 hover:bg-[#EFF7FF]"
+                      ? "border-[#2563EB] bg-[#2563EB] text-white"
+                      : "border-slate-200 bg-white text-[#0B192C] hover:border-[#2563EB]/40 hover:bg-[#EFF6FF]"
                   }`}
                 >
                   {selected && <Check className="h-3.5 w-3.5" />}
@@ -1072,7 +1072,7 @@ export function SkillsStepForm({
             <button
               type="button"
               onClick={addCustomSkill}
-              className="min-h-[46px] shrink-0 rounded-xl border border-[#0866F5] bg-[#EFF7FF] px-4 text-sm font-bold text-[#0866F5] transition hover:bg-[#0866F5] hover:text-white"
+              className="min-h-[46px] shrink-0 rounded-xl border border-[#2563EB] bg-[#EFF6FF] px-4 text-sm font-bold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white"
             >
               Add
             </button>
@@ -1082,7 +1082,7 @@ export function SkillsStepForm({
               {customSkills.map((cs) => (
                 <span
                   key={cs}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#FF8A00]/30 bg-orange-50 px-3 py-1 text-xs font-bold text-[#102B55]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/30 bg-orange-50 px-3 py-1 text-xs font-bold text-[#0B192C]"
                 >
                   {cs}
                   <button
@@ -1113,8 +1113,8 @@ export function SkillsStepForm({
                   onClick={() => toggleId(cert.id, certIds, setCertIds)}
                   className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition ${
                     selected
-                      ? "border-[#12B76A] bg-[#12B76A] text-white"
-                      : "border-slate-200 bg-white text-[#102B55] hover:border-[#12B76A]/50"
+                      ? "border-[#10B981] bg-[#10B981] text-white"
+                      : "border-slate-200 bg-white text-[#0B192C] hover:border-[#10B981]/50"
                   }`}
                 >
                   {selected && <Check className="h-3.5 w-3.5" />}
@@ -1164,7 +1164,7 @@ export function SkillsStepForm({
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#0B192C] transition hover:bg-slate-50"
           >
             Back
           </button>
@@ -1176,7 +1176,7 @@ export function SkillsStepForm({
             <button
               type="button"
               onClick={onNext}
-              className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#102B55]"
+              className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#0B192C]"
             >
               Skip
             </button>
@@ -1316,17 +1316,17 @@ export function ExperienceStepForm({
             <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
               Experience Entries ({profile.experiences.length})
             </p>
-            <span className="rounded-full bg-[#EFF7FF] px-3 py-0.5 text-xs font-bold text-[#0866F5]">
+            <span className="rounded-full bg-[#EFF6FF] px-3 py-0.5 text-xs font-bold text-[#2563EB]">
               Total: {profile.profile.total_experience_months} months
             </span>
           </div>
           {profile.experiences.map((exp) => (
             <div
               key={exp.id}
-              className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-[#EFF7FF]/55 p-4"
+              className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-[#EFF6FF]/55 p-4"
             >
               <div className="min-w-0">
-                <p className="text-sm font-bold text-[#102B55]">{exp.title}</p>
+                <p className="text-sm font-bold text-[#0B192C]">{exp.title}</p>
                 <p className="text-sm font-medium text-slate-700">{exp.organisation}</p>
                 <p className="mt-1 text-xs font-semibold text-slate-500">
                   {exp.from} — {exp.is_current ? "Present" : exp.to}
@@ -1352,10 +1352,10 @@ export function ExperienceStepForm({
 
       <form
         onSubmit={handleAdd}
-        className="rounded-2xl border border-slate-200 bg-[#F5F7FA]/75 p-4 sm:p-5"
+        className="rounded-2xl border border-slate-200 bg-[#F8FAFC]/75 p-4 sm:p-5"
         noValidate
       >
-        <p className="mb-4 text-sm font-bold text-[#102B55]">Add Work Experience</p>
+        <p className="mb-4 text-sm font-bold text-[#0B192C]">Add Work Experience</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="exp-org" className={STEP_LABEL_CLASS}>
@@ -1410,7 +1410,7 @@ export function ExperienceStepForm({
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#102B55]">
+            <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#0B192C]">
               <input
                 type="checkbox"
                 checked={isCurrent}
@@ -1418,7 +1418,7 @@ export function ExperienceStepForm({
                   setIsCurrent(e.target.checked);
                   if (e.target.checked) setTo("");
                 }}
-                className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
+                className="h-4 w-4 rounded border-slate-300 text-[#2563EB]"
               />
               <span>I currently work here</span>
             </label>
@@ -1428,7 +1428,7 @@ export function ExperienceStepForm({
           <button
             type="submit"
             disabled={isSaving}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#0866F5] bg-white px-5 text-sm font-bold text-[#0866F5] transition hover:bg-[#EFF7FF] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#2563EB] bg-white px-5 text-sm font-bold text-[#2563EB] transition hover:bg-[#EFF6FF] disabled:opacity-60"
           >
             {isSaving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -1445,7 +1445,7 @@ export function ExperienceStepForm({
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#0B192C] transition hover:bg-slate-50"
           >
             Back
           </button>
@@ -1458,7 +1458,7 @@ export function ExperienceStepForm({
               type="button"
               disabled={isConfirming || isSaving}
               onClick={() => void handleContinue(true)}
-              className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#102B55] disabled:opacity-60"
+              className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#0B192C] disabled:opacity-60"
             >
               Skip
             </button>
@@ -1556,9 +1556,9 @@ export function PreferencesStepForm({
       <FormAlert error={error} success={mode === "edit" ? success : null} />
 
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0866F5]/20 bg-[#EFF7FF]/75 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#2563EB]/20 bg-[#EFF6FF]/75 p-4">
           <div>
-            <p className="text-sm font-bold text-[#102B55]">
+            <p className="text-sm font-bold text-[#0B192C]">
               Open to All-India Postings?
             </p>
             <p className="text-xs text-slate-600">
@@ -1572,7 +1572,7 @@ export function PreferencesStepForm({
             onClick={() => setOpenToAllIndia((prev) => !prev)}
             className={`inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 text-xs font-bold transition ${
               openToAllIndia
-                ? "bg-[#12B76A] text-white"
+                ? "bg-[#10B981] text-white"
                 : "border border-slate-200 bg-white text-slate-600"
             }`}
           >
@@ -1592,8 +1592,8 @@ export function PreferencesStepForm({
                   onClick={() => toggleId(ot.id, orgTypeIds, setOrgTypeIds)}
                   className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition sm:text-sm ${
                     selected
-                      ? "border-[#0866F5] bg-[#0866F5] text-white"
-                      : "border-slate-200 bg-white text-[#102B55] hover:bg-[#EFF7FF]"
+                      ? "border-[#2563EB] bg-[#2563EB] text-white"
+                      : "border-slate-200 bg-white text-[#0B192C] hover:bg-[#EFF6FF]"
                   }`}
                 >
                   {selected && <Check className="h-3.5 w-3.5" />}
@@ -1616,8 +1616,8 @@ export function PreferencesStepForm({
                   onClick={() => toggleId(role.id, jobRoleIds, setJobRoleIds)}
                   className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition sm:text-sm ${
                     selected
-                      ? "border-[#102B55] bg-[#102B55] text-white"
-                      : "border-slate-200 bg-white text-[#102B55] hover:bg-[#EFF7FF]"
+                      ? "border-[#0B192C] bg-[#0B192C] text-white"
+                      : "border-slate-200 bg-white text-[#0B192C] hover:bg-[#EFF6FF]"
                   }`}
                 >
                   {selected && <Check className="h-3.5 w-3.5" />}
@@ -1632,7 +1632,7 @@ export function PreferencesStepForm({
           <span className={STEP_LABEL_CLASS}>
             Preferred Posting States {openToAllIndia ? "(Optional extra priority)" : "*"}
           </span>
-          <div className="grid max-h-[210px] grid-cols-2 gap-2 overflow-y-auto rounded-2xl border border-slate-200 bg-[#F5F7FA]/60 p-3 sm:grid-cols-3">
+          <div className="grid max-h-[210px] grid-cols-2 gap-2 overflow-y-auto rounded-2xl border border-slate-200 bg-[#F8FAFC]/60 p-3 sm:grid-cols-3">
             {lookups.states.map((st) => {
               const selected = stateIds.includes(st.id);
               return (
@@ -1642,7 +1642,7 @@ export function PreferencesStepForm({
                   onClick={() => toggleId(st.id, stateIds, setStateIds)}
                   className={`flex min-h-[38px] items-center justify-between rounded-lg border px-2.5 text-left text-xs font-bold transition ${
                     selected
-                      ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5]"
+                      ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
                       : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
                   }`}
                 >
@@ -1660,7 +1660,7 @@ export function PreferencesStepForm({
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#0B192C] transition hover:bg-slate-50"
           >
             Back
           </button>
@@ -1750,11 +1750,11 @@ export function ResumeStepForm({
       {profile.resume && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[#12B76A] shadow-xs">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[#10B981] shadow-xs">
               <FileText className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-[#102B55]">
+              <p className="truncate text-sm font-bold text-[#0B192C]">
                 {profile.resume.original_name}
               </p>
               <p className="text-xs font-semibold text-emerald-800">
@@ -1766,7 +1766,7 @@ export function ResumeStepForm({
             type="button"
             onClick={() => void handleDownload()}
             disabled={isDownloading}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-emerald-300 bg-white px-4 text-xs font-bold text-[#102B55] transition hover:bg-emerald-100/60"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-emerald-300 bg-white px-4 text-xs font-bold text-[#0B192C] transition hover:bg-emerald-100/60"
           >
             {isDownloading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1780,16 +1780,16 @@ export function ResumeStepForm({
 
       <label
         htmlFor="resume-upload-input"
-        className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#0866F5]/35 bg-[#EFF7FF]/60 px-6 py-9 text-center transition hover:border-[#0866F5] hover:bg-[#EFF7FF]"
+        className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#2563EB]/35 bg-[#EFF6FF]/60 px-6 py-9 text-center transition hover:border-[#2563EB] hover:bg-[#EFF6FF]"
       >
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[#102B55] text-white shadow-sm">
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[#0B192C] text-white shadow-sm">
           {isUploading ? (
             <Loader2 className="h-6 w-6 animate-spin" />
           ) : (
-            <UploadCloud className="h-6 w-6 text-[#FF8A00]" />
+            <UploadCloud className="h-6 w-6 text-[#F97316]" />
           )}
         </div>
-        <p className="mt-4 text-sm font-bold text-[#102B55] sm:text-base">
+        <p className="mt-4 text-sm font-bold text-[#0B192C] sm:text-base">
           {isUploading
             ? "Uploading your resume securely..."
             : profile.resume
@@ -1810,13 +1810,13 @@ export function ResumeStepForm({
       </label>
 
       {mode === "onboarding" && (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-[#F5F7FA] p-4">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="flex items-center gap-2 text-sm font-bold text-[#102B55]">
-              <Sparkles className="h-4 w-4 text-[#FF8A00]" />
+            <p className="flex items-center gap-2 text-sm font-bold text-[#0B192C]">
+              <Sparkles className="h-4 w-4 text-[#F97316]" />
               <span>Onboarding Readiness Check</span>
             </p>
-            <span className="text-xs font-extrabold text-[#0866F5]">
+            <span className="text-xs font-extrabold text-[#2563EB]">
               {profile.completion.percent}% Complete
             </span>
           </div>
@@ -1841,9 +1841,9 @@ export function ResumeStepForm({
                   }`}
                 >
                   {done ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#12B76A]" />
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
                   ) : (
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#FF8A00]" />
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#F97316]" />
                   )}
                   <span className="truncate">{label}</span>
                 </div>
@@ -1858,7 +1858,7 @@ export function ResumeStepForm({
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#102B55] transition hover:bg-slate-50"
+            className="min-h-[46px] rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-[#0B192C] transition hover:bg-slate-50"
           >
             Back
           </button>

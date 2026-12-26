@@ -65,15 +65,15 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-clip bg-[linear-gradient(180deg,#EFF7FF_0%,#FFFFFF_72%)] pt-6 pb-8 sm:pt-8 sm:pb-10 lg:pt-9 lg:pb-11">
+    <section className="relative overflow-clip bg-[linear-gradient(180deg,#EFF6FF_0%,#FFFFFF_72%)] pt-6 pb-8 sm:pt-8 sm:pb-10 lg:pt-9 lg:pb-11">
       {/* Subtle Architectural Grid + Soft Ambient Glows */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="animate-float-slow absolute -top-36 -left-36 h-[26rem] w-[26rem] rounded-full bg-[#0866F5]/10 blur-[110px]" />
+        <div className="animate-float-slow absolute -top-36 -left-36 h-[26rem] w-[26rem] rounded-full bg-[#2563EB]/10 blur-[110px]" />
         <div
-          className="animate-float-slow absolute top-16 -right-36 h-[24rem] w-[24rem] rounded-full bg-[#FF8A00]/8 blur-[110px]"
+          className="animate-float-slow absolute top-16 -right-36 h-[24rem] w-[24rem] rounded-full bg-[#F97316]/8 blur-[110px]"
           style={{ animationDelay: "2s" }}
         />
       </div>
@@ -84,10 +84,10 @@ export function HeroSection() {
 
       <div className="relative mx-auto max-w-[1640px] px-4 text-center sm:px-8 lg:px-12">
         {/* Eyebrow Pill */}
-        <div className="animate-rise mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#0866F5]/20 bg-white/95 px-4 py-1 text-xs font-bold text-[#0866F5] sm:text-sm">
+        <div className="animate-rise mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#2563EB]/20 bg-white/95 px-4 py-1 text-xs font-bold text-[#2563EB] sm:text-sm">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#12B76A] opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#12B76A]" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
           </span>
           <span>{homeCopy.hero_badge}</span>
         </div>
@@ -98,18 +98,18 @@ export function HeroSection() {
             Discover{" "}
             <span
               key={ROTATING_TRACKS[wordIndex]}
-              className="inline-block bg-gradient-to-r from-[#0866F5] via-[#2563EB] to-[#0866F5] bg-clip-text text-transparent animate-fade-in"
+              className="inline-block bg-gradient-to-r from-[#2563EB] via-[#2563EB] to-[#2563EB] bg-clip-text text-transparent animate-fade-in"
             >
               {ROTATING_TRACKS[wordIndex]}
             </span>
           </span>
           <span className="animate-rise animation-delay-100 block">
             Government IT Jobs{" "}
-            <span className="relative inline-block text-[#0866F5]">
+            <span className="relative inline-block text-[#2563EB]">
               Across India
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1 left-0 h-[4px] w-3/4 rounded-full bg-[#FF8A00] sm:-bottom-1.5 sm:h-[5px]"
+                className="absolute -bottom-1 left-0 h-[4px] w-3/4 rounded-full bg-[#F97316] sm:-bottom-1.5 sm:h-[5px]"
               />
             </span>
           </span>
@@ -124,13 +124,13 @@ export function HeroSection() {
         <div className="animate-rise animation-delay-300 mt-6 flex flex-wrap items-center justify-center gap-3.5">
           <a
             href="#latest-jobs"
-            className="group/btn inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-6 text-sm font-bold whitespace-nowrap text-white transition-colors duration-300 hover:bg-[#0866F5] sm:text-base"
+            className="group/btn inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-6 text-sm font-bold whitespace-nowrap text-white transition-colors duration-300 hover:bg-[#2563EB] sm:text-base"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
             <span>{homeCopy.hero_primary_cta}</span>
             <span
               aria-hidden="true"
-              className="grid h-9 w-9 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
             >
               <ArrowUpRight className="h-4 w-4" />
             </span>
@@ -138,7 +138,7 @@ export function HeroSection() {
 
           <Link
             href={portalHref}
-            className="inline-flex h-12 items-center justify-center rounded-full border border-[#0866F5] bg-white px-7 text-sm font-bold text-[#0866F5] transition-colors duration-200 hover:bg-[#EFF7FF] sm:text-base"
+            className="inline-flex h-12 items-center justify-center rounded-full border border-[#2563EB] bg-white px-7 text-sm font-bold text-[#2563EB] transition-colors duration-200 hover:bg-[#EFF6FF] sm:text-base"
           >
             {authUser
               ? authUser.onboarding_completed_at
@@ -151,7 +151,7 @@ export function HeroSection() {
         {/* 3-Item Trust Strip */}
         <div className="animate-rise animation-delay-300 mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-bold text-[#0B192C] sm:text-sm">
           <span className="inline-flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#12B76A]" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
             {t("hero.verified")}
           </span>
           <span
@@ -159,7 +159,7 @@ export function HeroSection() {
             aria-hidden="true"
           />
           <span className="inline-flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 text-[#FF8A00]" aria-hidden="true" />
+            <CalendarDays className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
             {t("hero.daily")}
           </span>
           <span
@@ -167,7 +167,7 @@ export function HeroSection() {
             aria-hidden="true"
           />
           <span className="inline-flex items-center gap-2">
-            <IndianRupee className="h-4 w-4 text-[#0866F5]" aria-hidden="true" />
+            <IndianRupee className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
             {t("hero.free")}
           </span>
         </div>
@@ -184,11 +184,11 @@ export function HeroSection() {
               </div>
 
               <div className="mx-auto flex w-full max-w-xs items-center justify-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-3 py-1 text-[11px] font-semibold text-slate-500">
-                <Search className="h-3 w-3 text-[#0866F5]" aria-hidden="true" />
+                <Search className="h-3 w-3 text-[#2563EB]" aria-hidden="true" />
                 <span>portal.jobsetu.in/discover</span>
               </div>
 
-              <span className="hidden items-center gap-1.5 rounded-full bg-[#12B76A]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#12B76A] sm:inline-flex">
+              <span className="hidden items-center gap-1.5 rounded-full bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#10B981] sm:inline-flex">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                 Official .gov.in Links
               </span>
@@ -199,7 +199,7 @@ export function HeroSection() {
               {/* Mini Portal Sidebar */}
               <aside className="hidden border-r border-slate-200/80 bg-[#F8FAFC] p-3.5 md:block">
                 <div className="flex items-center gap-2 font-display text-sm font-extrabold text-[#0B192C]">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0866F5] text-white">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#2563EB] text-white">
                     <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span>Job Setu Portal</span>
@@ -213,7 +213,7 @@ export function HeroSection() {
                         key={item.label}
                         className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 font-semibold ${
                           item.active
-                            ? "bg-[#EFF7FF] text-[#0866F5]"
+                            ? "bg-[#EFF6FF] text-[#2563EB]"
                             : "text-slate-600"
                         }`}
                       >
@@ -231,7 +231,7 @@ export function HeroSection() {
                   <p className="mt-0.5 font-display text-xs font-extrabold text-[#0B192C]">
                     DPDP Act Compliant
                   </p>
-                  <p className="text-[11px] font-semibold text-[#12B76A]">
+                  <p className="text-[11px] font-semibold text-[#10B981]">
                     Zero middlemen
                   </p>
                 </div>
@@ -245,7 +245,7 @@ export function HeroSection() {
                 >
                   <div className="flex flex-1 items-center gap-2.5 px-2.5 py-1">
                     <Search
-                      className="h-4 w-4 shrink-0 text-[#0866F5]"
+                      className="h-4 w-4 shrink-0 text-[#2563EB]"
                       aria-hidden="true"
                     />
                     <input
@@ -259,7 +259,7 @@ export function HeroSection() {
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0866F5] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
+                    className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-bold text-white transition-colors hover:bg-[#1D4ED8]"
                   >
                     <span>Search Jobs</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -274,7 +274,7 @@ export function HeroSection() {
                       onClick={() => setActiveTab("domains")}
                       className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold transition-colors ${
                         activeTab === "domains"
-                          ? "bg-white text-[#0866F5] border border-slate-200/70"
+                          ? "bg-white text-[#2563EB] border border-slate-200/70"
                           : "text-slate-600 hover:text-[#0B192C]"
                       }`}
                     >
@@ -285,7 +285,7 @@ export function HeroSection() {
                       onClick={() => setActiveTab("sectors")}
                       className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold transition-colors ${
                         activeTab === "sectors"
-                          ? "bg-white text-[#0866F5] border border-slate-200/70"
+                          ? "bg-white text-[#2563EB] border border-slate-200/70"
                           : "text-slate-600 hover:text-[#0B192C]"
                       }`}
                     >
@@ -310,10 +310,10 @@ export function HeroSection() {
                               `/jobs?category=${encodeURIComponent(cat.title)}`,
                             )
                           }
-                          className="group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 text-left transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF]/60"
+                          className="group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 text-left transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF]/60"
                         >
                           <div className="min-w-0">
-                            <p className="truncate font-display text-sm font-extrabold text-[#0B192C] group-hover:text-[#0866F5]">
+                            <p className="truncate font-display text-sm font-extrabold text-[#0B192C] group-hover:text-[#2563EB]">
                               {cat.title}
                             </p>
                             <p className="truncate text-[11px] text-slate-500">
@@ -321,7 +321,7 @@ export function HeroSection() {
                             </p>
                           </div>
                           <ArrowUpRight
-                            className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0866F5]"
+                            className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#2563EB]"
                             aria-hidden="true"
                           />
                         </button>
@@ -335,10 +335,10 @@ export function HeroSection() {
                               `/jobs?organization=${encodeURIComponent(org.title)}`,
                             )
                           }
-                          className="group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 text-left transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF]/60"
+                          className="group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 text-left transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF]/60"
                         >
                           <div className="min-w-0">
-                            <p className="truncate font-display text-sm font-extrabold text-[#0B192C] group-hover:text-[#0866F5]">
+                            <p className="truncate font-display text-sm font-extrabold text-[#0B192C] group-hover:text-[#2563EB]">
                               {org.title}
                             </p>
                             <p className="truncate text-[11px] text-slate-500">
@@ -346,7 +346,7 @@ export function HeroSection() {
                             </p>
                           </div>
                           <ArrowUpRight
-                            className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0866F5]"
+                            className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#2563EB]"
                             aria-hidden="true"
                           />
                         </button>
@@ -362,10 +362,10 @@ export function HeroSection() {
             className="animate-float-slow absolute -bottom-2 left-0 hidden w-56 -rotate-2 rounded-2xl border border-slate-200/80 bg-white p-3.5 text-left shadow-[0_14px_34px_-22px_rgba(11,25,44,0.22)] lg:block"
           >
             <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#EFF7FF] px-2.5 py-0.5 text-[10px] font-bold text-[#0866F5]">
+              <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold text-[#2563EB]">
                 ELIGIBILITY ENGINE
               </span>
-              <SlidersHorizontal className="h-4 w-4 text-[#12B76A]" />
+              <SlidersHorizontal className="h-4 w-4 text-[#10B981]" />
             </div>
             <p className="mt-2 font-display text-sm font-extrabold text-[#0B192C]">
               Degree &amp; Age Matched
@@ -382,10 +382,10 @@ export function HeroSection() {
             style={{ animationDelay: "1.4s" }}
           >
             <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#0866F5]/25 px-2.5 py-0.5 text-[10px] font-bold text-blue-200">
+              <span className="rounded-full bg-[#2563EB]/25 px-2.5 py-0.5 text-[10px] font-bold text-blue-200">
                 OFFICIAL SOURCES
               </span>
-              <Building2 className="h-4 w-4 text-[#FF8A00]" />
+              <Building2 className="h-4 w-4 text-[#F97316]" />
             </div>
             <p className="mt-2 font-display text-sm font-extrabold text-white">
               Direct .gov.in Links

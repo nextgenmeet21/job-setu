@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#102B55] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-white text-[#0B192C] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
 
       <main id="main-content" className="flex-1 flex flex-col">
-        <div className="border-b border-slate-200/80 bg-[#F5F7FA]">
+        <div className="border-b border-slate-200/80 bg-[#F8FAFC]">
           <div className="mx-auto w-full max-w-[1640px] px-4 pt-6 sm:px-8 lg:px-12">
             <Breadcrumbs
               items={[{ label: "Home", href: "/" }, { label: "How It Works" }]}

@@ -93,7 +93,7 @@ export function PullToRefresh({ enabled }: { enabled: boolean }) {
     >
       <span
         className={`flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white shadow-md transition-colors ${
-          refreshing || pull >= THRESHOLD ? "text-[#0866F5]" : "text-slate-400"
+          refreshing || pull >= THRESHOLD ? "text-[#2563EB]" : "text-slate-400"
         }`}
       >
         <RefreshCw

@@ -65,7 +65,7 @@ export default function OrganisationView({ slug, initial }: { slug: string; init
                   {[org.organisation_type_name, org.state_name].filter(Boolean).join(" · ")}
                 </p>
                 {org.website?.startsWith("http") && (
-                  <a href={org.website} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-block text-xs font-bold text-[#0866F5] hover:underline">
+                  <a href={org.website} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-block text-xs font-bold text-[#2563EB] hover:underline">
                     Official website
                   </a>
                 )}
@@ -76,8 +76,8 @@ export default function OrganisationView({ slug, initial }: { slug: string; init
             )}
             <ul className="space-y-3">
               {org.jobs.map((job) => (
-                <li key={job.id} className="rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-[#0866F5]/50">
-                  <Link href={"/jobs/" + job.slug} className="font-bold text-[#0B192C] hover:text-[#0866F5]">
+                <li key={job.id} className="rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-[#2563EB]/50">
+                  <Link href={"/jobs/" + job.slug} className="font-bold text-[#0B192C] hover:text-[#2563EB]">
                     {job.title}
                   </Link>
                   <p className="mt-1 text-xs text-slate-500">

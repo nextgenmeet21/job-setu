@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/features/content/components/SiteConfigContext";
+import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import {
   AlertCircle,
   Check,
@@ -136,7 +137,7 @@ export default function OnboardingWizard({
       className={
         embedded
           ? undefined
-          : "min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white pb-10"
+          : "min-h-dvh overflow-x-hidden bg-gradient-to-b from-[#EFF6FF] via-[#F8FAFC] to-white pb-10"
       }
     >
       {/* Top Bar */}
@@ -144,7 +145,7 @@ export default function OnboardingWizard({
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div
           aria-hidden="true"
-          className="h-[3px] w-full bg-gradient-to-r from-[#FF8A00] via-slate-100 to-[#12B76A]"
+          className="h-[3px] w-full bg-gradient-to-r from-[#F97316] via-slate-100 to-[#10B981]"
         />
         <div className="mx-auto flex h-[74px] max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center" aria-label="Home">
@@ -158,7 +159,7 @@ export default function OnboardingWizard({
 
           <div className="flex items-center gap-2.5">
             {profile && (
-              <span className="hidden rounded-full border border-slate-200 bg-[#F5F7FA] px-3 py-1.5 text-xs font-semibold text-[#102B55] sm:inline-block">
+              <span className="hidden rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0B192C] sm:inline-block">
                 {profile.user.email}
               </span>
             )}
@@ -166,7 +167,7 @@ export default function OnboardingWizard({
               type="button"
               onClick={() => void handleSignOut()}
               disabled={isSigningOut}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-[#102B55] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-[#0B192C] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign Out</span>
@@ -177,17 +178,24 @@ export default function OnboardingWizard({
       )}
 
       <Body className={embedded ? undefined : "mx-auto max-w-4xl px-4 pt-6 sm:px-6 sm:pt-8"}>
+        {!embedded && (
+          <Breadcrumbs
+            includeJsonLd={false}
+            className="mb-4"
+            items={[{ label: "Home", href: "/" }, { label: "Onboarding" }]}
+          />
+        )}
         {isLoading ? (
           <div className="rounded-[26px] border border-slate-200 bg-white p-12 text-center shadow-sm">
-            <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0866F5]" />
-            <p className="mt-4 text-sm font-bold text-[#102B55]">
+            <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#2563EB]" />
+            <p className="mt-4 text-sm font-bold text-[#0B192C]">
               Loading your Job Setu onboarding profile...
             </p>
           </div>
         ) : loadError || !profile || !lookups ? (
           <div className="rounded-[26px] border border-red-200 bg-white p-8 text-center shadow-sm">
             <AlertCircle className="mx-auto h-9 w-9 text-red-500" />
-            <h1 className="font-display mt-3 text-xl font-extrabold text-[#102B55]">
+            <h1 className="font-display mt-3 text-xl font-extrabold text-[#0B192C]">
               Unable to Load Onboarding
             </h1>
             <p className="mt-2 text-sm text-slate-600">
@@ -196,7 +204,7 @@ export default function OnboardingWizard({
             <div className="mt-6 flex justify-center gap-3">
               <Link
                 href="/login?next=onboarding"
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#2563EB] px-6 text-sm font-bold text-white"
               >
                 Go to Login
               </Link>
@@ -205,7 +213,7 @@ export default function OnboardingWizard({
         ) : (
           <>
             {/* Intro + Progress Banner */}
-            <section className="relative overflow-hidden rounded-[26px] border border-[#0866F5]/15 bg-white p-5 shadow-[0_18px_45px_-28px_rgba(16,43,85,0.3)] sm:p-7">
+            <section className="relative overflow-hidden rounded-[26px] border border-[#2563EB]/15 bg-white p-5 shadow-[0_18px_45px_-28px_rgba(11,25,44,0.3)] sm:p-7">
               <div
                 aria-hidden="true"
                 className="grid-bg pointer-events-none absolute inset-0"
@@ -213,20 +221,20 @@ export default function OnboardingWizard({
               <div className="relative z-10">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5]">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     <span>One-Time Candidate Onboarding</span>
                   </div>
-                  <h1 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight text-[#102B55] sm:text-3xl">
-                    Build Your <span className="text-[#0866F5]">Eligibility Profile</span>
+                  <h1 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight text-[#0B192C] sm:text-3xl">
+                    Build Your <span className="text-[#2563EB]">Eligibility Profile</span>
                   </h1>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-[#F5F7FA] px-4 py-3 text-right">
+                <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-right">
                   <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
                     Completion
                   </p>
-                  <p className="font-display text-2xl font-extrabold text-[#0866F5]">
+                  <p className="font-display text-2xl font-extrabold text-[#2563EB]">
                     {profile.completion.percent}%
                   </p>
                 </div>
@@ -235,7 +243,7 @@ export default function OnboardingWizard({
               {/* Linear progress track */}
               <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0866F5] to-[#12B76A] transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#10B981] transition-all duration-500"
                   style={{ width: `${Math.max(8, profile.completion.percent)}%` }}
                 />
               </div>
@@ -252,7 +260,7 @@ export default function OnboardingWizard({
                       onClick={() => setActiveStep(st.num)}
                       className={`group flex flex-col items-center rounded-xl border p-2 text-center transition ${
                         isCurrent
-                          ? "border-[#0866F5] bg-[#EFF7FF] shadow-xs"
+                          ? "border-[#2563EB] bg-[#EFF6FF] shadow-xs"
                           : done
                             ? "border-emerald-200 bg-emerald-50/70"
                             : "border-slate-200 bg-white hover:border-slate-300"
@@ -261,10 +269,10 @@ export default function OnboardingWizard({
                       <span
                         className={`grid h-7 w-7 place-items-center rounded-full text-xs font-extrabold transition ${
                           isCurrent
-                            ? "bg-[#0866F5] text-white"
+                            ? "bg-[#2563EB] text-white"
                             : done
-                              ? "bg-[#12B76A] text-white"
-                              : "bg-slate-100 text-[#102B55]"
+                              ? "bg-[#10B981] text-white"
+                              : "bg-slate-100 text-[#0B192C]"
                         }`}
                       >
                         {done && !isCurrent ? <Check className="h-3.5 w-3.5" /> : st.num}
@@ -272,7 +280,7 @@ export default function OnboardingWizard({
                       <span
                         className={`mt-1 hidden text-[11px] font-bold sm:block ${
                           isCurrent
-                            ? "text-[#0866F5]"
+                            ? "text-[#2563EB]"
                             : done
                               ? "text-emerald-800"
                               : "text-slate-600"
@@ -284,7 +292,7 @@ export default function OnboardingWizard({
                   );
                 })}
               </div>
-              <p className="mt-2.5 text-center text-xs font-bold text-[#102B55] sm:hidden">
+              <p className="mt-2.5 text-center text-xs font-bold text-[#0B192C] sm:hidden">
                 Step {activeStep}: {ONBOARDING_STEPS[activeStep - 1]?.label}
               </p>
               </div>
@@ -301,7 +309,7 @@ export default function OnboardingWizard({
             )}
 
             {/* Active Step Card */}
-            <section className="mt-5 rounded-[26px] border border-slate-200/90 bg-white p-5 shadow-[0_20px_50px_-30px_rgba(16,43,85,0.28)] sm:p-8">
+            <section className="mt-5 rounded-[26px] border border-slate-200/90 bg-white p-5 shadow-[0_20px_50px_-30px_rgba(11,25,44,0.28)] sm:p-8">
               {activeStep === 1 && (
                 <BasicStepForm
                   profile={profile}

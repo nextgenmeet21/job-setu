@@ -23,7 +23,7 @@ export function WhyChooseSection() {
   return (
     <section
       id="why-choose"
-      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF7FF]/70 py-12 sm:py-16"
+      className="relative overflow-hidden bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF6FF]/70 py-12 sm:py-16"
     >
       <div
         aria-hidden="true"
@@ -34,14 +34,14 @@ export function WhyChooseSection() {
         {/* Split Editorial Header */}
         <div className="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0866F5] shadow-xs sm:text-sm">
-              <ShieldCheck className="h-4 w-4 text-[#12B76A]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#2563EB] shadow-xs sm:text-sm">
+              <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
               <span>Why Job Setu</span>
             </div>
 
-            <h2 className="mt-4 font-display text-3xl leading-[1.12] font-extrabold tracking-[-0.03em] text-balance text-[#102B55] sm:text-4xl lg:text-[2.6rem]">
+            <h2 className="mt-4 font-display text-3xl leading-[1.12] font-extrabold tracking-[-0.03em] text-balance text-[#0B192C] sm:text-4xl lg:text-[2.6rem]">
               Why Choose{" "}
-              <span className="text-[#0866F5]">Job Setu</span>
+              <span className="text-[#2563EB]">Job Setu</span>
             </h2>
           </div>
 
@@ -53,12 +53,12 @@ export function WhyChooseSection() {
 
             <Link
               href="/login"
-              className="group/btn inline-flex h-11 items-center gap-2.5 rounded-full bg-[#102B55] pr-1.5 pl-5 text-sm font-bold text-white transition-colors duration-300 hover:bg-[#0866F5]"
+              className="group/btn inline-flex h-11 items-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-5 text-sm font-bold text-white transition-colors duration-300 hover:bg-[#2563EB]"
             >
               <span>Create Free Profile</span>
               <span
                 aria-hidden="true"
-                className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
               >
                 <ArrowUpRight className="h-4 w-4" />
               </span>
@@ -74,11 +74,11 @@ export function WhyChooseSection() {
             return (
               <div
                 key={item.title}
-                className="group flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-7 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0866F5]/50 hover:shadow-[0_24px_50px_-28px_rgba(8,102,245,0.28)]"
+                className="group flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-7 shadow-[0_8px_28px_-18px_rgba(11,25,44,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB]/50 hover:shadow-[0_24px_50px_-28px_rgba(37,99,235,0.28)]"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#EFF7FF] text-[#0866F5] transition-colors duration-300 group-hover:bg-[#0866F5] group-hover:text-white">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] transition-colors duration-300 group-hover:bg-[#2563EB] group-hover:text-white">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="font-mono text-xs font-bold tracking-widest text-slate-400">
@@ -86,7 +86,7 @@ export function WhyChooseSection() {
                     </span>
                   </div>
 
-                  <h3 className="mt-6 font-display text-lg font-extrabold text-[#102B55] group-hover:text-[#0866F5]">
+                  <h3 className="mt-6 font-display text-lg font-extrabold text-[#0B192C] group-hover:text-[#2563EB]">
                     {item.title}
                   </h3>
 

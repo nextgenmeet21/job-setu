@@ -129,7 +129,7 @@ export function AdminCandidateModal({
       >
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 className="font-display text-base font-extrabold text-[#102B55]">
+            <h2 className="font-display text-base font-extrabold text-[#0B192C]">
               {isEdit ? "Edit Candidate" : "Add New Candidate"}
             </h2>
             <p className="text-xs text-slate-500">
@@ -148,7 +148,7 @@ export function AdminCandidateModal({
 
         {loadingDetail ? (
           <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
             Loading candidate profile...
           </div>
         ) : (
@@ -164,7 +164,7 @@ export function AdminCandidateModal({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Full Name *
                 </span>
                 <input
@@ -173,12 +173,12 @@ export function AdminCandidateModal({
                   minLength={2}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm text-[#102B55]"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm text-[#0B192C]"
                 />
               </label>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Email Address *
                 </span>
                 <input
@@ -186,14 +186,14 @@ export function AdminCandidateModal({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm text-[#102B55]"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm text-[#0B192C]"
                 />
               </label>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Mobile Number
                 </span>
                 <input
@@ -201,12 +201,12 @@ export function AdminCandidateModal({
                   value={phone}
                   placeholder="+91 ..."
                   onChange={(e) => setPhone(e.target.value)}
-                  className="min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm text-[#102B55]"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm text-[#0B192C]"
                 />
               </label>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Account Status
                 </span>
                 <select
@@ -214,7 +214,7 @@ export function AdminCandidateModal({
                   onChange={(e) =>
                     setStatus(e.target.value === "blocked" ? "blocked" : "active")
                   }
-                  className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#102B55]"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#0B192C]"
                 >
                   <option value="active">Active</option>
                   <option value="blocked">Blocked</option>
@@ -224,13 +224,13 @@ export function AdminCandidateModal({
 
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Domicile State
                 </span>
                 <select
                   value={stateId}
                   onChange={(e) => setStateId(e.target.value)}
-                  className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-[#102B55]"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-[#0B192C]"
                 >
                   <option value="">Not Set</option>
                   {lookups.states.map((s) => (
@@ -242,13 +242,13 @@ export function AdminCandidateModal({
               </label>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Category
                 </span>
                 <select
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-[#102B55]"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-[#0B192C]"
                 >
                   <option value="">Not Set</option>
                   {lookups.categories.map((c) => (
@@ -260,7 +260,7 @@ export function AdminCandidateModal({
               </label>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-bold uppercase text-[#102B55]">
+                <span className="text-[11px] font-bold uppercase text-[#0B192C]">
                   Gender
                 </span>
                 <select
@@ -270,7 +270,7 @@ export function AdminCandidateModal({
                       e.target.value as "" | "male" | "female" | "other",
                     )
                   }
-                  className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-[#102B55]"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-[#0B192C]"
                 >
                   <option value="">Not Set</option>
                   <option value="male">Male</option>
@@ -284,14 +284,14 @@ export function AdminCandidateModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#102B55] hover:bg-slate-50"
+                className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#0B192C] hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#102B55] px-5 py-2 text-xs font-bold text-white hover:bg-[#0866F5] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0B192C] px-5 py-2 text-xs font-bold text-white hover:bg-[#2563EB] disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

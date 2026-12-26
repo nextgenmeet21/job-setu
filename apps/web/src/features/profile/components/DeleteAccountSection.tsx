@@ -30,7 +30,7 @@ export function DeleteAccountSection() {
         Your resume is removed now and your account is permanently deleted after 30
         days. Sign in with Email OTP within 30 days to restore your account.
       </p>
-      <label className="mt-4 block text-xs font-bold text-[#102B55]">
+      <label className="mt-4 block text-xs font-bold text-[#0B192C]">
         Type DELETE to confirm
         <input
           value={confirmText}

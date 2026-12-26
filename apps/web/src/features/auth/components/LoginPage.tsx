@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BrandLogo, useSiteConfig } from "@/features/content/components/SiteConfigContext";
+import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import {
   AlertCircle,
   ArrowRight,
@@ -300,7 +301,7 @@ export default function LoginPage() {
       </div>
 
       {/* Header */}
-      <header className="relative z-10 flex w-full shrink-0 items-center px-5 py-3 sm:px-8 sm:py-3 lg:px-16">
+      <header className="relative z-10 flex w-full shrink-0 flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8 sm:py-3 lg:px-16">
         <Link href="/" aria-label={`${siteConfig.site_name} Home`}>
           <BrandLogo
             altSuffix="Government IT Jobs Platform"
@@ -310,6 +311,10 @@ export default function LoginPage() {
             className="h-auto w-[220px] object-contain sm:w-[270px] lg:w-[290px]"
           />
         </Link>
+        <Breadcrumbs
+          includeJsonLd={false}
+          items={[{ label: "Home", href: "/" }, { label: "Login" }]}
+        />
       </header>
 
       {/* Main Content */}
@@ -327,14 +332,14 @@ export default function LoginPage() {
           {/* Boolean() on purpose: signed-in users only see the loader while redirecting. */}
           {isCheckingSession || Boolean(authenticatedUser) ? (
             <div className="py-14 text-center" aria-live="polite">
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#0866F5]" />
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#2563EB]" />
               <p className="mt-3 text-sm font-semibold text-slate-600">
                 Checking your Job Setu session...
               </p>
             </div>
           ) : authenticatedUser ? (
             <div className="mt-6 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#12B76A]">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#10B981]">
                 <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
               </div>
 
@@ -344,7 +349,7 @@ export default function LoginPage() {
                   : "Signed In to Job Setu"}
               </h1>
 
-              <p className="mt-1.5 text-sm font-semibold text-[#0866F5] break-all">
+              <p className="mt-1.5 text-sm font-semibold text-[#2563EB] break-all">
                 {authenticatedUser.email}
               </p>
 
@@ -357,16 +362,16 @@ export default function LoginPage() {
                 </div>
               )}
 
-              <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-[#F5F7FA] p-4 text-left text-xs">
+              <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 text-left text-xs">
                 <div>
                   <p className="font-semibold text-slate-500">Account Status</p>
-                  <p className="mt-0.5 font-bold capitalize text-[#102B55]">
+                  <p className="mt-0.5 font-bold capitalize text-[#0B192C]">
                     {authenticatedUser.status}
                   </p>
                 </div>
                 <div>
                   <p className="font-semibold text-slate-500">Onboarding</p>
-                  <p className="mt-0.5 font-bold text-[#102B55]">
+                  <p className="mt-0.5 font-bold text-[#0B192C]">
                     {authenticatedUser.onboarding_completed_at
                       ? "Completed"
                       : `Step ${authenticatedUser.onboarding_step} Pending`}
@@ -380,7 +385,7 @@ export default function LoginPage() {
                     Boolean(authenticatedUser.onboarding_completed_at),
                     nextIntent,
                   )}
-                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#0866F5] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#0654cc] sm:text-base"
+                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8] sm:text-base"
                 >
                   <span>
                     {authenticatedUser.onboarding_completed_at
@@ -570,7 +575,7 @@ export default function LoginPage() {
               {socialNotice && (
                 <p
                   role="status"
-                  className="mt-3 rounded-xl border border-blue-200 bg-[#EFF7FF] px-3.5 py-2 text-center text-xs font-semibold text-[#102B55]"
+                  className="mt-3 rounded-xl border border-blue-200 bg-[#EFF6FF] px-3.5 py-2 text-center text-xs font-semibold text-[#0B192C]"
                 >
                   {socialNotice}
                 </p>

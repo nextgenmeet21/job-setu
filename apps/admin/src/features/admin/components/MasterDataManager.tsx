@@ -204,7 +204,7 @@ export function MasterDataManager({
           onSubmit={handleSubmit}
           className="h-fit space-y-4 surface p-5 shadow-xs"
         >
-          <h3 className="font-display text-base font-extrabold text-[#102B55]">
+          <h3 className="font-display text-base font-extrabold text-[#0B192C]">
             {editingId ? `Edit ${activeMeta.singular}` : `Add ${activeMeta.singular}`}
           </h3>
 
@@ -371,7 +371,7 @@ export function MasterDataManager({
             </div>
           )}
 
-          <label className="inline-flex items-center gap-2 text-xs font-bold text-[#102B55]">
+          <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0B192C]">
             <input
               type="checkbox"
               checked={isActive}
@@ -394,7 +394,7 @@ export function MasterDataManager({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#102B55] px-4 text-sm font-bold text-white hover:bg-[#0866F5] disabled:opacity-60"
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0B192C] px-4 text-sm font-bold text-white hover:bg-[#2563EB] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -416,10 +416,10 @@ export function MasterDataManager({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={`Search ${activeMeta.label.toLowerCase()}...`}
-                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-[#F5F7FA] pr-3 pl-9 text-sm"
+                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pr-3 pl-9 text-sm"
               />
             </div>
-            <span className="rounded-full border border-blue-200 bg-[#EFF7FF] px-3 py-1 text-xs font-bold text-[#0866F5] tabular-nums">
+            <span className="rounded-full border border-blue-200 bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB] tabular-nums">
               {items.length} {items.length === 1 ? "entry" : "entries"}
             </span>
             <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-600">
@@ -458,9 +458,9 @@ export function MasterDataManager({
                   <td className="py-3 pr-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold text-[#102B55]">{item.name}</p>
+                      <p className="font-bold text-[#0B192C]">{item.name}</p>
                       {item.code && (
-                        <span className="rounded bg-[#EFF7FF] px-2 py-0.5 text-[11px] font-bold text-[#2563EB]">
+                        <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-bold text-[#2563EB]">
                           {item.code}
                         </span>
                       )}
@@ -512,7 +512,7 @@ export function MasterDataManager({
                         setRelaxationYears(item.relaxation_years?.toString() ?? "");
                         setIsActive(item.is_active);
                       }}
-                      className="rounded-lg border border-slate-200 p-1.5 text-[#102B55] hover:bg-slate-50"
+                      className="rounded-lg border border-slate-200 p-1.5 text-[#0B192C] hover:bg-slate-50"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                     </button>

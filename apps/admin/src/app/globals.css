@@ -2,17 +2,17 @@
 
 :root {
   --background: #f8fafc;
-  --foreground: #102b55;
-  --primary-blue: #0866f5;
-  --primary-blue-hover: #0654cc;
-  --dark-navy: #102b55;
-  --light-blue: #eff7ff;
-  --light-grey: #f5f7fa;
-  --orange-accent: #ff8a00;
-  --green-accent: #12b76a;
+  --foreground: #0b192c;
+  --primary-blue: #2563eb;
+  --primary-blue-hover: #1d4ed8;
+  --dark-navy: #0b192c;
+  --light-blue: #eff6ff;
+  --light-grey: #f8fafc;
+  --orange-accent: #f97316;
+  --green-accent: #10b981;
   --border: #e2e8f0;
   --text-secondary: #475569;
-  --grid-line: rgba(16, 43, 85, 0.055);
+  --grid-line: rgba(11, 25, 44, 0.05);
 }
 
 @theme inline {
@@ -59,7 +59,7 @@ h3,
 }
 
 ::selection {
-  background-color: #0866f5;
+  background-color: #2563eb;
   color: #ffffff;
 }
 
@@ -151,34 +151,33 @@ h3,
    without touching each component's markup.
    ===================================================================== */
 :root {
-  --radius-card: 22px;
-  --radius-control: 14px;
+  --radius-card: 16px;
+  --radius-control: 12px;
   --shadow-card:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 1px 2px rgba(16, 43, 85, 0.05),
-    0 18px 40px -22px rgba(16, 43, 85, 0.28);
+    0 1px 2px rgba(11, 25, 44, 0.04),
+    0 10px 26px -18px rgba(11, 25, 44, 0.14);
   --shadow-float:
-    0 2px 4px rgba(16, 43, 85, 0.06),
-    0 30px 60px -24px rgba(16, 43, 85, 0.4);
-  --ring: 0 0 0 4px rgba(8, 102, 245, 0.14);
+    0 2px 6px rgba(11, 25, 44, 0.06),
+    0 22px 44px -20px rgba(11, 25, 44, 0.24);
+  --ring: 0 0 0 4px rgba(37, 99, 235, 0.14);
 }
 
 /* Surfaces */
 .surface,
 .surface-sm {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: #ffffff;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  border: 1px solid #e2e8f0;
   box-shadow: var(--shadow-card);
   border-radius: var(--radius-card);
 }
 .surface-sm {
-  border-radius: 16px;
+  border-radius: 14px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .surface {
-    transition: box-shadow 250ms ease, transform 250ms ease;
+    transition: border-color 180ms ease, box-shadow 220ms ease, transform 220ms ease;
   }
 }
 
@@ -203,19 +202,19 @@ textarea {
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):hover,
 select:hover,
 textarea:hover {
-  border-color: rgba(8, 102, 245, 0.4);
+  border-color: rgba(37, 99, 235, 0.45);
 }
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus,
 select:focus,
 textarea:focus {
-  border-color: #0866f5;
+  border-color: #2563eb;
   background: #fff;
   box-shadow: var(--ring);
   outline: none;
 }
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: #0866f5;
+  accent-color: #2563eb;
 }
 
 /* Tables */
@@ -229,12 +228,12 @@ thead tr {
 thead th {
   position: sticky;
   top: 0;
-  background: rgba(240, 246, 255, 0.9);
-  color: #52627a;
+  background: #f8fafc;
+  color: #475569;
   font-size: 11px;
   letter-spacing: 0.08em;
   padding-left: 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+  border-bottom: 1px solid #e2e8f0;
 }
 thead th:first-child { border-top-left-radius: 12px; }
 thead th:last-child { border-top-right-radius: 12px; }
@@ -243,22 +242,22 @@ tbody tr {
   transition: background 140ms ease;
 }
 tbody tr:hover {
-  background: rgba(8, 102, 245, 0.045) !important;
+  background: rgba(37, 99, 235, 0.04) !important;
 }
 
 /* Keyboard focus: one consistent ring everywhere */
 :where(button, a, [role="button"]):focus-visible {
-  outline: 2px solid #0866f5;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
   border-radius: inherit;
 }
 
 /* Modal panel (job editor etc.) */
 .modal-panel {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid #e2e8f0;
   box-shadow: var(--shadow-float);
 }
 
@@ -271,7 +270,7 @@ tbody tr:hover {
 a.surface:hover,
 button.surface:hover {
   box-shadow: var(--shadow-float);
-  border-color: rgba(8, 102, 245, 0.25);
+  border-color: rgba(37, 99, 235, 0.3);
 }
 
 /* Hide scrollbars where a scroller should look clean (sidebar nav, pill rows) */
@@ -286,7 +285,7 @@ button.surface:hover {
 /* Visible slim horizontal scrollbar for chip rows that overflow (Master Data tabs) */
 .thin-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(16, 43, 85, 0.35) transparent;
+  scrollbar-color: rgba(11, 25, 44, 0.3) transparent;
 }
 .thin-scrollbar::-webkit-scrollbar {
   height: 6px;
@@ -295,17 +294,17 @@ button.surface:hover {
   background: transparent;
 }
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(16, 43, 85, 0.3);
+  background: rgba(11, 25, 44, 0.25);
   border-radius: 9999px;
 }
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(8, 102, 245, 0.6);
+  background: rgba(37, 99, 235, 0.6);
 }
 
 .rich-text p { margin: 0.4em 0; }
 .rich-text h2, .rich-text h3, .rich-text h4 { font-weight: 800; margin: 0.6em 0 0.3em; }
 .rich-text ul { list-style: disc; padding-left: 1.25rem; }
 .rich-text ol { list-style: decimal; padding-left: 1.25rem; }
-.rich-text a { color: #0866f5; text-decoration: underline; }
+.rich-text a { color: #2563eb; text-decoration: underline; }
 .rich-text blockquote { border-left: 3px solid #cbd5e1; padding-left: 0.75rem; }
 .rich-editor .tiptap { min-height: 120px; outline: none; }

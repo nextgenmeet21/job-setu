@@ -22,7 +22,7 @@ export function FaqSection({ maxItems }: { maxItems?: number } = {}) {
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.35fr] lg:items-start lg:gap-14">
           {/* Left Sticky Help Column */}
           <div className="lg:sticky lg:top-28">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-1.5 text-xs font-bold text-[#0866F5] sm:text-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-1.5 text-xs font-bold text-[#2563EB] sm:text-sm">
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
               <span>Candidate Helpdesk</span>
             </div>
@@ -38,7 +38,7 @@ export function FaqSection({ maxItems }: { maxItems?: number } = {}) {
 
             <div className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
                   <Headset className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
@@ -52,7 +52,7 @@ export function FaqSection({ maxItems }: { maxItems?: number } = {}) {
               </div>
               <a
                 href="#footer"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#0866F5] hover:underline"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
               >
                 <span>Contact Support</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -70,8 +70,8 @@ export function FaqSection({ maxItems }: { maxItems?: number } = {}) {
                   key={item.id}
                   className={`overflow-hidden rounded-2xl border bg-white transition-colors duration-200 ${
                     isOpen
-                      ? "border-[#0866F5]/45"
-                      : "border-slate-200/80 hover:border-[#0866F5]/30"
+                      ? "border-[#2563EB]/45"
+                      : "border-slate-200/80 hover:border-[#2563EB]/30"
                   }`}
                 >
                   <button
@@ -89,8 +89,8 @@ export function FaqSection({ maxItems }: { maxItems?: number } = {}) {
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ${
                         isOpen
-                          ? "rotate-180 bg-[#0866F5] text-white"
-                          : "bg-[#F5F7FA] text-[#102B55]"
+                          ? "rotate-180 bg-[#2563EB] text-white"
+                          : "bg-[#F8FAFC] text-[#0B192C]"
                       }`}
                     >
                       <ChevronDown className="h-4 w-4" aria-hidden="true" />

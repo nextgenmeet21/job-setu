@@ -56,16 +56,16 @@ export function CookieConsentBanner() {
       className="fixed right-4 bottom-20 left-4 z-50 mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur-md lg:right-6 lg:bottom-5 lg:left-auto"
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
+        <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1 space-y-2">
-          <p className="text-xs font-extrabold text-[#102B55]">
+          <p className="text-xs font-extrabold text-[#0B192C]">
             {t("cookies.title")}
           </p>
           <p className="text-xs leading-relaxed text-slate-600">
             {t("cookies.body")}{" "}
-            <Link href="/privacy" className="font-semibold text-[#0866F5] hover:underline">
+            <Link href="/privacy" className="font-semibold text-[#2563EB] hover:underline">
               Privacy Policy
             </Link>
             .
@@ -74,14 +74,14 @@ export function CookieConsentBanner() {
             <button
               type="button"
               onClick={() => choose("all")}
-              className="rounded-full bg-[#102B55] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#0866F5]"
+              className="rounded-full bg-[#0B192C] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#2563EB]"
             >
               {t("cookies.accept")}
             </button>
             <button
               type="button"
               onClick={() => choose("essential")}
-              className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#102B55] transition hover:bg-slate-50"
+              className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0B192C] transition hover:bg-slate-50"
             >
               {t("cookies.essential")}
             </button>

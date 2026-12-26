@@ -235,8 +235,8 @@ export function MobileBottomNav() {
       aria-label="Mobile bottom navigation"
       className={`fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] lg:hidden ${
         isPortalSession
-          ? "border-white/70 bg-white/80 px-1 shadow-[0_-4px_20px_rgba(16,43,85,0.06)] backdrop-blur-xl"
-          : "border-slate-200/90 bg-white/95 shadow-[0_-8px_28px_-10px_rgba(16,43,85,0.14)] backdrop-blur-md"
+          ? "border-white/70 bg-white/80 px-1 shadow-[0_-4px_20px_rgba(11,25,44,0.06)] backdrop-blur-xl"
+          : "border-slate-200/90 bg-white/95 shadow-[0_-8px_28px_-10px_rgba(11,25,44,0.14)] backdrop-blur-md"
       }`}
     >
       <ul className="mx-auto grid h-[64px] max-w-xl grid-cols-5 items-center px-1.5 sm:px-4">
@@ -250,16 +250,16 @@ export function MobileBottomNav() {
                 href={item.href}
                 onClick={() => handleItemClick(item)}
                 aria-current={isActive ? "page" : undefined}
-                className={`group relative flex h-full min-h-[44px] w-full flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-inset ${
+                className={`group relative flex h-full min-h-[44px] w-full flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-inset ${
                   isActive
-                    ? "text-[#0866F5]"
-                    : "text-[#102B55]/70 hover:text-[#0866F5]"
+                    ? "text-[#2563EB]"
+                    : "text-[#0B192C]/70 hover:text-[#2563EB]"
                 }`}
               >
                 {isPortalSession && (
                   <span
                     aria-hidden="true"
-                    className={`absolute top-0 h-[3px] w-10 rounded-b-full bg-[#0866F5] transition-opacity duration-200 ${
+                    className={`absolute top-0 h-[3px] w-10 rounded-b-full bg-[#2563EB] transition-opacity duration-200 ${
                       isActive ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -269,8 +269,8 @@ export function MobileBottomNav() {
                   aria-hidden="true"
                   className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-200 ${
                     isActive
-                      ? `${isPortalSession ? "animate-nav-pop bg-[#E5F0FF]" : "bg-[#EFF7FF]"} text-[#0866F5] scale-100`
-                      : "bg-transparent text-[#102B55]/70 group-hover:bg-slate-100/80 group-hover:text-[#0866F5]"
+                      ? `${isPortalSession ? "animate-nav-pop bg-[#E5F0FF]" : "bg-[#EFF6FF]"} text-[#2563EB] scale-100`
+                      : "bg-transparent text-[#0B192C]/70 group-hover:bg-slate-100/80 group-hover:text-[#2563EB]"
                   }`}
                 >
                   <Icon
@@ -282,7 +282,7 @@ export function MobileBottomNav() {
 
                 <span
                   className={`max-w-full truncate text-[11px] leading-tight tracking-tight transition-colors duration-200 ${
-                    isActive ? "font-bold text-[#0866F5]" : "font-medium"
+                    isActive ? "font-bold text-[#2563EB]" : "font-medium"
                   }`}
                 >
                   {item.label}

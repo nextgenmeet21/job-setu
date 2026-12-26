@@ -41,8 +41,8 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
       description: "Currently published and active IT notifications.",
       icon: BriefcaseBusiness,
       value: stats.activeJobs,
-      iconWrap: "bg-[#EFF7FF] text-[#0866F5]",
-      borderAccent: "border-t-[#0866F5]",
+      iconWrap: "bg-[#EFF6FF] text-[#2563EB]",
+      borderAccent: "border-t-[#2563EB]",
     },
     {
       id: "registered-users",
@@ -50,8 +50,8 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
       description: "IT aspirants using Job Setu for eligibility matching.",
       icon: Users,
       value: stats.activeUsers,
-      iconWrap: "bg-amber-50 text-[#FF8A00]",
-      borderAccent: "border-t-[#FF8A00]",
+      iconWrap: "bg-amber-50 text-[#F97316]",
+      borderAccent: "border-t-[#F97316]",
     },
     {
       id: "organizations",
@@ -59,8 +59,8 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
       description: "Registered government departments, PSUs & banks.",
       icon: Building2,
       value: stats.organizations,
-      iconWrap: "bg-emerald-50 text-[#12B76A]",
-      borderAccent: "border-t-[#12B76A]",
+      iconWrap: "bg-emerald-50 text-[#10B981]",
+      borderAccent: "border-t-[#10B981]",
     },
     {
       id: "total-vacancies",
@@ -68,8 +68,8 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
       description: "Open posts across currently active notifications.",
       icon: ChartNoAxesCombined,
       value: stats.totalVacancies,
-      iconWrap: "bg-slate-100 text-[#102B55]",
-      borderAccent: "border-t-[#102B55]",
+      iconWrap: "bg-slate-100 text-[#0B192C]",
+      borderAccent: "border-t-[#0B192C]",
     },
   ];
 
@@ -77,18 +77,18 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
     <section
       id="statistics"
       aria-labelledby="statistics-heading"
-      className="border-y border-slate-200/80 bg-[#EFF7FF]/70 py-10 sm:py-14"
+      className="border-y border-slate-200/80 bg-[#EFF6FF]/70 py-10 sm:py-14"
     >
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#0866F5]/20 bg-white px-3.5 py-1 text-xs font-bold tracking-wider text-[#0866F5] uppercase shadow-xs">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/20 bg-white px-3.5 py-1 text-xs font-bold tracking-wider text-[#2563EB] uppercase shadow-xs">
               Platform Statistics
             </div>
 
             <h2
               id="statistics-heading"
-              className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#102B55] sm:text-3xl"
+              className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#0B192C] sm:text-3xl"
             >
               Job Setu at a Glance
             </h2>
@@ -106,7 +106,7 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
             return (
               <div
                 key={card.id}
-                className={`group flex flex-col justify-between rounded-3xl border border-slate-200/90 border-t-[3px] ${card.borderAccent} bg-white p-6 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgba(8,102,245,0.25)] sm:p-7`}
+                className={`group flex flex-col justify-between rounded-3xl border border-slate-200/90 border-t-[3px] ${card.borderAccent} bg-white p-6 shadow-[0_8px_28px_-18px_rgba(11,25,44,0.2)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgba(37,99,235,0.25)] sm:p-7`}
               >
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-2xl ${card.iconWrap}`}
@@ -116,13 +116,13 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
 
                 <div className="mt-5">
                   <div
-                    className="font-display text-3xl font-extrabold tracking-tight text-[#102B55] tabular-nums sm:text-4xl"
+                    className="font-display text-3xl font-extrabold tracking-tight text-[#0B192C] tabular-nums sm:text-4xl"
                     aria-label={`${card.title}: ${formatMetric(card.value)}`}
                   >
                     {formatMetric(card.value)}
                   </div>
 
-                  <h3 className="mt-1.5 text-sm font-bold text-[#102B55] sm:text-base">
+                  <h3 className="mt-1.5 text-sm font-bold text-[#0B192C] sm:text-base">
                     {card.title}
                   </h3>
 

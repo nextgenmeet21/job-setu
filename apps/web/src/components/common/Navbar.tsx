@@ -69,14 +69,14 @@ export function Navbar() {
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         isScrolled
-          ? "border-b border-slate-200/90 bg-white/95 shadow-[0_12px_32px_-20px_rgba(16,43,85,0.28)] backdrop-blur-md"
+          ? "border-b border-slate-200/90 bg-white/95 shadow-[0_12px_32px_-20px_rgba(11,25,44,0.28)] backdrop-blur-md"
           : "border-b border-slate-200/75 bg-white/95 backdrop-blur-md"
       }`}
     >
       {/* Indian Civic Tricolour Accent */}
       <div
         aria-hidden="true"
-        className="h-[3px] w-full bg-gradient-to-r from-[#FF8A00] via-slate-100 to-[#12B76A]"
+        className="h-[3px] w-full bg-gradient-to-r from-[#F97316] via-slate-100 to-[#10B981]"
       />
 
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
@@ -85,7 +85,7 @@ export function Navbar() {
           <Link
             href="/"
             aria-label={`${siteConfig.site_name} Home`}
-            className="flex shrink-0 items-center py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] rounded-xl"
+            className="flex shrink-0 items-center py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-xl"
           >
             <BrandLogo
               altSuffix="Government IT Jobs Platform"
@@ -98,7 +98,7 @@ export function Navbar() {
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden items-center gap-1.5 rounded-full border border-[#DCE6F5] bg-[#F4F8FF]/90 px-2 py-1.5 shadow-[0_4px_16px_-6px_rgba(16,43,85,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] lg:flex xl:gap-2.5 xl:px-2.5"
+            className="hidden items-center gap-1.5 rounded-full border border-[#DCE6F5] bg-[#F4F8FF]/90 px-2 py-1.5 shadow-[0_4px_16px_-6px_rgba(11,25,44,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] lg:flex xl:gap-2.5 xl:px-2.5"
             aria-label="Main navigation"
           >
             {NAV_ITEMS.map((item) => {
@@ -111,8 +111,8 @@ export function Navbar() {
                   aria-current={active ? "page" : undefined}
                   className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-sm transition-all duration-200 xl:px-6 ${
                     active
-                      ? "bg-white font-bold text-[#0866F5] shadow-[0_2px_10px_-2px_rgba(8,102,245,0.2)] ring-1 ring-[#0866F5]/12"
-                      : "font-semibold text-[#102B55] hover:bg-white/80 hover:text-[#0866F5]"
+                      ? "bg-white font-bold text-[#2563EB] shadow-[0_2px_10px_-2px_rgba(37,99,235,0.2)] ring-1 ring-[#2563EB]/12"
+                      : "font-semibold text-[#0B192C] hover:bg-white/80 hover:text-[#2563EB]"
                   }`}
                 >
                   {item.label}
@@ -127,14 +127,14 @@ export function Navbar() {
               <>
                 <Link
                   href={authUser.onboarding_completed_at ? "/profile" : "/onboarding"}
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-[#DCE6F5] bg-white px-5 text-sm font-bold text-[#102B55] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
+                  className="inline-flex h-11 items-center justify-center rounded-full border border-[#DCE6F5] bg-white px-5 text-sm font-bold text-[#0B192C] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
                 >
                   {authUser.onboarding_completed_at ? "My Profile" : "Setup Profile"}
                 </Link>
 
                 <Link
                   href={portalHref}
-                  className="group/btn inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_12px_24px_-6px_rgba(8,102,245,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
+                  className="group/btn inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:shadow-[0_12px_24px_-6px_rgba(37,99,235,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
                 >
                   <span>
                     {authUser.onboarding_completed_at ? "Dashboard" : "Continue Setup"}
@@ -149,7 +149,7 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="group/btn inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0654CC] hover:shadow-[0_12px_24px_-6px_rgba(8,102,245,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] focus-visible:ring-offset-2"
+                className="group/btn inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:shadow-[0_12px_24px_-6px_rgba(37,99,235,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
               >
                 <span>Get Started</span>
                 <ArrowRight
@@ -166,7 +166,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DCE6F5] bg-[#F8FAFF] text-[#102B55] shadow-xs transition-colors hover:border-[#0866F5]/40 hover:bg-[#EFF7FF] hover:text-[#0866F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DCE6F5] bg-[#F8FAFF] text-[#0B192C] shadow-xs transition-colors hover:border-[#2563EB]/40 hover:bg-[#EFF6FF] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMobileMenuOpen}
             >
@@ -194,8 +194,8 @@ export function Navbar() {
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-11 items-center justify-between rounded-xl px-4 py-2.5 text-sm transition-colors ${
                     active
-                      ? "bg-[#EFF7FF] font-bold text-[#0866F5]"
-                      : "font-semibold text-[#102B55] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+                      ? "bg-[#EFF6FF] font-bold text-[#2563EB]"
+                      : "font-semibold text-[#0B192C] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
                   }`}
                 >
                   <span>{item.label}</span>
@@ -211,7 +211,7 @@ export function Navbar() {
                 <Link
                   href={authUser.onboarding_completed_at ? "/profile" : "/onboarding"}
                   onClick={closeAllMenus}
-                  className="inline-flex h-11.5 items-center justify-center rounded-full border border-[#DCE6F5] bg-white text-sm font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+                  className="inline-flex h-11.5 items-center justify-center rounded-full border border-[#DCE6F5] bg-white text-sm font-bold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
                 >
                   {authUser.onboarding_completed_at ? "My Profile" : "Setup Profile"}
                 </Link>
@@ -219,7 +219,7 @@ export function Navbar() {
                 <Link
                   href={portalHref}
                   onClick={closeAllMenus}
-                  className="group/btn inline-flex h-11.5 items-center justify-center gap-2 rounded-full bg-[#0866F5] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.45)] transition-all hover:bg-[#0654CC]"
+                  className="group/btn inline-flex h-11.5 items-center justify-center gap-2 rounded-full bg-[#2563EB] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition-all hover:bg-[#1D4ED8]"
                 >
                   <span>
                     {authUser.onboarding_completed_at ? "Dashboard" : "Continue Setup"}
@@ -231,7 +231,7 @@ export function Navbar() {
               <Link
                 href="/login"
                 onClick={closeAllMenus}
-                className="group/btn inline-flex h-11.5 items-center justify-center gap-2 rounded-full bg-[#0866F5] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(8,102,245,0.45)] transition-all hover:bg-[#0654CC]"
+                className="group/btn inline-flex h-11.5 items-center justify-center gap-2 rounded-full bg-[#2563EB] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition-all hover:bg-[#1D4ED8]"
               >
                 <span>Get Started</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2.3} />

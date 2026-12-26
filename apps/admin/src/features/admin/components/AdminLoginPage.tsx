@@ -65,7 +65,7 @@ function OtpBoxes({ value, onChange }: { value: string; onChange: (v: string) =>
             onChange(text);
             refs.current[Math.min(text.length, 5)]?.focus();
           }}
-          className="h-12 min-w-0 flex-1 text-center text-lg font-bold text-[#102B55]"
+          className="h-12 min-w-0 flex-1 text-center text-lg font-bold text-[#0B192C]"
         />
       ))}
     </div>
@@ -151,26 +151,26 @@ export default function AdminLoginPage() {
         </Link>
         <a
           href={`${(process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3000").replace(/\/+$/, "")}/login`}
-          className="text-xs font-bold text-[#0866F5] hover:underline sm:text-sm"
+          className="text-xs font-bold text-[#2563EB] hover:underline sm:text-sm"
         >
           Candidate Login →
         </a>
       </header>
 
       <section className="relative z-10 flex flex-1 items-center justify-center py-8">
-        <div className="relative w-full max-w-[460px] overflow-hidden rounded-[28px] border border-slate-200/90 glass-card p-6 shadow-[0_24px_60px_-24px_rgba(16,43,85,0.28)] sm:p-9">
+        <div className="relative w-full max-w-[460px] overflow-hidden rounded-[28px] border border-slate-200/90 glass-card p-6 shadow-[0_24px_60px_-24px_rgba(11,25,44,0.28)] sm:p-9">
           <div
             aria-hidden="true"
-            className="absolute top-0 right-0 left-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-slate-100 to-[#12B76A]"
+            className="absolute top-0 right-0 left-0 h-[3px] bg-gradient-to-r from-[#F97316] via-slate-100 to-[#10B981]"
           />
 
               <div className="text-center">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#0866F5]/15 bg-[#EFF7FF] px-3.5 py-1.5 text-xs font-bold text-[#0866F5]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/15 bg-[#EFF6FF] px-3.5 py-1.5 text-xs font-bold text-[#2563EB]">
                   <ShieldCheck className="h-4 w-4" />
                   <span>Super Admin Console • Isolated Auth</span>
                 </div>
 
-                <h1 className="font-display mt-4 text-2xl font-extrabold tracking-tight text-[#102B55] sm:text-3xl">
+                <h1 className="font-display mt-4 text-2xl font-extrabold tracking-tight text-[#0B192C] sm:text-3xl">
                   Sign in to manage{" "}
                   <RotatingWord words={["Jobs", "Organisations", "Candidates", "Imports"]} />
                 </h1>
@@ -193,7 +193,7 @@ export default function AdminLoginPage() {
                 <div>
                   <label
                     htmlFor="admin-email"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#102B55]"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#0B192C]"
                   >
                     Admin Email
                   </label>
@@ -205,7 +205,7 @@ export default function AdminLoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="admin@jobsetu.in"
-                      className="min-h-[48px] w-full surface-sm pr-3.5 pl-10 text-sm font-medium text-[#102B55] transition focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10"
+                      className="min-h-[48px] w-full surface-sm pr-3.5 pl-10 text-sm font-medium text-[#0B192C] transition focus:border-[#2563EB] focus:outline-none focus:ring-4 focus:ring-[#2563EB]/10"
                       required
                     />
                   </div>
@@ -214,7 +214,7 @@ export default function AdminLoginPage() {
                 <div>
                   <label
                     htmlFor="admin-password"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#102B55]"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#0B192C]"
                   >
                     Password
                   </label>
@@ -226,14 +226,14 @@ export default function AdminLoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="min-h-[48px] w-full surface-sm pr-11 pl-10 text-sm font-medium text-[#102B55] transition focus:border-[#0866F5] focus:outline-none focus:ring-4 focus:ring-[#0866F5]/10"
+                      className="min-h-[48px] w-full surface-sm pr-11 pl-10 text-sm font-medium text-[#0B192C] transition focus:border-[#2563EB] focus:outline-none focus:ring-4 focus:ring-[#2563EB]/10"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-[#102B55]"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-[#0B192C]"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -244,7 +244,7 @@ export default function AdminLoginPage() {
                   <div>
                     <label
                       htmlFor="admin-totp"
-                      className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#0866F5]"
+                      className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#2563EB]"
                     >
                       2FA Authenticator Code
                     </label>
@@ -258,7 +258,7 @@ export default function AdminLoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="group/btn mt-2 flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-[#102B55] pr-2 pl-6 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#0866F5] disabled:opacity-60"
+                  className="group/btn mt-2 flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-[#0B192C] pr-2 pl-6 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#2563EB] disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
@@ -270,7 +270,7 @@ export default function AdminLoginPage() {
                       <span>{requires2Fa ? "Verify 2FA & Sign In" : "Sign In to Admin Console"}</span>
                       <span
                         aria-hidden="true"
-                        className="grid h-8 w-8 place-items-center rounded-full bg-[#0866F5] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#0866F5]"
+                        className="grid h-8 w-8 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
                       >
                         <ArrowUpRight className="h-4 w-4" />
                       </span>

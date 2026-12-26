@@ -19,7 +19,7 @@ function JobRow({ title, jobs }: { title: string; jobs: JobListing[] }) {
   if (jobs.length === 0) return null;
   return (
     <section aria-label={title}>
-      <h2 className="mb-4 text-2xl font-extrabold text-[#102B55]">{title}</h2>
+      <h2 className="mb-4 text-2xl font-extrabold text-[#0B192C]">{title}</h2>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {jobs.map((job) => (
           <JobCard key={job.id} job={job} />

@@ -140,11 +140,11 @@ export default function JobsBrowser({
     <div className="space-y-5">
       {!embedded && (
         <>
-          <Link href="/" className="text-sm font-bold text-[#0866F5]">
+          <Link href="/" className="text-sm font-bold text-[#2563EB]">
             Home
           </Link>
           <div>
-            <h1 className="text-2xl font-extrabold text-[#102B55]">
+            <h1 className="text-2xl font-extrabold text-[#0B192C]">
               {pages_copy.jobs.heading}
             </h1>
             {pages_copy.jobs.subtitle && (
@@ -189,14 +189,14 @@ export default function JobsBrowser({
         </select>
         {/* Eligibility needs a profile, so guests do not get a filter that does nothing. */}
         {signedIn && (
-          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-[#102B55] sm:col-span-2 lg:col-span-4">
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-[#0B192C] sm:col-span-2 lg:col-span-4">
             <input
               type="checkbox"
               checked={filters.only_eligible === "true"}
               onChange={(e) =>
                 set("only_eligible", e.target.checked ? "true" : "")
               }
-              className="h-4 w-4 rounded border-slate-300 text-[#0866F5]"
+              className="h-4 w-4 rounded border-slate-300 text-[#2563EB]"
             />
             <span>{t("jobs.eligibleOnly")}</span>
           </label>

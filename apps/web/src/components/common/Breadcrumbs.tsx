@@ -71,7 +71,7 @@ export function Breadcrumbs({
               {!isLast && item.href ? (
                 <Link
                   href={item.href}
-                  className="transition-colors hover:text-[#0866F5]"
+                  className="transition-colors hover:text-[#2563EB]"
                 >
                   {item.label}
                 </Link>

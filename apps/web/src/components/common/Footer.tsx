@@ -87,9 +87,9 @@ export function Footer() {
     >
       {/* Top 3-Segment Accent Hairline */}
       <div aria-hidden="true" className="grid h-[4px] w-full grid-cols-3">
-        <span className="bg-[#FF8A00]" />
-        <span className="bg-[#0866F5]" />
-        <span className="bg-[#12B76A]" />
+        <span className="bg-[#F97316]" />
+        <span className="bg-[#2563EB]" />
+        <span className="bg-[#10B981]" />
       </div>
 
       <div className="mx-auto max-w-[1680px] px-4 pt-10 pb-8 sm:px-8 lg:px-12">
@@ -116,12 +116,12 @@ export function Footer() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Your email address"
                 aria-label="Email address for job alerts"
-                className="h-11 w-full rounded-full border border-slate-300/90 bg-white px-5 text-sm font-medium text-[#0B192C] outline-none transition placeholder:text-slate-400 focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15 sm:w-72"
+                className="h-11 w-full rounded-full border border-slate-300/90 bg-white px-5 text-sm font-medium text-[#0B192C] outline-none transition placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 sm:w-72"
               />
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0B192C] px-6 text-sm font-bold text-white transition-colors hover:bg-[#0866F5] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0B192C] px-6 text-sm font-bold text-white transition-colors hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSubmitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -135,7 +135,7 @@ export function Footer() {
             <p
               role={feedback.type === "err" ? "alert" : "status"}
               className={`mt-3 flex items-center gap-1.5 text-xs font-semibold ${
-                feedback.type === "ok" ? "text-[#12B76A]" : "text-rose-600"
+                feedback.type === "ok" ? "text-[#10B981]" : "text-rose-600"
               }`}
             >
               {feedback.type === "ok" && (
@@ -169,7 +169,7 @@ export function Footer() {
 
             <a
               href={`mailto:${config.support_email}`}
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-[#0B192C] transition-colors hover:border-[#0866F5] hover:bg-[#EFF6FF] hover:text-[#0866F5]"
+              className="mt-5 inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
             >
               <Mail className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
               <span>{config.support_email}</span>
@@ -188,7 +188,7 @@ export function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm font-medium text-slate-600 transition-colors hover:text-[#0866F5]"
+                      className="text-sm font-medium text-slate-600 transition-colors hover:text-[#2563EB]"
                     >
                       {link.label}
                     </Link>

@@ -45,8 +45,8 @@ export function HomeFeaturesSection() {
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#0866F5] sm:text-sm">
-              <ShieldCheck className="h-4 w-4 text-[#12B76A]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#2563EB] sm:text-sm">
+              <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
               <span>Built for Clarity &amp; Trust</span>
             </div>
 
@@ -61,7 +61,7 @@ export function HomeFeaturesSection() {
 
           <Link
             href="/features"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-200/80 bg-white px-5 text-sm font-bold text-[#0B192C] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-200/80 bg-white px-5 text-sm font-bold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
           >
             <span>Explore All Features</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -74,14 +74,14 @@ export function HomeFeaturesSection() {
             return (
               <div
                 key={card.title}
-                className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/70 p-6 transition-colors duration-200 hover:border-[#0866F5]/50 hover:bg-white"
+                className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-[#F8FAFC]/70 p-6 transition-colors duration-200 hover:border-[#2563EB]/50 hover:bg-white"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-[#0866F5] transition-colors group-hover:bg-[#0866F5] group-hover:text-white">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-[#2563EB] transition-colors group-hover:bg-[#2563EB] group-hover:text-white">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="rounded-full bg-[#EFF7FF] px-2.5 py-0.5 text-[11px] font-bold text-[#0866F5]">
+                    <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#2563EB]">
                       {card.tag}
                     </span>
                   </div>

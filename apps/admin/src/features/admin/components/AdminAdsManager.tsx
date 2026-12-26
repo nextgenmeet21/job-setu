@@ -706,7 +706,7 @@ export function AdminAdsManager({
     modalOpen && typeof document !== "undefined"
       ? createPortal(
           <div
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#102B55]/50 p-3 backdrop-blur-md sm:p-6"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0B192C]/50 p-3 backdrop-blur-md sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-label={form.editingId ? "Edit Ad Placement" : "Add New Ad"}
@@ -720,18 +720,18 @@ export function AdminAdsManager({
             >
               <span
                 aria-hidden="true"
-                className="h-[3px] shrink-0 bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/40 to-[#12B76A]"
+                className="h-[3px] shrink-0 bg-gradient-to-r from-[#F97316] via-[#2563EB]/40 to-[#10B981]"
               />
 
               {/* Modal Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-[#EFF7FF]/80 px-5 py-4 sm:px-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-[#EFF6FF]/80 px-5 py-4 sm:px-7">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0866F5]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
                     {form.platform === "web"
                       ? "Web & Candidate Portal Ad"
                       : "Mobile App Ad"}
                   </p>
-                  <h2 className="font-display text-lg font-extrabold text-[#102B55] sm:text-xl">
+                  <h2 className="font-display text-lg font-extrabold text-[#0B192C] sm:text-xl">
                     {form.editingId ? "Edit Ad Placement" : "Add New Ad"}
                   </h2>
                 </div>
@@ -741,7 +741,7 @@ export function AdminAdsManager({
                     <button
                       type="button"
                       onClick={applySampleTemplate}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-bold text-[#0866F5] shadow-2xs transition hover:border-[#0866F5] hover:bg-[#EFF7FF]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-bold text-[#2563EB] shadow-2xs transition hover:border-[#2563EB] hover:bg-[#EFF6FF]"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>Sample Promo</span>
@@ -751,7 +751,7 @@ export function AdminAdsManager({
                     type="button"
                     onClick={closeModal}
                     aria-label="Close modal"
-                    className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#102B55]"
+                    className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#0B192C]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -783,8 +783,8 @@ export function AdminAdsManager({
                             onClick={() => setForm((f) => ({ ...f, provider: mode }))}
                             className={`cursor-pointer rounded-xl py-2.5 text-xs font-bold transition ${
                               active
-                                ? "bg-[#102B55] text-white shadow-xs"
-                                : "text-slate-600 hover:bg-white hover:text-[#102B55]"
+                                ? "bg-[#0B192C] text-white shadow-xs"
+                                : "text-slate-600 hover:bg-white hover:text-[#0B192C]"
                             }`}
                           >
                             {label}
@@ -808,7 +808,7 @@ export function AdminAdsManager({
                             setForm((f) => ({ ...f, title: e.target.value }))
                           }
                           placeholder="Crack NIC Scientist-B & PSU IT Exams"
-                          className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#102B55] focus:border-[#0866F5] focus:outline-none"
+                          className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#0B192C] focus:border-[#2563EB] focus:outline-none"
                         />
                       </label>
 
@@ -823,7 +823,7 @@ export function AdminAdsManager({
                             setForm((f) => ({ ...f, description: e.target.value }))
                           }
                           placeholder="Short description shown on the sponsored card."
-                          className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-[#102B55] focus:border-[#0866F5] focus:outline-none"
+                          className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-[#0B192C] focus:border-[#2563EB] focus:outline-none"
                         />
                       </label>
 
@@ -831,7 +831,7 @@ export function AdminAdsManager({
                       <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-slate-600">
-                            <ImageIcon className="h-3.5 w-3.5 text-[#0866F5]" />
+                            <ImageIcon className="h-3.5 w-3.5 text-[#2563EB]" />
                             <span>Banner Image (Link or Upload)</span>
                           </span>
                           {form.image_url.trim() && (
@@ -860,11 +860,11 @@ export function AdminAdsManager({
                                 setForm((f) => ({ ...f, image_url: e.target.value }));
                               }}
                               placeholder="Paste any Google Image link or https://... URL"
-                              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pr-3 pl-9 text-xs text-[#102B55] focus:border-[#0866F5] focus:bg-white focus:outline-none"
+                              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pr-3 pl-9 text-xs text-[#0B192C] focus:border-[#2563EB] focus:bg-white focus:outline-none"
                             />
                           </div>
 
-                          <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#0866F5] bg-[#EFF7FF] px-4 text-xs font-bold text-[#0866F5] transition hover:bg-[#0866F5] hover:text-white">
+                          <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#2563EB] bg-[#EFF6FF] px-4 text-xs font-bold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white">
                             {uploadingImage ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             ) : (
@@ -900,7 +900,7 @@ export function AdminAdsManager({
                                 href={resolvedTargetTestHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0866F5] hover:underline"
+                                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#2563EB] hover:underline"
                               >
                                 <span>Open link</span>
                                 <ExternalLink className="h-2.5 w-2.5" />
@@ -914,7 +914,7 @@ export function AdminAdsManager({
                               setForm((f) => ({ ...f, target_url: e.target.value }))
                             }
                             placeholder="https://... or /dashboard/jobs"
-                            className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#102B55] focus:border-[#0866F5] focus:outline-none"
+                            className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#0B192C] focus:border-[#2563EB] focus:outline-none"
                           />
                         </div>
 
@@ -929,7 +929,7 @@ export function AdminAdsManager({
                               setForm((f) => ({ ...f, cta_text: e.target.value }))
                             }
                             placeholder="Explore Now"
-                            className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#102B55] focus:border-[#0866F5] focus:outline-none"
+                            className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-[#0B192C] focus:border-[#2563EB] focus:outline-none"
                           />
                         </label>
                       </div>
@@ -946,13 +946,13 @@ export function AdminAdsManager({
                           setForm((f) => ({ ...f, ad_unit_id: e.target.value }))
                         }
                         placeholder="ca-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx"
-                        className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 font-mono text-xs text-[#102B55] focus:border-[#0866F5] focus:outline-none"
+                        className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 font-mono text-xs text-[#0B192C] focus:border-[#2563EB] focus:outline-none"
                       />
                     </label>
                   )}
 
                   {/* Active Status Toggle Row */}
-                  <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-[#102B55] transition hover:border-[#0866F5]/40">
+                  <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-[#0B192C] transition hover:border-[#2563EB]/40">
                     <div>
                       <span className="block">Show immediately on selected routes</span>
                       <span className="text-[11px] font-normal text-slate-500">
@@ -965,7 +965,7 @@ export function AdminAdsManager({
                       onChange={(e) =>
                         setForm((f) => ({ ...f, is_enabled: e.target.checked }))
                       }
-                      className="h-4 w-4 accent-[#0866F5]"
+                      className="h-4 w-4 accent-[#2563EB]"
                     />
                   </label>
                 </div>
@@ -981,7 +981,7 @@ export function AdminAdsManager({
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                             form.selectedWebRoutes.length > 0
-                              ? "bg-[#EFF7FF] text-[#0866F5]"
+                              ? "bg-[#EFF6FF] text-[#2563EB]"
                               : "bg-amber-50 text-amber-800"
                           }`}
                         >
@@ -1002,8 +1002,8 @@ export function AdminAdsManager({
                           }
                           className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-bold transition ${
                             isLandingDashActive
-                              ? "border-[#0866F5] bg-[#0866F5] text-white shadow-2xs"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-[#0866F5] hover:text-[#0866F5]"
+                              ? "border-[#2563EB] bg-[#2563EB] text-white shadow-2xs"
+                              : "border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
                           }`}
                         >
                           Landing + Dashboard
@@ -1019,8 +1019,8 @@ export function AdminAdsManager({
                           }
                           className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-bold transition ${
                             isCandidatePortalActive
-                              ? "border-[#0866F5] bg-[#0866F5] text-white shadow-2xs"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-[#0866F5] hover:text-[#0866F5]"
+                              ? "border-[#2563EB] bg-[#2563EB] text-white shadow-2xs"
+                              : "border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
                           }`}
                         >
                           Candidate Portal
@@ -1036,8 +1036,8 @@ export function AdminAdsManager({
                           }
                           className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-bold transition ${
                             isAllRoutesActive
-                              ? "border-[#0866F5] bg-[#0866F5] text-white shadow-2xs"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-[#0866F5] hover:text-[#0866F5]"
+                              ? "border-[#2563EB] bg-[#2563EB] text-white shadow-2xs"
+                              : "border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
                           }`}
                         >
                           All Routes
@@ -1076,7 +1076,7 @@ export function AdminAdsManager({
                                         key={routeOpt.key}
                                         className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
                                           checked
-                                            ? "border-[#0866F5] bg-[#EFF7FF] shadow-2xs"
+                                            ? "border-[#2563EB] bg-[#EFF6FF] shadow-2xs"
                                             : "border-slate-200 bg-white hover:border-slate-300"
                                         }`}
                                       >
@@ -1085,9 +1085,9 @@ export function AdminAdsManager({
                                             type="checkbox"
                                             checked={checked}
                                             onChange={() => toggleWebRoute(routeOpt.key)}
-                                            className="h-4 w-4 shrink-0 accent-[#0866F5]"
+                                            className="h-4 w-4 shrink-0 accent-[#2563EB]"
                                           />
-                                          <span className="text-xs font-bold text-[#102B55]">
+                                          <span className="text-xs font-bold text-[#0B192C]">
                                             {routeOpt.label}
                                           </span>
                                         </div>
@@ -1114,7 +1114,7 @@ export function AdminAdsManager({
                         onChange={(e) =>
                           setForm((f) => ({ ...f, appSlot: e.target.value }))
                         }
-                        className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-[#102B55] focus:border-[#0866F5] focus:outline-none"
+                        className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-[#0B192C] focus:border-[#2563EB] focus:outline-none"
                       >
                         {APP_SLOT_PRESETS.map((preset) => (
                           <option key={preset.value} value={preset.value}>
@@ -1129,11 +1129,11 @@ export function AdminAdsManager({
                   {form.provider === "manual" && (
                     <div className="space-y-1.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5">
                       <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        <Eye className="h-3.5 w-3.5 text-[#0866F5]" />
+                        <Eye className="h-3.5 w-3.5 text-[#2563EB]" />
                         <span>Live Banner Preview</span>
                       </span>
                       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                        <div className="h-[3px] w-full bg-gradient-to-r from-[#FF8A00] via-[#0866F5] to-[#12B76A]" />
+                        <div className="h-[3px] w-full bg-gradient-to-r from-[#F97316] via-[#2563EB] to-[#10B981]" />
                         <div className="space-y-3 p-3.5">
                           <div className="flex items-start gap-3">
                             {previewImgSrc && !imagePreviewBroken ? (
@@ -1146,15 +1146,15 @@ export function AdminAdsManager({
                                 className="h-14 w-20 shrink-0 rounded-xl border border-slate-200 object-cover"
                               />
                             ) : (
-                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
                                 <Sparkles className="h-5 w-5" />
                               </div>
                             )}
                             <div className="min-w-0 flex-1">
-                              <span className="inline-block rounded-full bg-[#EFF7FF] px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#0866F5]">
+                              <span className="inline-block rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#2563EB]">
                                 Sponsored
                               </span>
-                              <p className="mt-1 truncate text-xs font-extrabold text-[#102B55]">
+                              <p className="mt-1 truncate text-xs font-extrabold text-[#0B192C]">
                                 {form.title.trim() || "Your Sponsored Banner Headline"}
                               </p>
                               <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600">
@@ -1171,13 +1171,13 @@ export function AdminAdsManager({
                                   href={resolvedTargetTestHref}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-full bg-[#102B55] px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#0866F5]"
+                                  className="inline-flex items-center gap-1 rounded-full bg-[#0B192C] px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#2563EB]"
                                 >
                                   <span>{form.cta_text.trim() || "Explore Now"}</span>
                                   <ArrowUpRight className="h-3.5 w-3.5" />
                                 </a>
                               ) : (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-[#102B55] px-3.5 py-1.5 text-[11px] font-bold text-white">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#0B192C] px-3.5 py-1.5 text-[11px] font-bold text-white">
                                   <span>{form.cta_text.trim() || "Explore Now"}</span>
                                   <ArrowUpRight className="h-3.5 w-3.5" />
                                 </span>
@@ -1211,7 +1211,7 @@ export function AdminAdsManager({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#102B55] px-6 text-xs font-bold text-white shadow-xs transition hover:bg-[#0866F5] disabled:opacity-60"
+                    className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0B192C] px-6 text-xs font-bold text-white shadow-xs transition hover:bg-[#2563EB] disabled:opacity-60"
                   >
                     {saving ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1233,7 +1233,7 @@ export function AdminAdsManager({
   if (loading) {
     return (
       <div className="surface p-10 text-center text-sm text-slate-600">
-        <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#0866F5]" />
+        <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#2563EB]" />
         Loading ads list...
       </div>
     );
@@ -1244,12 +1244,12 @@ export function AdminAdsManager({
       {/* Top Bar: Title + Platform Toggle + Add Ad Button */}
       <div className="surface flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0866F5] to-[#102B55] text-white shadow-xs">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#0B192C] text-white shadow-xs">
             <Megaphone className="h-5 w-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-extrabold text-[#102B55]">
+              <h2 className="text-base font-extrabold text-[#0B192C]">
                 Ads &amp; Sponsored Banners
               </h2>
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
@@ -1279,8 +1279,8 @@ export function AdminAdsManager({
                   onClick={() => setPlatformFilter(p)}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     active
-                      ? "bg-[#102B55] text-white shadow-xs"
-                      : "text-slate-600 hover:text-[#102B55]"
+                      ? "bg-[#0B192C] text-white shadow-xs"
+                      : "text-slate-600 hover:text-[#0B192C]"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -1293,7 +1293,7 @@ export function AdminAdsManager({
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-[#102B55] px-5 text-xs font-bold text-white shadow-xs transition hover:bg-[#0866F5]"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-[#0B192C] px-5 text-xs font-bold text-white shadow-xs transition hover:bg-[#2563EB]"
           >
             <Plus className="h-4 w-4" />
             <span>Add Ad</span>
@@ -1305,7 +1305,7 @@ export function AdminAdsManager({
       <section className="surface overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div>
-            <h3 className="font-display text-base font-extrabold text-[#102B55]">
+            <h3 className="font-display text-base font-extrabold text-[#0B192C]">
               {platformFilter === "web" ? "Web Ads List" : "Mobile App Ads List"}
             </h3>
             <p className="text-xs text-slate-500">
@@ -1330,8 +1330,8 @@ export function AdminAdsManager({
                   onClick={() => setListFilter(filterKey)}
                   className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     active
-                      ? "bg-[#102B55] text-white shadow-2xs"
-                      : "border border-slate-200 bg-white text-slate-600 hover:border-[#0866F5] hover:text-[#0866F5]"
+                      ? "bg-[#0B192C] text-white shadow-2xs"
+                      : "border border-slate-200 bg-white text-slate-600 hover:border-[#2563EB] hover:text-[#2563EB]"
                   }`}
                 >
                   {label}
@@ -1343,10 +1343,10 @@ export function AdminAdsManager({
 
         {visibleItems.length === 0 ? (
           <div className="p-10 text-center">
-            <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EFF7FF] text-[#0866F5]">
+            <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
               <Megaphone className="h-6 w-6" />
             </div>
-            <h4 className="font-display mt-3 text-base font-extrabold text-[#102B55]">
+            <h4 className="font-display mt-3 text-base font-extrabold text-[#0B192C]">
               No Ads in This List Yet
             </h4>
             <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
@@ -1355,7 +1355,7 @@ export function AdminAdsManager({
             <button
               type="button"
               onClick={openCreateModal}
-              className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#102B55] px-5 text-xs font-bold text-white transition hover:bg-[#0866F5]"
+              className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#0B192C] px-5 text-xs font-bold text-white transition hover:bg-[#2563EB]"
             >
               <Plus className="h-4 w-4" />
               <span>Add First Ad</span>
@@ -1398,12 +1398,12 @@ export function AdminAdsManager({
                                 className="h-11 w-14 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-cover"
                               />
                             ) : (
-                              <div className="flex h-11 w-14 shrink-0 items-center justify-center rounded-xl border border-[#0866F5]/15 bg-[#EFF7FF] text-[#0866F5]">
+                              <div className="flex h-11 w-14 shrink-0 items-center justify-center rounded-xl border border-[#2563EB]/15 bg-[#EFF6FF] text-[#2563EB]">
                                 <Sparkles className="h-4 w-4" />
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="max-w-[260px] truncate font-bold text-[#102B55]">
+                              <p className="max-w-[260px] truncate font-bold text-[#0B192C]">
                                 {slot.provider === "manual"
                                   ? slot.title || "Untitled Manual Banner"
                                   : slot.ad_unit_id || "Ad Unit Not Configured"}
@@ -1421,7 +1421,7 @@ export function AdminAdsManager({
                           <span
                             className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                               slot.provider === "manual"
-                                ? "border-blue-200 bg-[#EFF7FF] text-[#0866F5]"
+                                ? "border-blue-200 bg-[#EFF6FF] text-[#2563EB]"
                                 : "border-slate-200 bg-white text-slate-700"
                             }`}
                           >
@@ -1439,7 +1439,7 @@ export function AdminAdsManager({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   title={`Open ${badge.label}`}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#102B55] transition hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#0B192C] transition hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
                                 >
                                   <span>{badge.label}</span>
                                   <span className="font-mono text-[10px] text-slate-500">
@@ -1449,7 +1449,7 @@ export function AdminAdsManager({
                               ) : (
                                 <span
                                   key={`${badge.label}:${badge.path}`}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#102B55]"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#0B192C]"
                                 >
                                   <span>{badge.label}</span>
                                   <span className="font-mono text-[10px] text-slate-500">
@@ -1467,7 +1467,7 @@ export function AdminAdsManager({
                               href={destHref}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex max-w-[200px] items-center gap-1 font-semibold text-[#0866F5] hover:underline"
+                              className="inline-flex max-w-[200px] items-center gap-1 font-semibold text-[#2563EB] hover:underline"
                             >
                               <span className="truncate">{slot.target_url}</span>
                               <ExternalLink className="h-3 w-3 shrink-0" />
@@ -1488,7 +1488,7 @@ export function AdminAdsManager({
                               aria-label={`Toggle ${slot.title ?? slot.placement}`}
                               onClick={() => void handleToggleEnabled(slot)}
                               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
-                                slot.is_enabled ? "bg-[#0866F5]" : "bg-slate-300"
+                                slot.is_enabled ? "bg-[#2563EB]" : "bg-slate-300"
                               }`}
                             >
                               <span
@@ -1516,7 +1516,7 @@ export function AdminAdsManager({
                               type="button"
                               title="Edit ad"
                               onClick={() => startEdit(slot)}
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#102B55] transition hover:border-[#0866F5] hover:text-[#0866F5]"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B192C] transition hover:border-[#2563EB] hover:text-[#2563EB]"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                               <span>Edit</span>
@@ -1563,15 +1563,15 @@ export function AdminAdsManager({
                             className="h-12 w-14 shrink-0 rounded-xl border border-slate-200 object-cover"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
                             <Sparkles className="h-5 w-5" />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <span className="inline-block rounded-full border border-blue-200 bg-[#EFF7FF] px-2 py-0.5 text-[10px] font-bold text-[#0866F5]">
+                          <span className="inline-block rounded-full border border-blue-200 bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-bold text-[#2563EB]">
                             {PROVIDER_LABELS[slot.provider]}
                           </span>
-                          <p className="mt-1 truncate text-sm font-extrabold text-[#102B55]">
+                          <p className="mt-1 truncate text-sm font-extrabold text-[#0B192C]">
                             {slot.provider === "manual"
                               ? slot.title || "Untitled Manual Banner"
                               : slot.ad_unit_id || "Ad Unit"}
@@ -1595,7 +1595,7 @@ export function AdminAdsManager({
                             href={badge.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#102B55] hover:border-[#0866F5] hover:text-[#0866F5]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#0B192C] hover:border-[#2563EB] hover:text-[#2563EB]"
                           >
                             <span>{badge.label}</span>
                             <span className="font-mono text-[10px] text-slate-500">
@@ -1605,7 +1605,7 @@ export function AdminAdsManager({
                         ) : (
                           <span
                             key={`${badge.label}:${badge.path}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#102B55]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#0B192C]"
                           >
                             <span>{badge.label}</span>
                             <span className="font-mono text-[10px] text-slate-500">
@@ -1621,7 +1621,7 @@ export function AdminAdsManager({
                         href={destHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-[#0866F5] hover:underline"
+                        className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
                       >
                         <span className="truncate">{slot.target_url}</span>
                         <ExternalLink className="h-3 w-3 shrink-0" />
@@ -1636,7 +1636,7 @@ export function AdminAdsManager({
                         aria-label={`Toggle ${slot.title ?? slot.placement}`}
                         onClick={() => void handleToggleEnabled(slot)}
                         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
-                          slot.is_enabled ? "bg-[#0866F5]" : "bg-slate-300"
+                          slot.is_enabled ? "bg-[#2563EB]" : "bg-slate-300"
                         }`}
                       >
                         <span
@@ -1650,7 +1650,7 @@ export function AdminAdsManager({
                         <button
                           type="button"
                           onClick={() => startEdit(slot)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#102B55] hover:border-[#0866F5] hover:text-[#0866F5]"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B192C] hover:border-[#2563EB] hover:text-[#2563EB]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           <span>Edit</span>

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function FeaturesPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#102B55] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-white text-[#0B192C] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
 
       <main id="main-content" className="flex-1 flex flex-col">
@@ -32,7 +32,7 @@ export default function FeaturesPage() {
         <Suspense
           fallback={
             <div
-              className="border-y border-slate-200/80 bg-[#EFF7FF]/70 py-10 text-center text-sm text-slate-500"
+              className="border-y border-slate-200/80 bg-[#EFF6FF]/70 py-10 text-center text-sm text-slate-500"
               aria-live="polite"
             >
               Loading platform statistics...

@@ -77,12 +77,12 @@ export default function PortalSection({ view }: { view: View }) {
     >
       <div className="space-y-5">
         <section className="surface p-5 sm:p-8">
-          <h1 className="text-2xl font-extrabold text-[#102B55]">{title}</h1>
+          <h1 className="text-2xl font-extrabold text-[#0B192C]">{title}</h1>
           <p className="mt-1.5 text-sm text-slate-600">{subtitle}</p>
         </section>
 
         {error && <p role="alert" className="surface p-5 text-sm font-bold text-red-600">{error}</p>}
-        {!error && !data && <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#0866F5]" aria-label="Loading" />}
+        {!error && !data && <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#2563EB]" aria-label="Loading" />}
 
         {data && (
           <AdSlot
@@ -102,7 +102,7 @@ export default function PortalSection({ view }: { view: View }) {
                   type="button"
                   aria-pressed={days === value}
                   onClick={() => setDays(value)}
-                  className={"min-h-[40px] rounded-full px-4 text-xs font-bold " + (days === value ? "bg-[#102B55] text-white" : "border border-slate-200 bg-white text-[#102B55]")}
+                  className={"min-h-[40px] rounded-full px-4 text-xs font-bold " + (days === value ? "bg-[#0B192C] text-white" : "border border-slate-200 bg-white text-[#0B192C]")}
                 >
                   {value} days
                 </button>
@@ -116,7 +116,7 @@ export default function PortalSection({ view }: { view: View }) {
             ) : (
               <div className="surface p-8 text-center text-sm text-slate-600">
                 <p>No jobs to show right now.</p>
-                <Link href="/dashboard/jobs" className="mt-3 inline-block font-bold text-[#0866F5]">Browse all jobs</Link>
+                <Link href="/dashboard/jobs" className="mt-3 inline-block font-bold text-[#2563EB]">Browse all jobs</Link>
               </div>
             )}
           </>

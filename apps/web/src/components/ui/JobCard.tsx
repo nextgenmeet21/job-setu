@@ -71,16 +71,16 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
   };
 
   return (
-    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0866F5]/60 hover:shadow-[0_20px_42px_-24px_rgba(8,102,245,0.28)] sm:p-6">
+    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_-18px_rgba(11,25,44,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/60 hover:shadow-[0_20px_42px_-24px_rgba(37,99,235,0.28)] sm:p-6">
       <div>
         {/* Top Organization & Verification Row */}
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFF7FF] text-[#0866F5]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
               <Building2 className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h4 className="truncate text-sm font-bold text-[#102B55]">
+              <h4 className="truncate text-sm font-bold text-[#0B192C]">
                 {job.organization}
               </h4>
               {job.department && (
@@ -93,16 +93,16 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
 
           <div className="flex flex-wrap items-center gap-1.5">
             {job.isEligible && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#12B76A]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#10B981]">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                 Eligible
               </span>
             )}
-            <span className="rounded-full bg-[#EFF7FF] px-2.5 py-0.5 text-[11px] font-bold text-[#0866F5]">
+            <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#2563EB]">
               {job.orgType}
             </span>
             {job.isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#12B76A]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#12B76A]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#10B981]">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 Verified
               </span>
@@ -114,8 +114,8 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
               aria-label={isSaved ? "Remove saved job" : "Save job"}
               className={`relative z-10 grid h-8 w-8 place-items-center rounded-full border transition ${
                 isSaved
-                  ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5]"
-                  : "border-slate-200 bg-white text-slate-400 hover:border-[#0866F5]/40 hover:text-[#0866F5]"
+                  ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
+                  : "border-slate-200 bg-white text-slate-400 hover:border-[#2563EB]/40 hover:text-[#2563EB]"
               }`}
             >
               <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
@@ -124,7 +124,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
         </div>
 
         {/* Highlighted Job Title */}
-        <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#102B55] transition-colors group-hover:text-[#0866F5] sm:text-xl">
+        <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#0B192C] transition-colors group-hover:text-[#2563EB] sm:text-xl">
           <Link
             href={job.detailUrl}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
@@ -135,16 +135,16 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
 
         {/* Highlighted Location & Deadline Strip */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FA] px-3 py-1 text-xs font-semibold text-[#102B55]">
-            <MapPin className="h-3.5 w-3.5 text-[#0866F5]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#0B192C]">
+            <MapPin className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
             <span>{job.location}</span>
           </span>
 
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
               job.isClosingSoon
-                ? "bg-amber-50 text-[#FF8A00]"
-                : "bg-[#EFF7FF] text-[#102B55]"
+                ? "bg-amber-50 text-[#F97316]"
+                : "bg-[#EFF6FF] text-[#0B192C]"
             }`}
           >
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -156,33 +156,33 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
         <div className="mt-4 grid grid-cols-1 gap-2.5 border-y border-slate-100 py-3.5 text-xs text-slate-600 sm:grid-cols-2">
           <div className="flex items-center gap-2">
             <GraduationCap
-              className="h-4 w-4 shrink-0 text-[#0866F5]"
+              className="h-4 w-4 shrink-0 text-[#2563EB]"
               aria-hidden="true"
             />
-            <span className="truncate font-medium text-[#102B55]" title={job.qualification}>
+            <span className="truncate font-medium text-[#0B192C]" title={job.qualification}>
               {job.qualification}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <BadgeCheck className="h-4 w-4 shrink-0 text-[#12B76A]" aria-hidden="true" />
-            <span className="truncate font-semibold text-[#102B55]">
+            <BadgeCheck className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+            <span className="truncate font-semibold text-[#0B192C]">
               {job.employmentType}
             </span>
           </div>
 
           <div className="flex items-center gap-2 sm:col-span-2">
-            <Briefcase className="h-4 w-4 shrink-0 text-[#0866F5]" aria-hidden="true" />
+            <Briefcase className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
             <span className="truncate">{job.experience}</span>
           </div>
         </div>
 
         <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-          <span className="rounded-lg bg-[#F5F7FA] px-2.5 py-1 font-semibold text-slate-700">
+          <span className="rounded-lg bg-[#F8FAFC] px-2.5 py-1 font-semibold text-slate-700">
             {job.category}
           </span>
           {typeof job.vacancies === "number" && (
-            <span className="font-bold text-[#102B55]">
+            <span className="font-bold text-[#0B192C]">
               {job.vacancies} Vacancies
             </span>
           )}
@@ -203,7 +203,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
               ? "noopener noreferrer"
               : undefined
           }
-          className="relative z-10 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+          className="relative z-10 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
         >
           <span>Official Notification</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -211,7 +211,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
 
         <Link
           href={job.detailUrl}
-          className="relative z-10 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0866F5] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
+          className="relative z-10 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-4 text-xs font-bold text-white transition-colors hover:bg-[#1D4ED8]"
         >
           <span>View Details</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -352,12 +352,12 @@ export function LatestJobsSection({
         {/* Section Header */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF7FF] px-4 py-1.5 text-xs font-bold text-[#0866F5] sm:text-sm">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] px-4 py-1.5 text-xs font-bold text-[#2563EB] sm:text-sm">
               <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
               <span>Live Official Notifications</span>
             </div>
 
-            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#102B55] sm:text-4xl">
+            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#0B192C] sm:text-4xl">
               Latest Government IT Jobs
             </h2>
 
@@ -371,7 +371,7 @@ export function LatestJobsSection({
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-[#F5F7FA] px-4 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-[#F8FAFC] px-4 text-xs font-bold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Filters</span>
@@ -380,17 +380,17 @@ export function LatestJobsSection({
         </div>
 
         {/* Discovery Filter Bar */}
-        <div className="mt-8 rounded-3xl border border-slate-200/90 bg-[#F5F7FA] p-4 shadow-xs sm:p-6">
+        <div className="mt-8 rounded-3xl border border-slate-200/90 bg-[#F8FAFC] p-4 shadow-xs sm:p-6">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
             {/* Search Input */}
             <div className="lg:col-span-2">
               <label
                 htmlFor="jobs-filter-search"
-                className="mb-1.5 block text-xs font-bold text-[#102B55]"
+                className="mb-1.5 block text-xs font-bold text-[#0B192C]"
               >
                 Search Jobs
               </label>
-              <div className="flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 focus-within:border-[#0866F5] focus-within:ring-2 focus-within:ring-[#0866F5]/15">
+              <div className="flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/15">
                 <Search
                   className="h-4 w-4 shrink-0 text-slate-400"
                   aria-hidden="true"
@@ -403,7 +403,7 @@ export function LatestJobsSection({
                     updateFilters((prev) => ({ ...prev, search: e.target.value }))
                   }
                   placeholder="Role, organization, or skill..."
-                  className="w-full min-w-0 bg-transparent text-sm text-[#102B55] outline-none placeholder:text-slate-400"
+                  className="w-full min-w-0 bg-transparent text-sm text-[#0B192C] outline-none placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -412,7 +412,7 @@ export function LatestJobsSection({
             <div>
               <label
                 htmlFor="jobs-filter-location"
-                className="mb-1.5 block text-xs font-bold text-[#102B55]"
+                className="mb-1.5 block text-xs font-bold text-[#0B192C]"
               >
                 Location
               </label>
@@ -425,7 +425,7 @@ export function LatestJobsSection({
                     location: e.target.value,
                   }))
                 }
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0B192C] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               >
                 {LOCATION_OPTIONS.map((loc) => (
                   <option key={loc} value={loc}>
@@ -439,7 +439,7 @@ export function LatestJobsSection({
             <div>
               <label
                 htmlFor="jobs-filter-org"
-                className="mb-1.5 block text-xs font-bold text-[#102B55]"
+                className="mb-1.5 block text-xs font-bold text-[#0B192C]"
               >
                 Organization
               </label>
@@ -452,7 +452,7 @@ export function LatestJobsSection({
                     organization: e.target.value,
                   }))
                 }
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0B192C] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               >
                 <option value="All">All Organizations</option>
                 {ORGANIZATION_GROUPS.map((org) => (
@@ -467,7 +467,7 @@ export function LatestJobsSection({
             <div>
               <label
                 htmlFor="jobs-filter-category"
-                className="mb-1.5 block text-xs font-bold text-[#102B55]"
+                className="mb-1.5 block text-xs font-bold text-[#0B192C]"
               >
                 Job Category
               </label>
@@ -480,7 +480,7 @@ export function LatestJobsSection({
                     category: e.target.value,
                   }))
                 }
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0B192C] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               >
                 <option value="All">All Categories</option>
                 {JOB_CATEGORIES.map((cat) => (
@@ -495,7 +495,7 @@ export function LatestJobsSection({
             <div>
               <label
                 htmlFor="jobs-filter-qualification"
-                className="mb-1.5 block text-xs font-bold text-[#102B55]"
+                className="mb-1.5 block text-xs font-bold text-[#0B192C]"
               >
                 Qualification
               </label>
@@ -508,7 +508,7 @@ export function LatestJobsSection({
                     qualification: e.target.value,
                   }))
                 }
-                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#102B55] outline-none focus:border-[#0866F5] focus:ring-2 focus:ring-[#0866F5]/15"
+                className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0B192C] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               >
                 {QUALIFICATION_OPTIONS.map((qual) => (
                   <option key={qual} value={qual}>
@@ -539,8 +539,8 @@ export function LatestJobsSection({
                     }
                     className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                       isActive
-                        ? "bg-[#0866F5] text-white shadow-xs"
-                        : "border border-slate-200 bg-white text-slate-600 hover:border-[#0866F5] hover:text-[#0866F5]"
+                        ? "bg-[#2563EB] text-white shadow-xs"
+                        : "border border-slate-200 bg-white text-slate-600 hover:border-[#2563EB] hover:text-[#2563EB]"
                     }`}
                   >
                     {type === "All" ? "All Types" : type}
@@ -553,7 +553,7 @@ export function LatestJobsSection({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-xs font-bold text-[#0866F5] hover:underline"
+                className="text-xs font-bold text-[#2563EB] hover:underline"
               >
                 Clear all filters
               </button>
@@ -565,14 +565,14 @@ export function LatestJobsSection({
         <div className="mt-8">
           {isLoading ? (
             <div
-              className="flex flex-col items-center justify-center rounded-3xl border border-slate-200 bg-[#F5F7FA]/70 px-6 py-16 text-center"
+              className="flex flex-col items-center justify-center rounded-3xl border border-slate-200 bg-[#F8FAFC]/70 px-6 py-16 text-center"
               aria-live="polite"
             >
               <Loader2
-                className="h-8 w-8 animate-spin text-[#0866F5]"
+                className="h-8 w-8 animate-spin text-[#2563EB]"
                 aria-hidden="true"
               />
-              <p className="mt-3 text-sm font-bold text-[#102B55]">
+              <p className="mt-3 text-sm font-bold text-[#0B192C]">
                 Checking live government IT notifications...
               </p>
               <p className="mt-1 text-xs text-slate-500">
@@ -585,10 +585,10 @@ export function LatestJobsSection({
               className="flex flex-col items-center justify-center rounded-3xl border border-amber-200 bg-amber-50/70 px-6 py-14 text-center"
             >
               <AlertCircle
-                className="h-8 w-8 text-[#FF8A00]"
+                className="h-8 w-8 text-[#F97316]"
                 aria-hidden="true"
               />
-              <h3 className="mt-3 font-display text-lg font-extrabold text-[#102B55]">
+              <h3 className="mt-3 font-display text-lg font-extrabold text-[#0B192C]">
                 Unable to Load Notifications
               </h3>
               <p className="mt-1.5 max-w-md text-sm text-slate-600">
@@ -597,7 +597,7 @@ export function LatestJobsSection({
               <button
                 type="button"
                 onClick={handleRetry}
-                className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#0866F5] px-6 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
+                className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#2563EB] px-6 text-xs font-bold text-white transition-colors hover:bg-[#1D4ED8]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Retry</span>
@@ -610,17 +610,17 @@ export function LatestJobsSection({
               ))}
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-br from-[#EFF7FF] via-white to-[#F5F7FA] px-5 py-8 text-center shadow-[0_16px_40px_-28px_rgba(16,43,85,0.2)] sm:px-8 sm:py-10">
+            <div className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-br from-[#EFF6FF] via-white to-[#F8FAFC] px-5 py-8 text-center shadow-[0_16px_40px_-28px_rgba(11,25,44,0.2)] sm:px-8 sm:py-10">
               <div
                 aria-hidden="true"
                 className="grid-bg pointer-events-none absolute inset-0 opacity-50"
               />
               <div className="relative mx-auto max-w-2xl">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0866F5] shadow-xs">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#2563EB] shadow-xs">
                   <FileSearch className="h-6 w-6" aria-hidden="true" />
                 </div>
 
-                <h3 className="mt-4 font-display text-xl font-extrabold text-[#102B55] sm:text-2xl">
+                <h3 className="mt-4 font-display text-xl font-extrabold text-[#0B192C] sm:text-2xl">
                   {hasActiveFilters
                     ? "No Matching Government IT Jobs Found"
                     : "No Published Notifications Available Yet"}
@@ -637,7 +637,7 @@ export function LatestJobsSection({
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-5 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:text-[#0866F5] sm:text-sm"
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-5 text-xs font-bold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] sm:text-sm"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       <span>Clear Filters</span>
@@ -646,7 +646,7 @@ export function LatestJobsSection({
 
                   <Link
                     href="/login"
-                    className="inline-flex h-11 items-center gap-2 rounded-full border border-[#0866F5]/30 bg-white px-5 text-xs font-bold text-[#0866F5] transition-colors hover:bg-[#EFF7FF] sm:text-sm"
+                    className="inline-flex h-11 items-center gap-2 rounded-full border border-[#2563EB]/30 bg-white px-5 text-xs font-bold text-[#2563EB] transition-colors hover:bg-[#EFF6FF] sm:text-sm"
                   >
                     <span>Create Free Profile</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

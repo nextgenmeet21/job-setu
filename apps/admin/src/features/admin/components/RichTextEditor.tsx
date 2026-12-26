@@ -70,13 +70,13 @@ export function RichTextEditor({
               type="button"
               aria-pressed={!!on}
               onClick={run}
-              className={`rounded-lg px-2 py-1 text-[11px] font-bold ${on ? "bg-[#102B55] text-white" : "text-[#102B55] hover:bg-slate-100"}`}
+              className={`rounded-lg px-2 py-1 text-[11px] font-bold ${on ? "bg-[#0B192C] text-white" : "text-[#0B192C] hover:bg-slate-100"}`}
             >
               {name}
             </button>
           ))}
         </div>
-        <EditorContent editor={editor} className="rich-editor rich-text px-3 py-2 text-sm text-[#102B55]" />
+        <EditorContent editor={editor} className="rich-editor rich-text px-3 py-2 text-sm text-[#0B192C]" />
       </div>
     </div>
   );

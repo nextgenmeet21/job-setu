@@ -9,7 +9,7 @@ export function AdminTopBar({ adminName }: AdminTopBarProps) {
   return (
     <div className="relative z-30 mx-5 mt-4 hidden h-11 items-center justify-between rounded-2xl bg-[#0D1F3F] px-6 text-xs text-slate-200 shadow-[0_14px_30px_-16px_rgba(13,31,63,0.75)] lg:flex">
       <div className="flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-[#12B76A] shadow-[0_0_0_3px_rgba(18,183,106,0.25)]" />
+        <span className="h-2 w-2 rounded-full bg-[#10B981] shadow-[0_0_0_3px_rgba(16,185,129,0.25)]" />
         <span>Super Admin Console · Secure session</span>
       </div>
 

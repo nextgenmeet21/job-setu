@@ -15,7 +15,7 @@ const text = (v: unknown) =>
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-t border-slate-200 pt-3">
-      <h3 className="mb-2 text-xs font-bold text-[#102B55]">{title}</h3>
+      <h3 className="mb-2 text-xs font-bold text-[#0B192C]">{title}</h3>
       {children}
     </section>
   );
@@ -68,7 +68,7 @@ export function CandidateDetailModal({ candidateId, onClose }: { candidateId: st
       <div className="max-h-[85vh] w-full max-w-2xl space-y-3 overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#102B55]">{detail?.name ?? "Candidate profile"}</h2>
+            <h2 className="text-base font-bold text-[#0B192C]">{detail?.name ?? "Candidate profile"}</h2>
             <p className="text-xs text-slate-500">{detail?.email}</p>
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="rounded-full border border-slate-300 p-1.5">

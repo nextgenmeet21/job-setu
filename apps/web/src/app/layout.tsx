@@ -63,7 +63,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#102B55] font-sans">
+      <body className="min-h-full flex flex-col bg-white text-[#0B192C] font-sans">
         <SiteConfigProvider>
           <LanguageProvider>
             {children}

@@ -64,10 +64,10 @@ export function JobActivityModal({ job, onClose }: JobActivityModalProps) {
       >
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#EFF7FF] text-[#0866F5]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
               <Activity className="h-4 w-4" aria-hidden="true" />
             </span>
-            <h2 className="text-base font-bold text-[#102B55]">{job.title} — Activity</h2>
+            <h2 className="text-base font-bold text-[#0B192C]">{job.title} — Activity</h2>
           </div>
           <button
             type="button"
@@ -82,7 +82,7 @@ export function JobActivityModal({ job, onClose }: JobActivityModalProps) {
         <div className="flex-1 overflow-y-auto p-5">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-600">
-              <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
               Loading activity...
             </div>
           ) : error ? (
@@ -117,7 +117,7 @@ export function JobActivityModal({ job, onClose }: JobActivityModalProps) {
                             {badge.label}
                           </span>
                         </td>
-                        <td className="py-2.5 pr-4 align-top font-medium text-[#102B55]">
+                        <td className="py-2.5 pr-4 align-top font-medium text-[#0B192C]">
                           {item.description || item.action}
                         </td>
                         <td className="py-2.5 pr-4 align-top text-slate-600">

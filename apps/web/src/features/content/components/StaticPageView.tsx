@@ -80,7 +80,7 @@ export default function StaticPageView({
     page.contact_details?.response_time?.trim() || "1–2 business days";
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EFF7FF] via-[#F5F7FA] to-white text-[#102B55] pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EFF6FF] via-[#F8FAFC] to-white text-[#0B192C] pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
@@ -88,10 +88,10 @@ export default function StaticPageView({
           items={[{ label: "Home", href: "/" }, { label: page.title }]}
         />
 
-        <article className="relative mt-4 overflow-hidden rounded-[28px] border border-[#0866F5]/15 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(16,43,85,0.22)] sm:p-10">
+        <article className="relative mt-4 overflow-hidden rounded-[28px] border border-[#2563EB]/15 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(11,25,44,0.22)] sm:p-10">
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5] to-[#12B76A]"
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F97316] via-[#2563EB] to-[#10B981]"
           />
 
           {isUnpublished ? (
@@ -99,7 +99,7 @@ export default function StaticPageView({
               <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 {config.site_name}
               </p>
-              <h1 className="font-display mt-2 text-2xl font-extrabold text-[#102B55]">
+              <h1 className="font-display mt-2 text-2xl font-extrabold text-[#0B192C]">
                 This Page Is Currently Unavailable
               </h1>
               <p className="mt-2 text-sm text-slate-600">
@@ -108,7 +108,7 @@ export default function StaticPageView({
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0866F5]">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
                 <ShieldCheck className="h-4 w-4" />
                 <span>
                   {config.site_name}
@@ -116,7 +116,7 @@ export default function StaticPageView({
                 </span>
               </div>
 
-              <h1 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#102B55] sm:text-4xl">
+              <h1 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#0B192C] sm:text-4xl">
                 {page.title}
               </h1>
 
@@ -127,15 +127,15 @@ export default function StaticPageView({
               )}
 
               <div
-                className="prose prose-slate mt-6 max-w-none space-y-4 text-sm leading-relaxed text-slate-700 sm:text-base [&_p]:leading-7 [&_strong]:text-[#102B55] [&_a]:text-[#0866F5] [&_a]:underline"
+                className="prose prose-slate mt-6 max-w-none space-y-4 text-sm leading-relaxed text-slate-700 sm:text-base [&_p]:leading-7 [&_strong]:text-[#0B192C] [&_a]:text-[#2563EB] [&_a]:underline"
                 dangerouslySetInnerHTML={{ __html: page.content }}
               />
 
               {slug === "contact" && (
-                <div className="mt-8 space-y-4 rounded-2xl border border-[#DCE6F5] bg-[#EFF7FF]/70 p-5">
+                <div className="mt-8 space-y-4 rounded-2xl border border-[#DCE6F5] bg-[#EFF6FF]/70 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <p className="text-sm font-bold text-[#102B55]">
+                      <p className="text-sm font-bold text-[#0B192C]">
                         Support &amp; Official Corrections Desk
                       </p>
                       <p className="mt-1 text-xs text-slate-600">
@@ -144,7 +144,7 @@ export default function StaticPageView({
                     </div>
                     <a
                       href={`mailto:${effectiveEmail}`}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0866F5] px-5 text-sm font-bold text-white transition hover:bg-[#0654CC]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#2563EB] px-5 text-sm font-bold text-white transition hover:bg-[#1D4ED8]"
                     >
                       <Mail className="h-4 w-4" />
                       <span>{effectiveEmail}</span>
@@ -155,15 +155,15 @@ export default function StaticPageView({
                     <div className="grid gap-3 border-t border-blue-200/60 pt-3 text-xs text-slate-700 sm:grid-cols-2">
                       {effectivePhone && (
                         <div className="flex items-center gap-2">
-                          <Phone className="h-4 w-4 text-[#0866F5]" />
-                          <span className="font-semibold text-[#102B55]">
+                          <Phone className="h-4 w-4 text-[#2563EB]" />
+                          <span className="font-semibold text-[#0B192C]">
                             {effectivePhone}
                           </span>
                         </div>
                       )}
                       {effectiveAddress && (
                         <div className="flex items-start gap-2">
-                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0866F5]" />
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
                           <span>{effectiveAddress}</span>
                         </div>
                       )}

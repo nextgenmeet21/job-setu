@@ -6,7 +6,7 @@ export function AmbientBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#F5F7FA]"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#F8FAFC]"
     >
       <span className="grid-bg absolute inset-0 opacity-55" />
     </div>

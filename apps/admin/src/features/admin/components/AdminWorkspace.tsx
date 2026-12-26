@@ -1145,8 +1145,8 @@ export function AdminWorkspace() {
   if (checkingAuth) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
-        <div className="flex items-center gap-2.5 text-sm font-semibold text-[#102B55]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0866F5]" />
+        <div className="flex items-center gap-2.5 text-sm font-semibold text-[#0B192C]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
           Loading Super Admin Console...
         </div>
       </div>
@@ -1163,12 +1163,12 @@ export function AdminWorkspace() {
     : "Here\u2019s your platform overview";
 
   const sidebarBody = (
-    <div className="flex h-full flex-col surface overflow-hidden text-[#102B55]">
+    <div className="flex h-full flex-col surface overflow-hidden text-[#0B192C]">
       <div className="flex items-center justify-between gap-2 px-4 pt-5 pb-5">
         <button
           type="button"
           onClick={() => switchTab("overview")}
-          className="flex flex-1 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-xs transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+          className="flex flex-1 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-xs transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
         >
           <Image
             src="/job-setu-logo.png"
@@ -1184,7 +1184,7 @@ export function AdminWorkspace() {
           type="button"
           onClick={() => setMobileNavOpen(false)}
           aria-label="Close navigation menu"
-          className="lg:hidden rounded-lg p-1.5 text-slate-200 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#0866F5]"
+          className="lg:hidden rounded-lg p-1.5 text-slate-200 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#2563EB]"
         >
           <X className="h-5 w-5" />
         </button>
@@ -1203,10 +1203,10 @@ export function AdminWorkspace() {
               key={item.id}
               type="button"
               onClick={() => goToNav(item.id)}
-              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5] ${
+              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
                 active
-                  ? "bg-[#102B55] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(16,43,85,0.6)]"
-                  : "font-medium text-slate-600 hover:bg-[#0866F5]/10 hover:text-[#0866F5]"
+                  ? "bg-[#0B192C] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(11,25,44,0.6)]"
+                  : "font-medium text-slate-600 hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1223,12 +1223,12 @@ export function AdminWorkspace() {
         <div className="flex items-center gap-3 px-1">
           <span
             aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0866F5] to-[#56AEF5] text-sm font-bold text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2563EB] to-[#56AEF5] text-sm font-bold text-white"
           >
             {firstName.charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-semibold text-[#102B55]">
+            <div className="truncate text-[13px] font-semibold text-[#0B192C]">
               {firstName}
             </div>
             <div className="truncate text-[11.5px] text-slate-500">
@@ -1239,7 +1239,7 @@ export function AdminWorkspace() {
         <button
           type="button"
           onClick={handleLogout}
-          className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/70 px-3 py-2 text-xs font-medium text-[#102B55] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+          className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/70 px-3 py-2 text-xs font-medium text-[#0B192C] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           Sign Out
@@ -1273,10 +1273,10 @@ export function AdminWorkspace() {
                     onClick={() => {
                       goToNav(item.id);
                     }}
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-[#0866F5] ${
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
                       tab === item.id
-                        ? "bg-[#102B55] text-white"
-                        : "text-slate-600 hover:bg-[#0866F5]/10 hover:text-[#0866F5]"
+                        ? "bg-[#0B192C] text-white"
+                        : "text-slate-600 hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
                     }`}
                   >
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -1288,7 +1288,7 @@ export function AdminWorkspace() {
                 onClick={handleLogout}
                 title="Sign Out"
                 aria-label="Sign Out"
-                className="mt-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 text-[#102B55] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-[#0866F5]"
+                className="mt-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 text-[#0B192C] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-[#2563EB]"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1301,7 +1301,7 @@ export function AdminWorkspace() {
             onClick={() => setSidebarCollapsed((prev) => !prev)}
             aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!sidebarCollapsed}
-            className="absolute -right-3.5 top-20 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-[#102B55] shadow-md transition hover:bg-[#0866F5] hover:text-white focus-visible:outline-2 focus-visible:outline-[#0866F5]"
+            className="absolute -right-3.5 top-20 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B192C] shadow-md transition hover:bg-[#2563EB] hover:text-white focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -1317,7 +1317,7 @@ export function AdminWorkspace() {
         <button
           type="button"
           onClick={() => switchTab("overview")}
-          className="flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[#0866F5]"
+          className="flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[#2563EB]"
         >
           <Image
             src="/job-setu-logo.png"
@@ -1333,7 +1333,7 @@ export function AdminWorkspace() {
           type="button"
           onClick={() => setMobileNavOpen(true)}
           aria-label="Open navigation menu"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0D1F3F] text-white transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0D1F3F] text-white transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
         >
           <Menu className="h-4 w-4" />
         </button>
@@ -1381,16 +1381,16 @@ export function AdminWorkspace() {
           >
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF8A00] via-[#0866F5]/30 to-[#12B76A]"
+              className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F97316] via-[#2563EB]/30 to-[#10B981]"
             />
             <div className="min-w-0">
               {tab !== "overview" && (
-                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0866F5]">
+                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
                   Job Setu Admin
                 </p>
               )}
               <h1
-                className={`font-extrabold tracking-tight text-[#102B55] ${
+                className={`font-extrabold tracking-tight text-[#0B192C] ${
                   tab === "overview"
                     ? "text-3xl leading-[1.1] sm:text-[44px]"
                     : "text-xl sm:text-[26px]"
@@ -1403,7 +1403,7 @@ export function AdminWorkspace() {
                     : PAGE_HEADINGS[tab][0]}
               </h1>
               {tab === "overview" && (
-                <p className="mt-2 text-lg font-extrabold tracking-tight text-[#102B55] sm:text-2xl">
+                <p className="mt-2 text-lg font-extrabold tracking-tight text-[#0B192C] sm:text-2xl">
                   Managing{" "}
                   <RotatingWord words={["Jobs", "Organisations", "Candidates", "Imports"]} />{" "}
                   That Help India Hire
@@ -1421,7 +1421,7 @@ export function AdminWorkspace() {
               <button
                 type="button"
                 onClick={() => switchTab("csv")}
-                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-5 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0866F5]"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2563EB] bg-white/60 px-5 py-2 text-xs font-bold text-[#2563EB] backdrop-blur transition hover:bg-[#2563EB] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
               >
                 <FileSpreadsheet
                   className="h-3.5 w-3.5"
@@ -1440,7 +1440,7 @@ export function AdminWorkspace() {
               <button
                 type="button"
                 onClick={() => void downloadAdminCsvTemplate()}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-5 py-2 text-xs font-bold text-[#102B55] transition hover:bg-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-5 py-2 text-xs font-bold text-[#0B192C] transition hover:bg-white"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Download CSV Template
@@ -1459,14 +1459,14 @@ export function AdminWorkspace() {
                       onClick={() => switchTab("master", mr.key)}
                       className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                         on
-                          ? "border-[#102B55] bg-[#102B55] text-white shadow-sm"
-                          : "border-slate-300 bg-white/70 text-slate-700 hover:border-[#0866F5]/50 hover:text-[#0866F5]"
+                          ? "border-[#0B192C] bg-[#0B192C] text-white shadow-sm"
+                          : "border-slate-300 bg-white/70 text-slate-700 hover:border-[#2563EB]/50 hover:text-[#2563EB]"
                       }`}
                     >
                       {mr.label}
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
-                          on ? "bg-white/20 text-white" : "bg-[#0866F5]/10 text-[#0866F5]"
+                          on ? "bg-white/20 text-white" : "bg-[#2563EB]/10 text-[#2563EB]"
                         }`}
                       >
                         {masterCountMap[mr.key]}
@@ -1565,7 +1565,7 @@ export function AdminWorkspace() {
                         }
                       }}
                       placeholder="Search jobs by title or advt no..."
-                      className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none"
+                      className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#0B192C] outline-none"
                     />
                   </span>
                 </label>
@@ -1580,7 +1580,7 @@ export function AdminWorkspace() {
                       setJobAttentionFilter("");
                       void loadJobs(1, jobSearch, val, "");
                     }}
-                    className="min-h-[42px] w-full px-3 py-2 text-xs text-[#102B55] outline-none"
+                    className="min-h-[42px] w-full px-3 py-2 text-xs text-[#0B192C] outline-none"
                   >
                     <option value="">All Statuses</option>
                     <option value="published">Published</option>
@@ -1616,7 +1616,7 @@ export function AdminWorkspace() {
                             void loadJobs(1, jobSearch, jobStatusFilter, next);
                           }}
                           className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${tone} ${
-                            on ? "ring-2 ring-[#0866F5]/40" : "opacity-90 hover:opacity-100"
+                            on ? "ring-2 ring-[#2563EB]/40" : "opacity-90 hover:opacity-100"
                           }`}
                         >
                           {ATTENTION_LABELS[key]}
@@ -1632,7 +1632,7 @@ export function AdminWorkspace() {
             <div className="surface space-y-4 p-3 sm:p-4">
               {jobsLoading ? (
                 <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-600">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
                   Loading jobs...
                 </div>
               ) : jobs.length === 0 ? (
@@ -1642,7 +1642,7 @@ export function AdminWorkspace() {
                 </div>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#102B55]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0B192C]">
                     <label className="inline-flex items-center gap-2">
                       <input
                         type="checkbox"
@@ -1687,7 +1687,7 @@ export function AdminWorkspace() {
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="text-xs font-bold text-[#102B55] break-words">
+                              <div className="text-xs font-bold text-[#0B192C] break-words">
                                 <input
                                 type="checkbox"
                                 aria-label={`Select ${job.title}`}
@@ -1745,7 +1745,7 @@ export function AdminWorkspace() {
                                       : "published",
                                 })
                               }
-                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#0866F5]"
+                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#2563EB]"
                             >
                               {job.status === "published"
                                 ? "Unpublish"
@@ -1761,7 +1761,7 @@ export function AdminWorkspace() {
                             <button
                               type="button"
                               onClick={() => void handleEditJob(job.id)}
-                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#102B55]"
+                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#0B192C]"
                             >
                               Edit
                             </button>
@@ -1804,7 +1804,7 @@ export function AdminWorkspace() {
                           return (
                             <tr key={job.id} className="hover:bg-slate-50/70">
                               <td className="py-3 pr-4">
-                                <div className="font-semibold text-[#102B55]">
+                                <div className="font-semibold text-[#0B192C]">
                                   <input
                                 type="checkbox"
                                 aria-label={`Select ${job.title}`}
@@ -1823,7 +1823,7 @@ export function AdminWorkspace() {
                               <td className="py-3 pr-4 text-slate-700">
                                 {job.organisation_name}
                               </td>
-                              <td className="py-3 pr-4 font-semibold text-[#102B55] tabular-nums">
+                              <td className="py-3 pr-4 font-semibold text-[#0B192C] tabular-nums">
                                 {job.total_vacancies ?? "—"}
                               </td>
                               <td className="py-3 pr-4 tabular-nums">
@@ -1879,7 +1879,7 @@ export function AdminWorkspace() {
                                     title="View"
                                     aria-label={`Preview ${job.title}`}
                                     onClick={() => void handlePreviewJob(job.id)}
-                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
+                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0B192C] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                                   >
                                     <Eye className="h-3.5 w-3.5 shrink-0" />
                                     <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
@@ -1891,7 +1891,7 @@ export function AdminWorkspace() {
                                     title="Edit"
                                     aria-label={`Edit ${job.title}`}
                                     onClick={() => void handleEditJob(job.id)}
-                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
+                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0B192C] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                                   >
                                     <Edit3 className="h-3.5 w-3.5 shrink-0" />
                                     <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
@@ -1903,7 +1903,7 @@ export function AdminWorkspace() {
                                     title="Copy"
                                     aria-label={`Duplicate ${job.title}`}
                                     onClick={() => void handleDuplicateJob(job.id)}
-                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0866F5] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
+                                    className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#2563EB] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                                   >
                                     <Copy className="h-3.5 w-3.5 shrink-0" />
                                     <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
@@ -1983,10 +1983,10 @@ export function AdminWorkspace() {
               {orgFormOpen && (
                 <form
                   onSubmit={handleSaveOrg}
-                  className="rounded-2xl border border-blue-200 bg-[#EFF7FF] p-4 sm:p-5 space-y-3"
+                  className="rounded-2xl border border-blue-200 bg-[#EFF6FF] p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-[#102B55]">
+                    <h3 className="text-sm font-bold text-[#0B192C]">
                       {editingOrg
                         ? `Edit Organisation: ${editingOrg.name}`
                         : "Add New Organisation"}
@@ -1994,7 +1994,7 @@ export function AdminWorkspace() {
                     <button
                       type="button"
                       onClick={() => setOrgFormOpen(false)}
-                      className="text-xs font-semibold text-slate-600 hover:text-[#102B55]"
+                      className="text-xs font-semibold text-slate-600 hover:text-[#0B192C]"
                     >
                       Cancel
                     </button>
@@ -2005,14 +2005,14 @@ export function AdminWorkspace() {
                       value={orgName}
                       onChange={(e) => setOrgName(e.target.value)}
                       placeholder="Organisation Name *"
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#0B192C] outline-none focus:border-[#2563EB]"
                     />
                     <select
                       required
                       aria-label="Organisation Type"
                       value={orgTypeId}
                       onChange={(e) => setOrgTypeId(e.target.value)}
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#0B192C] outline-none focus:border-[#2563EB]"
                     >
                       <option value="">Select Org Type *</option>
                       {lookups.organisation_types.map((t) => (
@@ -2025,7 +2025,7 @@ export function AdminWorkspace() {
                       aria-label="Organisation State"
                       value={orgStateId}
                       onChange={(e) => setOrgStateId(e.target.value)}
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#0B192C] outline-none focus:border-[#2563EB]"
                     >
                       <option value="">All India / Central</option>
                       {lookups.states.map((s) => (
@@ -2038,15 +2038,15 @@ export function AdminWorkspace() {
                       value={orgWebsite}
                       onChange={(e) => setOrgWebsite(e.target.value)}
                       placeholder="Official Website URL"
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#0B192C] outline-none focus:border-[#2563EB]"
                     />
                     <input
                       value={orgLogo}
                       onChange={(e) => setOrgLogo(e.target.value)}
                       placeholder="Logo URL"
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#0B192C] outline-none focus:border-[#2563EB]"
                     />
-                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#102B55]">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0B192C]">
                       <input
                         type="checkbox"
                         checked={orgActive}
@@ -2059,7 +2059,7 @@ export function AdminWorkspace() {
                     <button
                       type="submit"
                       disabled={orgSaving}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0866F5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0654CC] disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                     >
                       {orgSaving && (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2084,13 +2084,13 @@ export function AdminWorkspace() {
                           }
                         }}
                         placeholder="Search organisations..."
-                        className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none focus:border-[#0866F5]"
+                        className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs text-[#0B192C] outline-none focus:border-[#2563EB]"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => void loadOrganisations(1, orgSearch)}
-                      className="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-[#102B55] hover:bg-slate-50"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-[#0B192C] hover:bg-slate-50"
                     >
                       Search
                     </button>
@@ -2098,7 +2098,7 @@ export function AdminWorkspace() {
                   <button
                     type="button"
                     onClick={() => openOrgForm()}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0866F5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0654CC]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add Organisation
@@ -2107,7 +2107,7 @@ export function AdminWorkspace() {
 
                 {orgLoading ? (
                   <div className="flex items-center justify-center gap-2 py-10 text-xs text-slate-600">
-                    <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
                     Loading organisations...
                   </div>
                 ) : orgItems.length === 0 ? (
@@ -2130,7 +2130,7 @@ export function AdminWorkspace() {
                         {orgItems.map((org) => (
                           <tr key={org.id} className="hover:bg-slate-50/70">
                             <td className="py-3 pr-4">
-                              <div className="font-semibold text-[#102B55]">
+                              <div className="font-semibold text-[#0B192C]">
                                 {org.name}
                                 {org.is_active === false && " (Inactive)"}
                               </div>
@@ -2144,7 +2144,7 @@ export function AdminWorkspace() {
                             <td className="py-3 pr-4 text-slate-700">
                               {org.state_name || "All India"}
                             </td>
-                            <td className="py-3 pr-4 text-[#0866F5]">
+                            <td className="py-3 pr-4 text-[#2563EB]">
                               {org.website ? (
                                 <a
                                   href={org.website}
@@ -2163,7 +2163,7 @@ export function AdminWorkspace() {
                                 <button
                                   type="button"
                                   onClick={() => openOrgForm(org)}
-                                  className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:text-[#0866F5]"
+                                  className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:text-[#2563EB]"
                                 >
                                   <Edit3 className="h-3.5 w-3.5" />
                                 </button>
@@ -2245,7 +2245,7 @@ export function AdminWorkspace() {
                     const file = e.dataTransfer.files?.[0];
                     if (file) void loadCsvFile(file);
                   }}
-                  className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 px-4 py-8 text-center transition hover:border-[#0866F5]/60 hover:bg-white/80"
+                  className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 px-4 py-8 text-center transition hover:border-[#2563EB]/60 hover:bg-white/80"
                 >
                   <input
                     type="file"
@@ -2253,13 +2253,13 @@ export function AdminWorkspace() {
                     onChange={(e) => void handleCsvFileChange(e)}
                     className="sr-only"
                   />
-                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#102B55] shadow-xs">
-                    <FileSpreadsheet className="h-4 w-4 text-[#0866F5]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#0B192C] shadow-xs">
+                    <FileSpreadsheet className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
                     Choose .csv file
                   </span>
                   <span className="text-xs text-slate-600">
                     or drag and drop{" "}
-                    <strong className="text-[#102B55]">{csvText ? csvFilename : "a .csv file"}</strong> here
+                    <strong className="text-[#0B192C]">{csvText ? csvFilename : "a .csv file"}</strong> here
                   </span>
                   {csvText && (
                     <span className="text-[11px] text-slate-500 tabular-nums">
@@ -2273,7 +2273,7 @@ export function AdminWorkspace() {
                   value={csvText}
                   onChange={(e) => setCsvText(e.target.value)}
                   placeholder="Paste CSV content or choose a .csv file above..."
-                  className="w-full p-3 font-mono text-xs text-[#102B55] outline-none"
+                  className="w-full p-3 font-mono text-xs text-[#0B192C] outline-none"
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2290,7 +2290,7 @@ export function AdminWorkspace() {
                       type="button"
                       disabled={csvBusy}
                       onClick={() => void handleRunCsv(true)}
-                      className="rounded-full border border-slate-300 bg-white/80 px-5 py-2 text-xs font-bold text-[#102B55] transition hover:bg-white disabled:opacity-60"
+                      className="rounded-full border border-slate-300 bg-white/80 px-5 py-2 text-xs font-bold text-[#0B192C] transition hover:bg-white disabled:opacity-60"
                     >
                       Validate
                     </button>
@@ -2332,7 +2332,7 @@ export function AdminWorkspace() {
                               key={r.row_number}
                               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/80 bg-white/70 px-3 py-2 text-xs"
                             >
-                              <span className="font-medium text-[#102B55]">
+                              <span className="font-medium text-[#0B192C]">
                                 Row {r.row_number}: {r.title} ({r.organisation_slug})
                               </span>
                               <span className="font-semibold text-emerald-700">
@@ -2356,7 +2356,7 @@ export function AdminWorkspace() {
 
               <div className="surface space-y-3 p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-[#102B55]">
+                  <h3 className="text-sm font-bold text-[#0B192C]">
                     {csvHistoryFilter === "failed" ? "Failed CSV imports" : "Import history"}
                   </h3>
                   <div className="flex gap-1.5">
@@ -2369,7 +2369,7 @@ export function AdminWorkspace() {
                           csvHistoryFilter === f
                             ? f === "failed"
                               ? "bg-red-700 text-white"
-                              : "bg-[#102B55] text-white"
+                              : "bg-[#0B192C] text-white"
                             : "border border-slate-300 bg-white/70 text-slate-700"
                         }`}
                       >
@@ -2413,7 +2413,7 @@ export function AdminWorkspace() {
                               <td className="py-3 pr-4 text-slate-700 tabular-nums" title={timeInfo.fullIst}>
                                 {timeInfo.relative}
                               </td>
-                              <td className="py-3 pr-4 font-medium text-[#102B55]">{h.file}</td>
+                              <td className="py-3 pr-4 font-medium text-[#0B192C]">{h.file}</td>
                               <td className="py-3 pr-4 tabular-nums">{h.totals?.total_rows ?? "—"}</td>
                               <td className="py-3 pr-4 tabular-nums">{h.totals ? imported : "—"}</td>
                               <td className="py-3 pr-4 tabular-nums">{h.totals ? failed : "—"}</td>
@@ -2467,13 +2467,13 @@ export function AdminWorkspace() {
                       }
                     }}
                     placeholder="Search candidates by name or email..."
-                    className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none"
+                    className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#0B192C] outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => void loadCandidates(1, candidateSearch)}
-                  className="rounded-full border border-slate-300 bg-white/80 px-5 py-2.5 text-xs font-bold text-[#102B55] hover:bg-white"
+                  className="rounded-full border border-slate-300 bg-white/80 px-5 py-2.5 text-xs font-bold text-[#0B192C] hover:bg-white"
                 >
                   Search
                 </button>
@@ -2510,7 +2510,7 @@ export function AdminWorkspace() {
                   type="button"
                   disabled={candidateExporting}
                   onClick={() => void handleExportCandidates()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-4 py-2.5 text-xs font-bold text-[#102B55] hover:bg-white disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-4 py-2.5 text-xs font-bold text-[#0B192C] hover:bg-white disabled:opacity-60"
                 >
                   {candidateExporting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2525,7 +2525,7 @@ export function AdminWorkspace() {
                     setEditingCandidate(null);
                     setCandidateModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#102B55] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#0866F5]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0B192C] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Candidate
@@ -2536,7 +2536,7 @@ export function AdminWorkspace() {
               </div>
               {candidatesLoading ? (
                 <div className="flex items-center justify-center gap-2 py-10 text-xs text-slate-600">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
                   Loading candidates...
                 </div>
               ) : candidates.length === 0 ? (
@@ -2562,12 +2562,12 @@ export function AdminWorkspace() {
                             <div className="flex items-center gap-3">
                               <span
                                 aria-hidden="true"
-                                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-[#102B55]"
+                                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-[#0B192C]"
                               >
                                 {(c.name || c.email).trim().slice(0, 2).toUpperCase()}
                               </span>
                               <div className="min-w-0">
-                                <div className="font-semibold text-[#102B55]">
+                                <div className="font-semibold text-[#0B192C]">
                                   {c.name || "Unnamed Candidate"}
                                 </div>
                                 <div className="text-[11px] text-slate-600">
@@ -2589,7 +2589,7 @@ export function AdminWorkspace() {
                                 <div
                                   className={`h-full rounded-full ${
                                     c.completion_percent >= 100
-                                      ? "bg-[#12B76A]"
+                                      ? "bg-[#10B981]"
                                       : c.completion_percent >= 50
                                         ? "bg-amber-400"
                                         : "bg-red-500"
@@ -2650,7 +2650,7 @@ export function AdminWorkspace() {
                                   onClick={() =>
                                     void handleDownloadCandidateResume(c.id)
                                   }
-                                  className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0866F5] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
+                                  className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#2563EB] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                                 >
                                   <Download className="h-3.5 w-3.5 shrink-0" />
                                   <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[60px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[60px]">
@@ -2663,7 +2663,7 @@ export function AdminWorkspace() {
                                 onClick={() => setViewCandidateId(c.id)}
                                 title={`View (${c.matched_count ?? 0}/${c.saved_count ?? 0})`}
                                 aria-label={`View candidate ${c.email}`}
-                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
+                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0B192C] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                               >
                                 <Eye className="h-3.5 w-3.5 shrink-0" />
                                 <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
@@ -2675,7 +2675,7 @@ export function AdminWorkspace() {
                                 onClick={() => setLogsCandidate(c)}
                                 title="Logs"
                                 aria-label={`View user logs for ${c.email}`}
-                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0866F5] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
+                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#2563EB] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                               >
                                 <Activity className="h-3.5 w-3.5 shrink-0" />
                                 <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
@@ -2690,7 +2690,7 @@ export function AdminWorkspace() {
                                   setEditingCandidate(c);
                                   setCandidateModalOpen(true);
                                 }}
-                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#102B55] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
+                                className="group inline-flex items-center rounded-full border border-slate-300 bg-white/80 p-1.5 text-[#0B192C] transition-all hover:bg-white hover:px-2.5 focus-visible:px-2.5"
                               >
                                 <Edit3 className="h-3.5 w-3.5 shrink-0" />
                                 <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-semibold transition-all duration-200 group-hover:ml-1.5 group-hover:max-w-[50px] group-focus-visible:ml-1.5 group-focus-visible:max-w-[50px]">
@@ -2776,14 +2776,14 @@ export function AdminWorkspace() {
                     value={activitySearch}
                     onChange={(e) => setActivitySearch(e.target.value)}
                     placeholder="Filter activity..."
-                    className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#102B55] outline-none"
+                    className="min-h-[42px] w-full py-2 pl-9 pr-3 text-xs text-[#0B192C] outline-none"
                   />
                 </div>
                 <select
                   aria-label="Filter activity action type"
                   value={activityFilter}
                   onChange={(e) => setActivityFilter(e.target.value)}
-                  className="min-h-[42px] px-3 py-2 text-xs text-[#102B55] outline-none"
+                  className="min-h-[42px] px-3 py-2 text-xs text-[#0B192C] outline-none"
                 >
                   <option value="ALL">All Actions</option>
                   <option value="LOGIN">Login</option>
@@ -2796,7 +2796,7 @@ export function AdminWorkspace() {
                 <button
                   type="button"
                   onClick={() => void loadActivityLogs()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-4 py-2.5 text-xs font-bold text-[#102B55] hover:bg-white"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/80 px-4 py-2.5 text-xs font-bold text-[#0B192C] hover:bg-white"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Refresh
@@ -2806,7 +2806,7 @@ export function AdminWorkspace() {
               <div className="surface p-3 sm:p-4">
                 {activityLoading ? (
                   <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-600">
-                    <Loader2 className="h-4 w-4 animate-spin text-[#0866F5]" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
                     Loading activity logs...
                   </div>
                 ) : filteredActivityLogs.length === 0 ? (
@@ -2839,7 +2839,7 @@ export function AdminWorkspace() {
                                   {badge.label}
                                 </span>
                               </td>
-                              <td className="py-3 pr-4 align-top font-medium text-[#102B55]">
+                              <td className="py-3 pr-4 align-top font-medium text-[#0B192C]">
                                 {item.description || item.action}
                                 <div className="mt-0.5 text-[11px] font-normal text-slate-500">
                                   {item.subject_type}
@@ -2936,7 +2936,7 @@ export function AdminWorkspace() {
                     </span>
                   )}
                 </div>
-                <h2 className="mt-2 text-lg font-extrabold text-[#102B55]">
+                <h2 className="mt-2 text-lg font-extrabold text-[#0B192C]">
                   {previewJob.title}
                 </h2>
                 <p className="text-xs font-semibold text-slate-600">
@@ -2957,19 +2957,19 @@ export function AdminWorkspace() {
             <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs sm:grid-cols-3">
               <div>
                 <span className="block font-semibold text-slate-500">Vacancies</span>
-                <span className="font-bold text-[#102B55]">
+                <span className="font-bold text-[#0B192C]">
                   {previewJob.total_vacancies ?? "Not specified"}
                 </span>
               </div>
               <div>
                 <span className="block font-semibold text-slate-500">Last Date (IST)</span>
-                <span className="font-bold text-[#102B55]">
+                <span className="font-bold text-[#0B192C]">
                   {previewJob.last_date ? (formatDeadlineWithRemaining(previewJob.last_date)?.text ?? previewJob.last_date) : "Not specified"}
                 </span>
               </div>
               <div>
                 <span className="block font-semibold text-slate-500">Pay Scale</span>
-                <span className="font-bold text-[#102B55]">
+                <span className="font-bold text-[#0B192C]">
                   {previewJob.pay_scale ?? "As per rules"}
                 </span>
               </div>
@@ -2986,7 +2986,7 @@ export function AdminWorkspace() {
                       key={`${p.post_name}-${idx}`}
                       className="flex items-center justify-between px-3.5 py-2 text-xs"
                     >
-                      <span className="font-semibold text-[#102B55]">{p.post_name}</span>
+                      <span className="font-semibold text-[#0B192C]">{p.post_name}</span>
                       <span className="font-bold text-slate-700 tabular-nums">
                         {p.vacancies} vacancies
                       </span>
@@ -3027,7 +3027,7 @@ export function AdminWorkspace() {
                     href={previewJob.notification_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-[#102B55] hover:border-[#0866F5]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-[#0B192C] hover:border-[#2563EB]"
                   >
                     Official PDF
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -3038,7 +3038,7 @@ export function AdminWorkspace() {
                     href={previewJob.apply_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0866F5] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0654CC]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#1D4ED8]"
                   >
                     Apply Portal
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -3054,7 +3054,7 @@ export function AdminWorkspace() {
                   setEditingJob(jobToEdit);
                   setJobModalOpen(true);
                 }}
-                className="rounded-full bg-[#102B55] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0866F5]"
+                className="rounded-full bg-[#0B192C] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#2563EB]"
               >
                 Edit This Job
               </button>

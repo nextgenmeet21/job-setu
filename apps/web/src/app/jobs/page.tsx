@@ -35,7 +35,7 @@ export default function JobsPage({
   searchParams: Promise<{ search?: string; category?: string; organization?: string }>;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#102B55] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-white text-[#0B192C] overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
 
       <main id="main-content" className="flex-1 flex flex-col">
