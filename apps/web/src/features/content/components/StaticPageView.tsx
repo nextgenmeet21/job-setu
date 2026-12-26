@@ -127,7 +127,7 @@ export default function StaticPageView({
               )}
 
               <div
-                className="prose prose-slate mt-6 max-w-none space-y-4 text-sm leading-relaxed text-slate-700 sm:text-base [&_p]:leading-7 [&_strong]:text-[#0B192C] [&_a]:text-[#2563EB] [&_a]:underline"
+                className="prose prose-slate mt-6 max-w-none space-y-4 text-sm leading-relaxed text-slate-700 sm:text-base [&_a]:text-[#2563EB] [&_a]:underline [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-extrabold [&_h2]:text-[#0B192C] [&_li]:leading-7 [&_p]:leading-7 [&_strong]:text-[#0B192C] [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5"
                 dangerouslySetInnerHTML={{ __html: page.content }}
               />
 
