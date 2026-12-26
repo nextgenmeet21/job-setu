@@ -9,15 +9,17 @@ import {
   Bookmark,
   Building2,
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
   FileText,
   GraduationCap,
   IndianRupee,
   Loader2,
   MapPin,
-  Share2,
+  MessageCircle,
   ShieldCheck,
   XCircle,
 } from "lucide-react";
@@ -26,7 +28,8 @@ import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { SmartBackButton } from "@/components/common/SmartBackButton";
 import { Footer } from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/AdSlot";
-import { JobCard } from "@/components/ui/JobCard";
+import { formatDateOnlyIst, JobCard } from "@/components/ui/JobCard";
+import { formatIndianPayScale } from "@/lib/format-pay-scale";
 import type { JobListing } from "@/data/home-data";
 import {
   AuthApiError,
@@ -43,6 +46,26 @@ import {
   unsaveJobById,
   type JobDetailData,
 } from "@/services/stats.service";
+
+function getDeadlineCountdownInfo(daysLeft: number | null | undefined, status?: string): {
+  label: string;
+  className: string;
+} | null {
+  if (status === "expired" || (typeof daysLeft === "number" && daysLeft < 0)) {
+    return { label: "Expired", className: "text-red-700" };
+  }
+  if (typeof daysLeft !== "number") return null;
+  if (daysLeft === 0) {
+    return { label: "Last day today", className: "text-[#C2410C]" };
+  }
+  if (daysLeft === 1) {
+    return { label: "1 day remaining", className: "text-[#C2410C]" };
+  }
+  if (daysLeft <= 10) {
+    return { label: `${daysLeft} days remaining`, className: "text-[#C2410C]" };
+  }
+  return { label: `${daysLeft} days remaining`, className: "text-slate-600" };
+}
 
 // The API sanitises these fields; plain-text values keep their line breaks
 function RichText({ value }: { value: string }) {
@@ -72,6 +95,7 @@ export default function JobDetailView({
   const [isSaving, setIsSaving] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [portalUser, setPortalUser] = useState<AuthUser | null>(null);
+  const shareUrl = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://jobsetu.in").replace(/\/$/, "")}/jobs/${encodeURIComponent(slug)}`;
 
   useEffect(() => {
     let mounted = true;
@@ -147,6 +171,7 @@ export default function JobDetailView({
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
+  const countdown = job ? getDeadlineCountdownInfo(job.days_left, job.status) : null;
   const applyTarget = job?.apply_url || job?.notification_url || job?.official_website;
   const backHref = portalUser ? "/dashboard/jobs" : "/jobs";
 
@@ -252,59 +277,65 @@ export default function JobDetailView({
                 </div>
 
                 {/* Primary Actions */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => void handleToggleSave()}
-                    disabled={isSaving}
-                    className={`inline-flex min-h-[46px] items-center gap-2 rounded-full border px-4 text-xs font-bold transition sm:text-sm ${
-                      isSaved
-                        ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
-                        : "border-slate-200 bg-white text-[#0B192C] hover:bg-slate-50"
-                    }`}
-                  >
-                    <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-                    <span>{isSaved ? "Saved" : "Save Job"}</span>
-                  </button>
-
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(
-                      `${job.title} (${job.organization}) — ${typeof window !== "undefined" ? window.location.href : ""}`,
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Share job on WhatsApp"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-xs font-bold text-[#047857] transition hover:bg-emerald-100 sm:text-sm"
-                  >
-                    <Share2 className="h-4 w-4" aria-hidden="true" />
-                    <span>WhatsApp</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => void handleShare()}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-[#0B192C] hover:bg-slate-50 sm:text-sm"
-                  >
-                    <Share2 className="h-4 w-4" aria-hidden="true" />
-                    <span>{copiedLink ? "Link Copied!" : "Copy Link"}</span>
-                  </button>
-
+                <div className="flex w-full flex-col gap-2.5 lg:w-auto lg:min-w-[320px]">
                   {applyTarget && (
                     <a
                       href={applyTarget}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group/btn inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-6 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#2563EB]"
+                      className="group/btn inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-6 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#2563EB]"
                     >
                       <span>Apply on Official Website</span>
                       <span
                         aria-hidden="true"
-                        className="grid h-8 w-8 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
+                        className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
                       >
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </a>
                   )}
+
+                  <div className="grid w-full grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleSave()}
+                      disabled={isSaving}
+                      className={`inline-flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-2 text-[11px] font-bold leading-tight whitespace-nowrap transition sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:text-xs ${
+                        isSaved
+                          ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
+                          : "border-slate-200 bg-white text-[#0B192C] hover:bg-slate-50"
+                      }`}
+                    >
+                      <Bookmark className={`h-4 w-4 shrink-0 ${isSaved ? "fill-current" : ""}`} aria-hidden="true" />
+                      <span>{isSaved ? "Saved" : "Save"}</span>
+                    </button>
+
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `${job.title} (${job.organization}) — ${shareUrl}`,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Share job on WhatsApp"
+                      className="inline-flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl border border-emerald-200 bg-emerald-50 px-1.5 py-2 text-[11px] font-bold leading-tight whitespace-nowrap text-[#047857] transition hover:bg-emerald-100 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:text-xs"
+                    >
+                      <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>WhatsApp</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleShare()}
+                      className="inline-flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white px-1.5 py-2 text-[11px] font-bold leading-tight whitespace-nowrap text-[#0B192C] transition hover:bg-slate-50 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:text-xs"
+                    >
+                      {copiedLink ? (
+                        <Check className="h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{copiedLink ? "Copied" : "Copy Link"}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </section>
@@ -325,15 +356,15 @@ export default function JobDetailView({
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="flex items-center gap-1 text-[11px] font-bold uppercase text-slate-500">
-                      <Clock className="h-3.5 w-3.5 text-[#C2410C]" />
+                      <Clock className="h-3.5 w-3.5 text-slate-500" />
                       <span>Last Date to Apply</span>
                     </p>
-                    <p className="font-display mt-1.5 text-2xl font-extrabold text-[#0B192C]">
-                      {job.last_date ?? "Check PDF"}
+                    <p className="font-display mt-1.5 text-2xl font-extrabold text-[#0B192C] tabular-nums">
+                      {formatDateOnlyIst(job.last_date)}
                     </p>
-                    {job.days_left !== null && job.days_left >= 0 && (
-                      <p className="mt-0.5 text-xs font-bold text-[#C2410C]">
-                        {job.days_left} day(s) remaining
+                    {countdown && (
+                      <p className={`mt-0.5 text-xs font-bold tabular-nums ${countdown.className}`}>
+                        {countdown.label}
                       </p>
                     )}
                   </div>
@@ -343,8 +374,8 @@ export default function JobDetailView({
                       <IndianRupee className="h-3.5 w-3.5 text-[#047857]" />
                       <span>Pay Scale / Level</span>
                     </p>
-                    <p className="font-display mt-1.5 text-base font-extrabold text-[#0B192C]">
-                      {job.pay_scale || "As per Govt norms"}
+                    <p className="font-display mt-1.5 text-base font-extrabold text-[#0B192C] tabular-nums">
+                      {formatIndianPayScale(job.pay_scale)}
                     </p>
                   </div>
                 </section>
@@ -365,13 +396,15 @@ export default function JobDetailView({
                         <Calendar className="h-4 w-4 text-[#2563EB]" />
                         Start Date
                       </span>
-                      <strong className="text-[#0B192C]">
-                        {job.start_date ?? "-"}
+                      <strong className="text-[#0B192C] tabular-nums">
+                        {formatDateOnlyIst(job.start_date)}
                       </strong>
                     </div>
                     <div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-4 py-3">
                       <span className="font-semibold text-slate-600">Last Date</span>
-                      <strong className="text-[#0B192C]">{job.last_date ?? "-"}</strong>
+                      <strong className="text-[#0B192C] tabular-nums">
+                        {formatDateOnlyIst(job.last_date)}
+                      </strong>
                     </div>
                     <div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-4 py-3">
                       <span className="font-semibold text-slate-600">Age Limit</span>
@@ -534,7 +567,7 @@ export default function JobDetailView({
                 <h2 className="font-display mb-4 text-xl font-extrabold text-[#0B192C]">
                   Related Government IT Opportunities
                 </h2>
-                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {related.map((r) => (
                     <JobCard key={r.id} job={r} />
                   ))}

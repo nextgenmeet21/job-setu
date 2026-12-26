@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import type { JobListing } from "@/data/home-data";
+import { formatJobDeadlineIst } from "@/components/ui/JobCard";
 import {
   normalizeJobRecord,
   saveJobById,
@@ -39,32 +40,13 @@ function toJobs(rows: unknown): JobListing[] {
     : [];
 }
 
-function formatDeadlineCountdown(job: JobListing): {
-  label: string;
-  urgent: boolean;
-} {
-  if (typeof job.daysLeft === "number") {
-    if (job.daysLeft < 0) {
-      return { label: "Closed", urgent: true };
-    }
-    if (job.daysLeft === 0) {
-      return { label: `${job.lastDate} · Today`, urgent: true };
-    }
-    return {
-      label: `${job.lastDate} · ${job.daysLeft}d left`,
-      urgent: job.daysLeft <= 10,
-    };
-  }
-  return { label: `Last Date: ${job.lastDate}`, urgent: Boolean(job.isClosingSoon) };
-}
-
 function ShowcaseJobCard({ job }: { job: JobListing }) {
   const router = useRouter();
   const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
 
   const isSaved = savedOverride ?? Boolean(job.isSaved);
-  const deadline = formatDeadlineCountdown(job);
+  const deadline = formatJobDeadlineIst(job.lastDate, job.daysLeft);
   const hasLogo = Boolean(
     job.orgLogo &&
       (job.orgLogo.startsWith("http://") ||
@@ -92,7 +74,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
   };
 
   return (
-    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 transition-colors duration-200 hover:border-[#2563EB]/60">
+    <article className="group relative flex h-full min-w-0 cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors duration-200 hover:border-[#2563EB]/60 sm:p-5">
       <div>
         {/* Top Row: Org Logo + Org Name + Save Button */}
         <div className="flex items-start justify-between gap-3">
@@ -114,7 +96,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
             )}
 
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-[#0B192C]">
+              <p className="line-clamp-2 break-words text-xs font-bold leading-snug text-[#0B192C]">
                 {job.organization}
               </p>
               <span className="mt-0.5 inline-block rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10.5px] font-bold text-[#2563EB]">
@@ -139,7 +121,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
         </div>
 
         {/* Job Title */}
-        <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#0B192C] transition-colors group-hover:text-[#2563EB]">
+        <h3 className="mt-4 line-clamp-2 break-words font-display text-lg font-extrabold leading-snug text-[#0B192C] transition-colors group-hover:text-[#2563EB] md:min-h-[2.75em]">
           <Link
             href={job.detailUrl}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
@@ -156,20 +138,22 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
           </span>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-              deadline.urgent
-                ? "bg-amber-50 text-[#C2410C] border border-amber-200/80"
-                : "bg-[#EFF6FF] text-[#0B192C] border border-blue-200/60"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${
+              deadline.tone === "expired"
+                ? "border-red-200/80 bg-red-50 text-red-700"
+                : deadline.tone === "closing"
+                  ? "border-amber-200/80 bg-amber-50 text-[#C2410C]"
+                  : "border-blue-200/60 bg-[#EFF6FF] text-[#0B192C]"
             }`}
           >
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{deadline.label}</span>
           </span>
         </div>
       </div>
 
       {/* Bottom Row: Vacancies & View Details */}
-      <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-4">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
           <Users className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
           <span>

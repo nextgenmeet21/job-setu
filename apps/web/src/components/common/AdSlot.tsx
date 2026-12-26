@@ -203,11 +203,12 @@ export function AdSlot({
 
               <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-600">
+                    <Megaphone className="h-3 w-3 text-[#2563EB]" aria-hidden="true" />
+                    Advertisement
+                  </span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#2563EB]">
                     Sponsored
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-400">
-                    Featured Partner Notice
                   </span>
                 </div>
 

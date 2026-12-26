@@ -196,6 +196,44 @@ function pickStr(val: unknown, fallback: string): string {
   return typeof val === "string" && val.trim() ? val.trim() : fallback;
 }
 
+const CONFIG_CACHE_TTL_MS = 60_000;
+let cachedConfigPayload: {
+  data: Partial<PublicSiteConfig>;
+  expiresAt: number;
+} | null = null;
+let inFlightConfigPromise: Promise<Partial<PublicSiteConfig> | null> | null =
+  null;
+
+function fetchPublicSiteConfig(
+  baseUrl: string,
+): Promise<Partial<PublicSiteConfig> | null> {
+  if (cachedConfigPayload && cachedConfigPayload.expiresAt > Date.now()) {
+    return Promise.resolve(cachedConfigPayload.data);
+  }
+  if (inFlightConfigPromise) {
+    return inFlightConfigPromise;
+  }
+  inFlightConfigPromise = fetch(`${baseUrl}/api/v1/config`, {
+    cache: "no-store",
+  })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((payload) => {
+      const data = (payload?.data ?? null) as Partial<PublicSiteConfig> | null;
+      if (data) {
+        cachedConfigPayload = {
+          data,
+          expiresAt: Date.now() + CONFIG_CACHE_TTL_MS,
+        };
+      }
+      return data;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inFlightConfigPromise = null;
+    });
+  return inFlightConfigPromise;
+}
+
 export function SiteConfigProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<PublicSiteConfig>(DEFAULT_SITE_CONFIG);
 
@@ -204,11 +242,9 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
     const baseUrl = getAuthApiBaseUrl();
     if (!baseUrl) return;
 
-    fetch(`${baseUrl}/api/v1/config`, { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (!active || !payload?.data) return;
-        const data = payload.data as Partial<PublicSiteConfig>;
+    fetchPublicSiteConfig(baseUrl)
+      .then((data) => {
+        if (!active || !data) return;
         const defPages = DEFAULT_SITE_CONFIG.pages_copy;
         const inPages = data.pages_copy;
 

@@ -17,8 +17,8 @@ type ActiveNavKey = "home" | "jobs" | "features" | "how-it-works" | "about";
 const NAV_ITEMS: Array<{ key: ActiveNavKey; label: string; href: string }> = [
   { key: "home", label: "Home", href: "/" },
   { key: "jobs", label: "Jobs", href: "/jobs" },
-  { key: "features", label: "Features", href: "/features" },
   { key: "how-it-works", label: "How It Works", href: "/how-it-works" },
+  { key: "features", label: "Features", href: "/features" },
   { key: "about", label: "About Us", href: "/about" },
 ];
 
@@ -29,15 +29,18 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const { authUser, portalHref } = useVerifiedCandidate();
 
-  const currentActiveNav: ActiveNavKey = pathname?.startsWith("/jobs")
-    ? "jobs"
-    : pathname?.startsWith("/features")
-      ? "features"
-      : pathname?.startsWith("/how-it-works")
-        ? "how-it-works"
-        : pathname?.startsWith("/about")
-          ? "about"
-          : "home";
+  const currentActiveNav: ActiveNavKey | null =
+    pathname === "/"
+      ? "home"
+      : pathname?.startsWith("/jobs")
+        ? "jobs"
+        : pathname?.startsWith("/how-it-works")
+          ? "how-it-works"
+          : pathname?.startsWith("/features")
+            ? "features"
+            : pathname?.startsWith("/about")
+              ? "about"
+              : null;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -109,10 +112,10 @@ export function Navbar() {
                   href={item.href}
                   onClick={closeAllMenus}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-sm transition-all duration-200 xl:px-6 ${
+                  className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-sm transition-colors duration-200 xl:px-6 ${
                     active
-                      ? "bg-white font-bold text-[#2563EB] shadow-[0_2px_10px_-2px_rgba(37,99,235,0.2)] ring-1 ring-[#2563EB]/12"
-                      : "font-semibold text-[#0B192C] hover:bg-white/80 hover:text-[#2563EB]"
+                      ? "border border-[#DCE6F5] bg-white font-bold text-[#2563EB] shadow-[0_2px_10px_-2px_rgba(37,99,235,0.2)]"
+                      : "border border-transparent font-semibold text-[#0B192C] hover:bg-slate-200/50"
                   }`}
                 >
                   {item.label}
@@ -151,7 +154,7 @@ export function Navbar() {
                 href="/login"
                 className="group/btn inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 text-sm font-bold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:shadow-[0_12px_24px_-6px_rgba(37,99,235,0.55)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
               >
-                <span>Get Started</span>
+                <span>Find my jobs</span>
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5"
                   strokeWidth={2.3}
@@ -194,8 +197,8 @@ export function Navbar() {
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-11 items-center justify-between rounded-xl px-4 py-2.5 text-sm transition-colors ${
                     active
-                      ? "bg-[#EFF6FF] font-bold text-[#2563EB]"
-                      : "font-semibold text-[#0B192C] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+                      ? "border border-[#DCE6F5] bg-white font-bold text-[#2563EB] shadow-xs"
+                      : "border border-transparent font-semibold text-[#0B192C] hover:bg-slate-100"
                   }`}
                 >
                   <span>{item.label}</span>
@@ -233,7 +236,7 @@ export function Navbar() {
                 onClick={closeAllMenus}
                 className="group/btn inline-flex h-11.5 items-center justify-center gap-2 rounded-full bg-[#2563EB] text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition-all hover:bg-[#1D4ED8]"
               >
-                <span>Get Started</span>
+                <span>Find my jobs</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2.3} />
               </Link>
             )}

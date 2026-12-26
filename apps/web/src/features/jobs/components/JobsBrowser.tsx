@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
@@ -15,7 +15,8 @@ import { useLanguage } from "@/features/content/components/LanguageContext";
 
 const API = getAuthApiBaseUrl() ?? "";
 const FIELD =
-  "min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-[#0B192C] outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15";
+  "h-11 min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-[#0B192C] outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15";
+const LABEL = "mb-1.5 block text-xs font-bold text-[#0B192C]";
 
 export type JobBrowserOption = { name: string };
 export type JobBrowserSlugOption = { name: string; slug: string };
@@ -110,6 +111,64 @@ export default function JobsBrowser({
   );
   const [signedIn, setSignedIn] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const filtersButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  const closeMobileFilters = () => {
+    setMobileFiltersOpen(false);
+    window.requestAnimationFrame(() => {
+      filtersButtonRef.current?.focus();
+    });
+  };
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const drawerEl = drawerRef.current;
+    const focusableSelector =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    // Move focus into the drawer on open
+    const focusFrame = window.requestAnimationFrame(() => {
+      const first = drawerEl?.querySelector<HTMLElement>(focusableSelector);
+      first?.focus();
+    });
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileFiltersOpen(false);
+        window.requestAnimationFrame(() => {
+          filtersButtonRef.current?.focus();
+        });
+        return;
+      }
+      if (event.key === "Tab" && drawerEl) {
+        const focusables = Array.from(
+          drawerEl.querySelectorAll<HTMLElement>(focusableSelector),
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileFiltersOpen]);
 
   const initialQuery = useMemo(
     () =>
@@ -262,109 +321,145 @@ export default function JobsBrowser({
     });
 
   const filterControls = (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <select
-        aria-label={t("jobs.allOrgTypes")}
-        value={filters.organisation_type}
-        onChange={(e) => set("organisation_type", e.target.value)}
-        className={FIELD}
-      >
-        <option value="">{t("jobs.allOrgTypes")}</option>
-        {(lookups.organisation_types ?? []).map((opt) => (
-          <option key={opt.slug} value={opt.slug}>
-            {opt.name}
-          </option>
-        ))}
-      </select>
+    <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <label htmlFor="jobs-org-type" className={LABEL}>
+          Organisation Type
+        </label>
+        <select
+          id="jobs-org-type"
+          value={filters.organisation_type}
+          onChange={(e) => set("organisation_type", e.target.value)}
+          className={FIELD}
+        >
+          <option value="">{t("jobs.allOrgTypes")}</option>
+          {(lookups.organisation_types ?? []).map((opt) => (
+            <option key={opt.slug} value={opt.slug}>
+              {opt.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <select
-        aria-label={t("jobs.allOrganisations")}
-        value={filters.organisation}
-        onChange={(e) => set("organisation", e.target.value)}
-        className={FIELD}
-      >
-        <option value="">{t("jobs.allOrganisations")}</option>
-        {organisations.map((opt) => (
-          <option key={opt.slug} value={opt.slug}>
-            {opt.name}
-          </option>
-        ))}
-      </select>
+      <div>
+        <label htmlFor="jobs-organisation" className={LABEL}>
+          Organisation
+        </label>
+        <select
+          id="jobs-organisation"
+          value={filters.organisation}
+          onChange={(e) => set("organisation", e.target.value)}
+          className={FIELD}
+        >
+          <option value="">{t("jobs.allOrganisations")}</option>
+          {organisations.map((opt) => (
+            <option key={opt.slug} value={opt.slug}>
+              {opt.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <select
-        aria-label={t("jobs.allStates")}
-        value={filters.location}
-        onChange={(e) => set("location", e.target.value)}
-        className={FIELD}
-      >
-        <option value="">{t("jobs.allStates")}</option>
-        {lookups.states.map((opt) => (
-          <option key={opt.name} value={opt.name}>
-            {opt.name}
-          </option>
-        ))}
-      </select>
+      <div>
+        <label htmlFor="jobs-state" className={LABEL}>
+          State / Location
+        </label>
+        <select
+          id="jobs-state"
+          value={filters.location}
+          onChange={(e) => set("location", e.target.value)}
+          className={FIELD}
+        >
+          <option value="">{t("jobs.allStates")}</option>
+          {lookups.states.map((opt) => (
+            <option key={opt.name} value={opt.name}>
+              {opt.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <select
-        aria-label={t("jobs.allQualifications")}
-        value={filters.qualification}
-        onChange={(e) => set("qualification", e.target.value)}
-        className={FIELD}
-      >
-        <option value="">{t("jobs.allQualifications")}</option>
-        {lookups.degrees.map((opt) => (
-          <option key={opt.name} value={opt.name}>
-            {opt.name}
-          </option>
-        ))}
-      </select>
+      <div>
+        <label htmlFor="jobs-qualification" className={LABEL}>
+          Qualification
+        </label>
+        <select
+          id="jobs-qualification"
+          value={filters.qualification}
+          onChange={(e) => set("qualification", e.target.value)}
+          className={FIELD}
+        >
+          <option value="">{t("jobs.allQualifications")}</option>
+          {lookups.degrees.map((opt) => (
+            <option key={opt.name} value={opt.name}>
+              {opt.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <select
-        aria-label={t("jobs.allRoles")}
-        value={filters.category}
-        onChange={(e) => set("category", e.target.value)}
-        className={FIELD}
-      >
-        <option value="">{t("jobs.allRoles")}</option>
-        {lookups.job_roles.map((opt) => (
-          <option key={opt.name} value={opt.name}>
-            {opt.name}
-          </option>
-        ))}
-      </select>
+      <div>
+        <label htmlFor="jobs-role" className={LABEL}>
+          IT Role
+        </label>
+        <select
+          id="jobs-role"
+          value={filters.category}
+          onChange={(e) => set("category", e.target.value)}
+          className={FIELD}
+        >
+          <option value="">{t("jobs.allRoles")}</option>
+          {lookups.job_roles.map((opt) => (
+            <option key={opt.name} value={opt.name}>
+              {opt.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <label className="flex flex-col gap-1 text-xs font-bold text-slate-600">
-        Last date from
+      <div>
+        <label htmlFor="jobs-last-date-from" className={LABEL}>
+          Last Date From
+        </label>
         <input
+          id="jobs-last-date-from"
           type="date"
           value={filters.last_date_from}
           onChange={(e) => set("last_date_from", e.target.value)}
           className={FIELD}
         />
-      </label>
+      </div>
 
-      <label className="flex flex-col gap-1 text-xs font-bold text-slate-600">
-        Last date to
+      <div>
+        <label htmlFor="jobs-last-date-to" className={LABEL}>
+          Last Date To
+        </label>
         <input
+          id="jobs-last-date-to"
           type="date"
           value={filters.last_date_to}
           onChange={(e) => set("last_date_to", e.target.value)}
           className={FIELD}
         />
-      </label>
+      </div>
 
-      <select
-        aria-label="Job status"
-        value={filters.job_status}
-        onChange={(e) => set("job_status", e.target.value)}
-        className={FIELD}
-      >
-        <option value="open">Open Jobs</option>
-        <option value="expired">Expired Jobs</option>
-      </select>
+      <div>
+        <label htmlFor="jobs-status" className={LABEL}>
+          Status
+        </label>
+        <select
+          id="jobs-status"
+          value={filters.job_status}
+          onChange={(e) => set("job_status", e.target.value)}
+          className={FIELD}
+        >
+          <option value="open">Open Jobs</option>
+          <option value="expired">Expired Jobs</option>
+        </select>
+      </div>
 
       {signedIn && (
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-[#0B192C] sm:col-span-2 lg:col-span-4">
+        <label className="inline-flex h-11 min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-[#0B192C] sm:col-span-2 lg:col-span-4">
           <input
             type="checkbox"
             checked={filters.only_eligible === "true"}
@@ -407,40 +502,52 @@ export default function JobsBrowser({
 
       {/* Search + Sort + Mobile Filters Toggle */}
       <div className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              aria-label="Search jobs"
-              placeholder={t("jobs.searchPlaceholder")}
-              value={filters.search}
-              maxLength={120}
-              onChange={(e) => set("search", e.target.value)}
-              className={`${FIELD} pl-10`}
-            />
+        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto]">
+          <div>
+            <label htmlFor="jobs-search-input" className={LABEL}>
+              Search Jobs
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="jobs-search-input"
+                type="search"
+                placeholder={t("jobs.searchPlaceholder")}
+                value={filters.search}
+                maxLength={120}
+                onChange={(e) => set("search", e.target.value)}
+                className={`${FIELD} pl-10`}
+              />
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <select
-              aria-label="Sort jobs"
-              value={filters.sort}
-              onChange={(e) => set("sort", e.target.value)}
-              className={`${FIELD} sm:w-48`}
-            >
-              <option value="newest">Sort: Newest</option>
-              <option value="closing_soon">Sort: Closing soon</option>
-              <option value="most_vacancies">Sort: Most vacancies</option>
-            </select>
+          <div className="flex items-end gap-2.5">
+            <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+              <label htmlFor="jobs-sort-select" className={LABEL}>
+                Sort By
+              </label>
+              <select
+                id="jobs-sort-select"
+                value={filters.sort}
+                onChange={(e) => set("sort", e.target.value)}
+                className={FIELD}
+              >
+                <option value="newest">Newest</option>
+                <option value="closing_soon">Closing soon</option>
+                <option value="most_vacancies">Most vacancies</option>
+              </select>
+            </div>
 
             <button
+              ref={filtersButtonRef}
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
               aria-expanded={mobileFiltersOpen}
-              className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-[#0B192C] transition hover:border-[#2563EB] hover:text-[#2563EB] md:hidden"
+              aria-controls="mobile-jobs-filter-drawer"
+              className="inline-flex h-11 min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-[#0B192C] transition hover:border-[#2563EB] hover:text-[#2563EB] md:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               <span>Filters</span>
@@ -454,50 +561,63 @@ export default function JobsBrowser({
         </div>
 
         {/* Desktop inline filters */}
-        <div className="mt-3.5 hidden md:block">{filterControls}</div>
+        <div className="mt-4 hidden border-t border-slate-200/80 pt-4 md:block">
+          {filterControls}
+        </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
+      {/* Mobile Filter Drawer (z-[70] sits cleanly above MobileBottomNav z-50) */}
       {mobileFiltersOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Filter jobs"
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-[#0B192C]/45 backdrop-blur-xs md:hidden"
+          id="mobile-jobs-filter-drawer"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeMobileFilters();
+          }}
+          className="fixed inset-x-0 top-0 bottom-0 z-[70] flex h-dvh w-screen flex-col justify-end bg-[#0B192C]/50 backdrop-blur-xs md:hidden"
         >
-          <div className="max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+          <div
+            ref={drawerRef}
+            className="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl"
+          >
+            {/* Fixed Header */}
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4">
               <h2 className="font-display text-lg font-extrabold text-[#0B192C]">
                 Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ""}
               </h2>
               <button
                 type="button"
                 aria-label="Close filters"
-                onClick={() => setMobileFiltersOpen(false)}
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-200 text-[#0B192C]"
+                onClick={closeMobileFilters}
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-200 text-[#0B192C] transition hover:bg-slate-100"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            {filterControls}
+            {/* Scrollable Filter List */}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+              {filterControls}
+            </div>
 
-            <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4">
-              {hasAnyFilter && (
-                <button
-                  type="button"
-                  onClick={resetAll}
-                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-sm font-bold text-[#0B192C]"
-                >
-                  Clear All
-                </button>
-              )}
+            {/* Fixed Footer flush to bottom edge with Safe Area Padding */}
+            <div className="flex shrink-0 items-center gap-3 border-t border-slate-200 bg-white px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
               <button
                 type="button"
-                onClick={() => setMobileFiltersOpen(false)}
-                className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white"
+                onClick={resetAll}
+                disabled={!hasAnyFilter}
+                className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-sm font-bold text-[#0B192C] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                Show Results
+                Clear all
+              </button>
+              <button
+                type="button"
+                onClick={closeMobileFilters}
+                className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white transition hover:bg-[#1D4ED8]"
+              >
+                Show results
               </button>
             </div>
           </div>
@@ -522,7 +642,7 @@ export default function JobsBrowser({
       {/* Skeleton cards while loading */}
       {pending && !result ? (
         <div
-          className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
           aria-live="polite"
           aria-label="Loading jobs"
         >
@@ -547,7 +667,7 @@ export default function JobsBrowser({
       ) : (
         <div
           className={
-            "grid gap-5 md:grid-cols-2 lg:grid-cols-3" + (pending ? " opacity-60" : "")
+            "grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3" + (pending ? " opacity-60" : "")
           }
           aria-busy={pending}
         >

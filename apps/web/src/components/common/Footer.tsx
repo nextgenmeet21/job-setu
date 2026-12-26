@@ -43,8 +43,8 @@ export function Footer() {
       links: [
         { label: "Latest Jobs", href: "/jobs" },
         { label: "Closing Soon", href: "/dashboard/alerts" },
-        { label: "Features", href: "/features" },
         { label: "How It Works", href: "/how-it-works" },
+        { label: "Features", href: "/features" },
       ],
     },
     {

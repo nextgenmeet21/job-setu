@@ -49,7 +49,7 @@ function computeDaysLeft(lastDate: Date | null): number | null {
 }
 
 function formatExperienceLabel(minMonths: number | null): string {
-  if (!minMonths || minMonths <= 0) return "Freshers Eligible (0 Years)";
+  if (!minMonths || minMonths <= 0) return "Freshers eligible";
   if (minMonths < 12) return `${minMonths}+ Months Experience`;
   const years = (minMonths / 12).toFixed(minMonths % 12 === 0 ? 0 : 1);
   return `${years}+ Years Experience`;

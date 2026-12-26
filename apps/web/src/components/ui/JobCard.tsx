@@ -38,6 +38,108 @@ import {
 import { AdSlot } from "@/components/common/AdSlot";
 import { AuthApiError } from "@/features/auth/services/auth.service";
 
+export function formatDateOnlyIst(rawDate?: string | null): string {
+  if (!rawDate || rawDate === "Refer Notice" || rawDate === "-") {
+    return rawDate || "Check PDF";
+  }
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(rawDate.trim());
+  const parsed = dateOnlyMatch
+    ? new Date(
+        Date.UTC(
+          Number(dateOnlyMatch[1]),
+          Number(dateOnlyMatch[2]) - 1,
+          Number(dateOnlyMatch[3]),
+          12,
+          0,
+          0,
+        ),
+      )
+    : new Date(rawDate);
+
+  if (Number.isNaN(parsed.getTime())) return rawDate;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  }).format(parsed);
+}
+
+export function formatJobDeadlineIst(
+  rawDate?: string | null,
+  fallbackDaysLeft?: number | null,
+): {
+  label: string;
+  tone: "normal" | "closing" | "expired";
+} {
+  const formatIstDate = (date: Date): string =>
+    new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }).format(date);
+
+  const toIstDayNumber = (date: Date): number => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: "Asia/Kolkata",
+    }).formatToParts(date);
+    const y = Number(parts.find((p) => p.type === "year")?.value ?? 0);
+    const m = Number(parts.find((p) => p.type === "month")?.value ?? 1);
+    const d = Number(parts.find((p) => p.type === "day")?.value ?? 1);
+    return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+  };
+
+  if (rawDate && rawDate !== "Refer Notice" && rawDate !== "-") {
+    const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(rawDate.trim());
+    const parsed = dateOnlyMatch
+      ? new Date(
+          Date.UTC(
+            Number(dateOnlyMatch[1]),
+            Number(dateOnlyMatch[2]) - 1,
+            Number(dateOnlyMatch[3]),
+            12,
+            0,
+            0,
+          ),
+        )
+      : new Date(rawDate);
+
+    if (!Number.isNaN(parsed.getTime())) {
+      const dateStr = formatIstDate(parsed);
+      const diffDays = toIstDayNumber(parsed) - toIstDayNumber(new Date());
+      if (diffDays < 0) {
+        return { label: `${dateStr} · Expired`, tone: "expired" };
+      }
+      if (diffDays === 0) {
+        return { label: `${dateStr} · Today`, tone: "closing" };
+      }
+      if (diffDays <= 10) {
+        return { label: `${dateStr} · ${diffDays}d left`, tone: "closing" };
+      }
+      return { label: `${dateStr} · ${diffDays}d left`, tone: "normal" };
+    }
+  }
+
+  if (typeof fallbackDaysLeft === "number") {
+    if (fallbackDaysLeft < 0) {
+      return { label: "Expired", tone: "expired" };
+    }
+    if (fallbackDaysLeft === 0) {
+      return { label: "Today", tone: "closing" };
+    }
+    return {
+      label: `${fallbackDaysLeft}d left`,
+      tone: fallbackDaysLeft <= 10 ? "closing" : "normal",
+    };
+  }
+
+  return { label: rawDate || "Refer Notice", tone: "normal" };
+}
+
 interface JobCardProps {
   job: JobListing;
   onSavedChange?: (jobId: string, saved: boolean) => void;
@@ -49,6 +151,10 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
   const [isSaving, setIsSaving] = useState(false);
 
   const isSaved = savedOverride ?? Boolean(job.isSaved);
+  const deadline = formatJobDeadlineIst(job.lastDate, job.daysLeft);
+  const experienceLabel =
+    job.experience?.replace(/Freshers Eligible \(0 Years\)/gi, "Freshers eligible") ||
+    "As per notification";
   const hasLogo = Boolean(
     job.orgLogo &&
       (job.orgLogo.startsWith("http://") ||
@@ -78,102 +184,111 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
   };
 
   return (
-    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_6px_20px_-14px_rgba(11,25,44,0.14)] transition-all duration-200 hover:-translate-y-1 hover:border-[#2563EB]/50 hover:shadow-[0_16px_34px_-20px_rgba(37,99,235,0.22)] sm:p-6">
-      <div>
-        {/* Top Organization & Verification Row */}
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-3">
-            {hasLogo && job.orgLogo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={job.orgLogo}
-                alt={`${job.organization} logo`}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/80 bg-white object-contain p-1"
-              />
-            ) : (
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-[#EFF6FF] text-[#2563EB]">
-                <Building2 className="h-5 w-5" aria-hidden="true" />
-              </div>
-            )}
-            <div className="min-w-0">
-              <h4 className="truncate text-sm font-bold text-[#0B192C]">
-                {job.organization}
-              </h4>
-              {job.department && (
-                <p className="truncate text-xs font-medium text-slate-500">
-                  {job.department}
-                </p>
-              )}
+    <article className="group relative flex h-full min-w-0 cursor-pointer flex-col rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_6px_20px_-14px_rgba(11,25,44,0.14)] transition-all duration-200 hover:-translate-y-1 hover:border-[#2563EB]/50 hover:shadow-[0_16px_34px_-20px_rgba(37,99,235,0.22)] sm:p-6">
+      {/* Top Organization Row + Save button pinned top-right */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          {hasLogo && job.orgLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={job.orgLogo}
+              alt={`${job.organization} logo`}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/80 bg-white object-contain p-1"
+            />
+          ) : (
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-[#EFF6FF] text-[#2563EB]">
+              <Building2 className="h-5 w-5" aria-hidden="true" />
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {job.isEligible && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
-                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                Eligible
-              </span>
+          )}
+          <div className="min-w-0">
+            <h4 className="line-clamp-2 break-words text-sm font-bold leading-snug text-[#0B192C]">
+              {job.organization}
+            </h4>
+            {job.department ? (
+              <p className="truncate text-xs font-medium text-slate-500">
+                {job.department}
+              </p>
+            ) : (
+              <p className="truncate text-xs font-medium text-slate-400">
+                {job.orgType}
+              </p>
             )}
-            <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#2563EB]">
-              {job.orgType}
-            </span>
-            {job.isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
-                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                Verified
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => void handleToggleSave()}
-              disabled={isSaving}
-              aria-label={isSaved ? "Remove saved job" : "Save job"}
-              className={`relative z-10 grid h-8 w-8 place-items-center rounded-full border transition ${
-                isSaved
-                  ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
-                  : "border-slate-200 bg-white text-slate-400 hover:border-[#2563EB]/40 hover:text-[#2563EB]"
-              }`}
-            >
-              <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
-            </button>
           </div>
         </div>
 
-        {/* Highlighted Job Title */}
-        <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#0B192C] transition-colors group-hover:text-[#2563EB] sm:text-xl">
-          <Link
-            href={job.detailUrl}
-            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-          >
-            {job.title}
-          </Link>
-        </h3>
+        <button
+          type="button"
+          onClick={() => void handleToggleSave()}
+          disabled={isSaving}
+          aria-label={isSaved ? "Remove saved job" : "Save job"}
+          className={`relative z-10 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border transition ${
+            isSaved
+              ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
+              : "border-slate-200 bg-white text-slate-400 hover:border-[#2563EB]/40 hover:text-[#2563EB]"
+          }`}
+        >
+          <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
+        </button>
+      </div>
 
+      {/* Compact Badges Row */}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        {job.isEligible && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
+            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+            Eligible
+          </span>
+        )}
+        <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#2563EB]">
+          {job.orgType}
+        </span>
+        {job.isVerified && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
+            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            Verified
+          </span>
+        )}
+      </div>
+
+      {/* Highlighted Job Title (clamped to 2 lines; reserved 2-line height from md up) */}
+      <h3 className="mt-3.5 line-clamp-2 break-words font-display text-lg font-extrabold leading-snug text-[#0B192C] transition-colors group-hover:text-[#2563EB] md:min-h-[2.75em] sm:text-xl">
+        <Link
+          href={job.detailUrl}
+          className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+        >
+          {job.title}
+        </Link>
+      </h3>
+
+      {/* Metadata & Footer aligned straight across cards in a row */}
+      <div className="mt-auto pt-3">
         {/* Highlighted Location & Deadline Strip */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#0B192C]">
             <MapPin className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
-            <span>{job.location}</span>
+            <span className="max-w-[140px] truncate">{job.location}</span>
           </span>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-              job.isClosingSoon
-                ? "bg-amber-50 text-[#C2410C]"
-                : "bg-[#EFF6FF] text-[#0B192C]"
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold tabular-nums ${
+              deadline.tone === "expired"
+                ? "bg-red-50 text-red-700"
+                : deadline.tone === "closing"
+                  ? "bg-amber-50 text-[#C2410C]"
+                  : "bg-[#EFF6FF] text-[#0B192C]"
             }`}
           >
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Last Date: {job.lastDate}</span>
+            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{deadline.label}</span>
           </span>
         </div>
 
         {/* Qualification, Experience & Employment Type */}
-        <div className="mt-4 grid grid-cols-1 gap-2.5 border-y border-slate-100 py-3.5 text-xs text-slate-600 sm:grid-cols-2">
-          <div className="flex items-center gap-2">
+        <div className="mt-4 grid grid-cols-1 gap-2 border-y border-slate-100 py-3.5 text-xs text-slate-600 sm:grid-cols-2">
+          <div className="flex min-w-0 items-center gap-2">
             <GraduationCap
               className="h-4 w-4 shrink-0 text-[#2563EB]"
               aria-hidden="true"
@@ -183,33 +298,32 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <BadgeCheck className="h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />
             <span className="truncate font-semibold text-[#0B192C]">
               {job.employmentType}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:col-span-2">
+          <div className="flex min-w-0 items-center gap-2 sm:col-span-2">
             <Briefcase className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
-            <span className="truncate">{job.experience}</span>
+            <span className="truncate">{experienceLabel}</span>
           </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-          <span className="rounded-lg bg-[#F8FAFC] px-2.5 py-1 font-semibold text-slate-700">
+        <div className="mt-3 flex items-center justify-between gap-2 text-xs text-slate-500">
+          <span className="truncate rounded-lg bg-[#F8FAFC] px-2.5 py-1 font-semibold text-slate-700">
             {job.category}
           </span>
           {typeof job.vacancies === "number" && (
-            <span className="font-bold text-[#0B192C]">
+            <span className="shrink-0 font-bold text-[#0B192C] tabular-nums">
               {job.vacancies} Vacancies
             </span>
           )}
         </div>
-      </div>
 
-      {/* Action Buttons */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-4">
+        {/* Action Buttons */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 sm:gap-2.5">
         <a
           href={job.officialNotificationUrl}
           target={
@@ -222,19 +336,22 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
               ? "noopener noreferrer"
               : undefined
           }
-          className="relative z-10 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+          aria-label="Official Notification"
+          className="relative z-10 inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-xs font-bold text-[#0B192C] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
         >
-          <span>Official Notification</span>
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="sm:hidden">Notification</span>
+          <span className="hidden sm:inline">Official Notification</span>
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </a>
 
         <Link
           href={job.detailUrl}
-          className="relative z-10 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-4 text-xs font-bold text-white transition-colors hover:bg-[#1D4ED8]"
+          className="relative z-10 inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#2563EB] px-3 text-xs font-bold text-white transition-colors hover:bg-[#1D4ED8]"
         >
           <span>View Details</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </Link>
+        </div>
       </div>
     </article>
   );

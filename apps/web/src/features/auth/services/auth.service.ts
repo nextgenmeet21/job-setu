@@ -353,7 +353,7 @@ export async function getAuthenticatedCandidate(): Promise<MeResult | null> {
 
       if (res.status === 401 || !res.ok) {
         clearCandidatePortalActive();
-        cachedMeResult = { data: null, expiresAt: Date.now() + 3_000 };
+        cachedMeResult = { data: null, expiresAt: Date.now() + 30_000 };
         return null;
       }
 
@@ -363,7 +363,7 @@ export async function getAuthenticatedCandidate(): Promise<MeResult | null> {
 
       if (!payload?.data?.user) {
         clearCandidatePortalActive();
-        cachedMeResult = { data: null, expiresAt: Date.now() + 3_000 };
+        cachedMeResult = { data: null, expiresAt: Date.now() + 30_000 };
         return null;
       }
 

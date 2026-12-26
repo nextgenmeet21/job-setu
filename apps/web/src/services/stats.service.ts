@@ -415,43 +415,70 @@ function requireStatsApiUrl(): string {
   return url;
 }
 
+const inFlightJobDetail = new Map<string, Promise<JobDetailData | null>>();
+const inFlightRelatedJobs = new Map<string, Promise<JobListing[]>>();
+
 export async function fetchJobDetailBySlug(
   slug: string,
 ): Promise<JobDetailData | null> {
   const apiUrl = getApiBaseUrl();
   if (!apiUrl) return null;
 
-  const res = await fetch(`${apiUrl}/api/v1/jobs/${encodeURIComponent(slug)}`, {
-    method: "GET",
-    credentials: "include",
-    cache: "no-store",
-    headers: { Accept: "application/json" },
-  });
+  const existing = inFlightJobDetail.get(slug);
+  if (existing) return existing;
 
-  if (res.status === 404) return null;
-  if (!res.ok) {
-    throw await parseAuthErrorResponse(res);
-  }
-  const body = (await res.json()) as { data?: JobDetailData };
-  return body.data ?? null;
+  const req = (async () => {
+    try {
+      const res = await fetch(`${apiUrl}/api/v1/jobs/${encodeURIComponent(slug)}`, {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        throw await parseAuthErrorResponse(res);
+      }
+      const body = (await res.json()) as { data?: JobDetailData };
+      return body.data ?? null;
+    } finally {
+      inFlightJobDetail.delete(slug);
+    }
+  })();
+
+  inFlightJobDetail.set(slug, req);
+  return req;
 }
 
 export async function fetchRelatedJobs(slug: string): Promise<JobListing[]> {
   const apiUrl = getApiBaseUrl();
   if (!apiUrl) return [];
 
-  const res = await fetch(
-    `${apiUrl}/api/v1/jobs/${encodeURIComponent(slug)}/related`,
-    {
-      method: "GET",
-      credentials: "include",
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-    },
-  );
-  if (!res.ok) return [];
-  const body = (await res.json()) as { data?: Record<string, unknown>[] };
-  return Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+  const existing = inFlightRelatedJobs.get(slug);
+  if (existing) return existing;
+
+  const req = (async () => {
+    try {
+      const res = await fetch(
+        `${apiUrl}/api/v1/jobs/${encodeURIComponent(slug)}/related`,
+        {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        },
+      );
+      if (!res.ok) return [];
+      const body = (await res.json()) as { data?: Record<string, unknown>[] };
+      return Array.isArray(body.data) ? body.data.map(normalizeJobRecord) : [];
+    } finally {
+      inFlightRelatedJobs.delete(slug);
+    }
+  })();
+
+  inFlightRelatedJobs.set(slug, req);
+  return req;
 }
 
 let inFlightRecommendedPromise: Promise<JobListing[]> | null = null;
