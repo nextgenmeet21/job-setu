@@ -92,7 +92,7 @@ export function Footer() {
         <span className="bg-[#10B981]" />
       </div>
 
-      <div className="mx-auto max-w-[1680px] px-4 pt-10 pb-8 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-8 sm:px-8 lg:px-12">
         {/* Email Alerts Strip */}
         <div className="rounded-2xl bg-[#F3F6FA] px-5 py-5 sm:px-7 sm:py-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

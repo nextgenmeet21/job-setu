@@ -18,7 +18,7 @@ export function FaqSection({ maxItems }: { maxItems?: number } = {}) {
       id="faq"
       className="border-t border-slate-200/80 bg-[#F8FAFC] py-14 sm:py-16"
     >
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.35fr] lg:items-start lg:gap-14">
           {/* Left Sticky Help Column */}
           <div className="lg:sticky lg:top-28">

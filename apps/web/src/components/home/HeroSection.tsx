@@ -82,7 +82,7 @@ export function HeroSection() {
         className="grid-bg pointer-events-none absolute inset-x-0 top-0 h-[34rem] opacity-80"
       />
 
-      <div className="relative mx-auto max-w-[1640px] px-4 text-center sm:px-8 lg:px-12">
+      <div className="relative mx-auto max-w-[1440px] px-4 text-center sm:px-8 lg:px-12">
         {/* Eyebrow Pill */}
         <div className="animate-rise mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#2563EB]/20 bg-white/95 px-4 py-1 text-xs font-bold text-[#2563EB] sm:text-sm">
           <span className="relative flex h-2 w-2">

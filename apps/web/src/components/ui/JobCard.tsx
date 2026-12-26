@@ -19,7 +19,6 @@ import {
   Search,
   RotateCcw,
   AlertCircle,
-  Loader2,
   FileSearch,
 } from "lucide-react";
 import {
@@ -31,6 +30,7 @@ import {
 } from "@/data/home-data";
 import {
   fetchPublicJobs,
+  getApiBaseUrl,
   saveJobById,
   unsaveJobById,
   type PublicJobsResult,
@@ -48,6 +48,12 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
   const [isSaving, setIsSaving] = useState(false);
 
   const isSaved = savedOverride ?? Boolean(job.isSaved);
+  const hasLogo = Boolean(
+    job.orgLogo &&
+      (job.orgLogo.startsWith("http://") ||
+        job.orgLogo.startsWith("https://") ||
+        job.orgLogo.startsWith("/")),
+  );
 
   const handleToggleSave = async () => {
     setIsSaving(true);
@@ -71,14 +77,24 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
   };
 
   return (
-    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_-18px_rgba(11,25,44,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/60 hover:shadow-[0_20px_42px_-24px_rgba(37,99,235,0.28)] sm:p-6">
+    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_6px_20px_-14px_rgba(11,25,44,0.14)] transition-all duration-200 hover:-translate-y-1 hover:border-[#2563EB]/50 hover:shadow-[0_16px_34px_-20px_rgba(37,99,235,0.22)] sm:p-6">
       <div>
         {/* Top Organization & Verification Row */}
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
-              <Building2 className="h-5 w-5" aria-hidden="true" />
-            </div>
+            {hasLogo && job.orgLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={job.orgLogo}
+                alt={`${job.organization} logo`}
+                referrerPolicy="no-referrer"
+                className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/80 bg-white object-contain p-1"
+              />
+            ) : (
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-[#EFF6FF] text-[#2563EB]">
+                <Building2 className="h-5 w-5" aria-hidden="true" />
+              </div>
+            )}
             <div className="min-w-0">
               <h4 className="truncate text-sm font-bold text-[#0B192C]">
                 {job.organization}
@@ -270,11 +286,65 @@ export function LatestJobsSection({
   }));
   const [reloadToken, setReloadToken] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [locationOptions, setLocationOptions] = useState<string[]>(LOCATION_OPTIONS);
+  const [qualificationOptions, setQualificationOptions] =
+    useState<string[]>(QUALIFICATION_OPTIONS);
+  const [categoryOptions, setCategoryOptions] = useState<string[]>(() =>
+    JOB_CATEGORIES.map((c) => c.title),
+  );
+  const [orgOptions, setOrgOptions] = useState<string[]>(() =>
+    ORGANIZATION_GROUPS.map((o) => o.title),
+  );
   const [result, setResult] = useState<PublicJobsResult>({
     jobs: [],
     status: "empty",
     categoryCounts: {},
   });
+
+  useEffect(() => {
+    const apiBase = getApiBaseUrl();
+    if (!apiBase) return;
+    let active = true;
+    void fetch(`${apiBase}/api/v1/lookups`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        if (!active || !body?.data) return;
+        const d = body.data as {
+          states?: Array<{ name?: string }>;
+          degrees?: Array<{ name?: string }>;
+          job_roles?: Array<{ name?: string }>;
+          organisation_types?: Array<{ name?: string }>;
+        };
+        if (Array.isArray(d.states) && d.states.length > 0) {
+          setLocationOptions([
+            "All",
+            ...d.states.map((s) => s.name).filter((n): n is string => Boolean(n)),
+          ]);
+        }
+        if (Array.isArray(d.degrees) && d.degrees.length > 0) {
+          setQualificationOptions([
+            "All",
+            ...d.degrees.map((g) => g.name).filter((n): n is string => Boolean(n)),
+          ]);
+        }
+        if (Array.isArray(d.job_roles) && d.job_roles.length > 0) {
+          setCategoryOptions(
+            d.job_roles.map((r) => r.name).filter((n): n is string => Boolean(n)),
+          );
+        }
+        if (Array.isArray(d.organisation_types) && d.organisation_types.length > 0) {
+          setOrgOptions(
+            d.organisation_types
+              .map((o) => o.name)
+              .filter((n): n is string => Boolean(n)),
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updateFilters = useCallback(
     (updater: (prev: JobFilterParams) => JobFilterParams) => {
@@ -348,7 +418,7 @@ export function LatestJobsSection({
       id="latest-jobs"
       className="border-b border-slate-200/80 bg-white py-12 sm:py-16"
     >
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
@@ -380,7 +450,7 @@ export function LatestJobsSection({
         </div>
 
         {/* Discovery Filter Bar */}
-        <div className="mt-8 rounded-3xl border border-slate-200/90 bg-[#F8FAFC] p-4 shadow-xs sm:p-6">
+        <div className="mt-8 rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-4 shadow-xs sm:p-6">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
             {/* Search Input */}
             <div className="lg:col-span-2">
@@ -427,7 +497,7 @@ export function LatestJobsSection({
                 }
                 className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0B192C] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               >
-                {LOCATION_OPTIONS.map((loc) => (
+                {locationOptions.map((loc) => (
                   <option key={loc} value={loc}>
                     {loc === "All" ? "All Locations" : loc}
                   </option>
@@ -455,9 +525,9 @@ export function LatestJobsSection({
                 className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0B192C] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               >
                 <option value="All">All Organizations</option>
-                {ORGANIZATION_GROUPS.map((org) => (
-                  <option key={org.id} value={org.title}>
-                    {org.title}
+                {orgOptions.map((org) => (
+                  <option key={org} value={org}>
+                    {org}
                   </option>
                 ))}
               </select>
@@ -483,9 +553,9 @@ export function LatestJobsSection({
                 className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0B192C] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               >
                 <option value="All">All Categories</option>
-                {JOB_CATEGORIES.map((cat) => (
-                  <option key={cat.id} value={cat.title}>
-                    {cat.title}
+                {categoryOptions.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
                   </option>
                 ))}
               </select>
@@ -510,7 +580,7 @@ export function LatestJobsSection({
                 }
                 className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#0B192C] outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               >
-                {QUALIFICATION_OPTIONS.map((qual) => (
+                {qualificationOptions.map((qual) => (
                   <option key={qual} value={qual}>
                     {qual === "All" ? "All Qualifications" : qual}
                   </option>
@@ -565,19 +635,39 @@ export function LatestJobsSection({
         <div className="mt-8">
           {isLoading ? (
             <div
-              className="flex flex-col items-center justify-center rounded-3xl border border-slate-200 bg-[#F8FAFC]/70 px-6 py-16 text-center"
+              className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
               aria-live="polite"
+              aria-label="Loading government IT notifications"
             >
-              <Loader2
-                className="h-8 w-8 animate-spin text-[#2563EB]"
-                aria-hidden="true"
-              />
-              <p className="mt-3 text-sm font-bold text-[#0B192C]">
-                Checking live government IT notifications...
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Querying verified public sector listings.
-              </p>
+              {[0, 1, 2, 3, 4, 5].map((idx) => (
+                <div
+                  key={idx}
+                  className="animate-pulse rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="h-11 w-11 rounded-xl bg-slate-200/80" />
+                      <div className="space-y-2">
+                        <div className="h-3.5 w-28 rounded bg-slate-200/80" />
+                        <div className="h-3 w-20 rounded bg-slate-100" />
+                      </div>
+                    </div>
+                    <div className="h-6 w-16 rounded-full bg-slate-100" />
+                  </div>
+                  <div className="mt-5 space-y-2">
+                    <div className="h-5 w-4/5 rounded bg-slate-200/80" />
+                    <div className="h-5 w-3/5 rounded bg-slate-100" />
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <div className="h-6 w-24 rounded-full bg-slate-100" />
+                    <div className="h-6 w-32 rounded-full bg-slate-100" />
+                  </div>
+                  <div className="mt-6 flex gap-2.5 border-t border-slate-100 pt-4">
+                    <div className="h-10 flex-1 rounded-xl bg-slate-100" />
+                    <div className="h-10 flex-1 rounded-xl bg-slate-200/80" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : result.status === "error" ? (
             <div

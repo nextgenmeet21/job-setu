@@ -79,7 +79,7 @@ export function Navbar() {
         className="h-[3px] w-full bg-gradient-to-r from-[#F97316] via-slate-100 to-[#10B981]"
       />
 
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         <div className="flex h-[86px] items-center justify-between gap-4 lg:h-[98px]">
           {/* Job Setu Logo */}
           <Link

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { Navbar } from "@/components/common/Navbar";
 import { HeroSection } from "@/components/home/HeroSection";
+import { OrgMarqueeSection } from "@/components/home/OrgMarqueeSection";
 import { HomeHighlightsServer } from "@/components/home/HomeHighlightsServer";
 import { HomeFeaturesSection } from "@/components/home/HomeFeaturesSection";
 import { HomeHowItWorksSection } from "@/components/home/HomeHowItWorksSection";
@@ -17,6 +18,7 @@ export default function Home() {
 
       <main id="main-content" className="flex-1 flex flex-col">
         <HeroSection />
+        <OrgMarqueeSection />
 
         <Suspense
           fallback={

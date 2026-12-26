@@ -42,7 +42,7 @@ const FEATURE_CARDS = [
 export function HomeFeaturesSection() {
   return (
     <section id="features" className="bg-white py-14 sm:py-16">
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#2563EB] sm:text-sm">

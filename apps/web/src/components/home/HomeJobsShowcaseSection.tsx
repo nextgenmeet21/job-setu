@@ -240,7 +240,7 @@ export function HomeJobsShowcaseSection({
       id="latest-jobs"
       className="border-y border-slate-200/80 bg-[#F8FAFC] py-14 sm:py-16"
     >
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         {/* Section Header + 3-Tab Switcher */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
