@@ -19,8 +19,8 @@ export default function HowItWorksPage() {
       <Navbar />
 
       <main id="main-content" className="flex-1 flex flex-col">
-        <div className="border-b border-slate-200/80 bg-[#F8FAFC]">
-          <div className="mx-auto w-full max-w-[1640px] px-4 pt-6 sm:px-8 lg:px-12">
+        <div className="bg-[#F8FAFC]">
+          <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-8 lg:px-12">
             <Breadcrumbs
               items={[{ label: "Home", href: "/" }, { label: "How It Works" }]}
             />

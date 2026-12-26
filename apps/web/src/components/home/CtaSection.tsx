@@ -81,7 +81,7 @@ export function CtaSection() {
 
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-slate-200/80 pt-6 text-xs font-bold text-[#0B192C] sm:text-sm">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
+                  <ShieldCheck className="h-4 w-4 text-[#047857]" aria-hidden="true" />
                   100% Free Forever
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -89,7 +89,7 @@ export function CtaSection() {
                   Official Portal Links
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <LockKeyhole className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
+                  <LockKeyhole className="h-4 w-4 text-[#C2410C]" aria-hidden="true" />
                   DPDP Privacy Protected
                 </span>
               </div>

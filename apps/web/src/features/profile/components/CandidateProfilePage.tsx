@@ -23,6 +23,7 @@ import {
 import { CandidatePortalShell } from "@/features/profile/components/CandidatePortalShell";
 import { DeleteAccountSection } from "@/features/profile/components/DeleteAccountSection";
 import { DataExportSection } from "@/features/profile/components/DataExportSection";
+import { SessionSecuritySection } from "@/features/profile/components/SessionSecuritySection";
 import {
   fetchCandidateProfile,
   fetchLookups,
@@ -274,6 +275,7 @@ export default function CandidateProfilePage() {
                 )}
               </section>
             </div>
+            <SessionSecuritySection />
             <DataExportSection />
             <DeleteAccountSection />
           </div>

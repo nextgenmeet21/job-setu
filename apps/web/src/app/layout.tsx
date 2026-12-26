@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import { MobileBottomNav } from "@/components/common/MobileBottomNav";
+import { NavigationProgressBar } from "@/components/common/NavigationProgressBar";
+import { OfflineBanner } from "@/components/common/OfflineBanner";
 import { CookieConsentBanner } from "@/components/common/CookieConsentBanner";
 import { LanguageProvider } from "@/features/content/components/LanguageContext";
 import { SiteConfigProvider } from "@/features/content/components/SiteConfigContext";
@@ -66,11 +68,15 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-white text-[#0B192C] font-sans">
         <SiteConfigProvider>
           <LanguageProvider>
+            <Suspense fallback={null}>
+              <NavigationProgressBar />
+            </Suspense>
             {children}
             <Suspense fallback={null}>
               <MobileBottomNav />
             </Suspense>
             <CookieConsentBanner />
+            <OfflineBanner />
           </LanguageProvider>
         </SiteConfigProvider>
       </body>

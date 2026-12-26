@@ -35,7 +35,7 @@ export function WhyChooseSection() {
         <div className="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#2563EB] shadow-xs sm:text-sm">
-              <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-[#047857]" aria-hidden="true" />
               <span>Why Job Setu</span>
             </div>
 

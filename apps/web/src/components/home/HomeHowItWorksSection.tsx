@@ -97,7 +97,7 @@ export function HomeHowItWorksSection() {
                       </p>
                     </div>
 
-                    <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-bold text-[#10B981]">
+                    <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-bold text-[#047857]">
                       {step.hint}
                     </p>
                   </div>

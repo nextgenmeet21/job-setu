@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Login | Job Setu",
   description:
     "Sign in or create your free Job Setu account to discover verified Government IT jobs, check eligibility, and receive instant alerts.",
+  robots: { index: false, follow: false },
 };
 
 export default function Page() {

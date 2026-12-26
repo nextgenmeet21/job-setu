@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { Fragment, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -35,6 +35,7 @@ import {
   unsaveJobById,
   type PublicJobsResult,
 } from "@/services/stats.service";
+import { AdSlot } from "@/components/common/AdSlot";
 import { AuthApiError } from "@/features/auth/services/auth.service";
 
 interface JobCardProps {
@@ -87,6 +88,8 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
               <img
                 src={job.orgLogo}
                 alt={`${job.organization} logo`}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/80 bg-white object-contain p-1"
               />
@@ -109,7 +112,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
 
           <div className="flex flex-wrap items-center gap-1.5">
             {job.isEligible && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#10B981]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                 Eligible
               </span>
@@ -118,7 +121,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
               {job.orgType}
             </span>
             {job.isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#10B981]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 Verified
               </span>
@@ -159,7 +162,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
               job.isClosingSoon
-                ? "bg-amber-50 text-[#F97316]"
+                ? "bg-amber-50 text-[#C2410C]"
                 : "bg-[#EFF6FF] text-[#0B192C]"
             }`}
           >
@@ -181,7 +184,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <BadgeCheck className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+            <BadgeCheck className="h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />
             <span className="truncate font-semibold text-[#0B192C]">
               {job.employmentType}
             </span>
@@ -675,7 +678,7 @@ export function LatestJobsSection({
               className="flex flex-col items-center justify-center rounded-3xl border border-amber-200 bg-amber-50/70 px-6 py-14 text-center"
             >
               <AlertCircle
-                className="h-8 w-8 text-[#F97316]"
+                className="h-8 w-8 text-[#C2410C]"
                 aria-hidden="true"
               />
               <h3 className="mt-3 font-display text-lg font-extrabold text-[#0B192C]">
@@ -695,8 +698,15 @@ export function LatestJobsSection({
             </div>
           ) : result.jobs.length > 0 ? (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {result.jobs.map((job) => (
-                <JobCard key={job.id} job={job} />
+              {result.jobs.map((job, idx) => (
+                <Fragment key={job.id}>
+                  <JobCard job={job} />
+                  {(idx + 1) % 8 === 0 && (
+                    <div className="col-span-full min-h-[90px]">
+                      <AdSlot placement="listing" className="!my-1 !px-0" />
+                    </div>
+                  )}
+                </Fragment>
               ))}
             </div>
           ) : (

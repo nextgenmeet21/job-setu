@@ -18,9 +18,9 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="border-y border-slate-200/80 bg-[#F8FAFC] py-12 sm:py-16"
+      className="border-b border-slate-200/80 bg-[#F8FAFC] py-12 sm:py-16"
     >
-      <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#2563EB] shadow-xs sm:text-sm">
@@ -86,7 +86,7 @@ export function HowItWorksSection() {
                       </p>
                     </div>
 
-                    <p className="mt-4 border-t border-slate-100 pt-3.5 text-xs font-semibold text-[#10B981]">
+                    <p className="mt-4 border-t border-slate-100 pt-3.5 text-xs font-semibold text-[#047857]">
                       {step.details}
                     </p>
                   </div>

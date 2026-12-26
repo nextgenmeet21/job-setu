@@ -102,6 +102,8 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
               <img
                 src={job.orgLogo}
                 alt={`${job.organization} logo`}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/80 bg-white object-contain p-1"
               />
@@ -156,7 +158,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
               deadline.urgent
-                ? "bg-amber-50 text-[#F97316] border border-amber-200/80"
+                ? "bg-amber-50 text-[#C2410C] border border-amber-200/80"
                 : "bg-[#EFF6FF] text-[#0B192C] border border-blue-200/60"
             }`}
           >

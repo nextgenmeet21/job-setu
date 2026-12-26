@@ -46,7 +46,7 @@ export function HomeFeaturesSection() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#2563EB] sm:text-sm">
-              <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-[#047857]" aria-hidden="true" />
               <span>Built for Clarity &amp; Trust</span>
             </div>
 

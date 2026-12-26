@@ -161,7 +161,7 @@ export default function JobDetailView({
         </div>
       ) : notFound || !job ? (
         <div className="rounded-[26px] border border-slate-200 bg-white p-10 text-center shadow-xs">
-          <AlertCircle className="mx-auto h-10 w-10 text-[#F97316]" />
+          <AlertCircle className="mx-auto h-10 w-10 text-[#C2410C]" />
           <h1 className="font-display mt-3 text-2xl font-extrabold text-[#0B192C]">
             Notification Not Found
           </h1>
@@ -176,35 +176,6 @@ export default function JobDetailView({
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Structured Data JSON-LD (PRD Section 9) */}
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "JobPosting",
-                title: job.title,
-                description: job.eligibility_html || job.title,
-                datePosted: job.published_at || undefined,
-                validThrough: job.last_date || undefined,
-                hiringOrganization: {
-                  "@type": "Organization",
-                  name: job.organization,
-                  sameAs: job.official_website || undefined,
-                },
-                jobLocation: {
-                  "@type": "Place",
-                  address: {
-                    "@type": "PostalAddress",
-                    addressCountry: "IN",
-                    addressRegion:
-                      job.locations.length > 0 ? job.locations.join(", ") : "All India",
-                  },
-                },
-              }).replace(/</g, "\\u003c"),
-            }}
-          />
-
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Breadcrumbs
               includeJsonLd={false}
@@ -227,42 +198,6 @@ export default function JobDetailView({
           </div>
 
             {/* Hero Notification Card */}
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{
-                __html: JSON.stringify([
-                  {
-                    "@context": "https://schema.org",
-                    "@type": "BreadcrumbList",
-                    itemListElement: [
-                      {
-                        "@type": "ListItem",
-                        position: 1,
-                        name: "Home",
-                        item: "https://jobsetu.in/",
-                      },
-                      {
-                        "@type": "ListItem",
-                        position: 2,
-                        name: "Jobs",
-                        item: "https://jobsetu.in/jobs",
-                      },
-                      {
-                        "@type": "ListItem",
-                        position: 3,
-                        name: job.title,
-                      },
-                    ],
-                  },
-                  {
-                    "@context": "https://schema.org",
-                    "@type": "Organization",
-                    name: job.organization,
-                    url: job.official_website ?? undefined,
-                  },
-                ]),
-              }}
-            />
             <section className="relative overflow-hidden rounded-[28px] border border-[#2563EB]/15 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(11,25,44,0.28)] sm:p-8">
               <div
                 aria-hidden="true"
@@ -283,7 +218,7 @@ export default function JobDetailView({
                     <span className="rounded-full bg-[#F8FAFC] px-3 py-1 text-xs font-bold text-[#0B192C]">
                       {job.org_type}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#10B981]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#047857]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       Verified Official Link
                     </span>
@@ -332,13 +267,26 @@ export default function JobDetailView({
                     <span>{isSaved ? "Saved" : "Save Job"}</span>
                   </button>
 
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `${job.title} (${job.organization}) — ${typeof window !== "undefined" ? window.location.href : ""}`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Share job on WhatsApp"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-xs font-bold text-[#047857] transition hover:bg-emerald-100 sm:text-sm"
+                  >
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    <span>WhatsApp</span>
+                  </a>
+
                   <button
                     type="button"
                     onClick={() => void handleShare()}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-[#0B192C] hover:bg-slate-50 sm:text-sm"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-[#0B192C] hover:bg-slate-50 sm:text-sm"
                   >
-                    <Share2 className="h-4 w-4" />
-                    <span>{copiedLink ? "Link Copied!" : "Share"}</span>
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    <span>{copiedLink ? "Link Copied!" : "Copy Link"}</span>
                   </button>
 
                   {applyTarget && (
@@ -377,14 +325,14 @@ export default function JobDetailView({
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="flex items-center gap-1 text-[11px] font-bold uppercase text-slate-500">
-                      <Clock className="h-3.5 w-3.5 text-[#F97316]" />
+                      <Clock className="h-3.5 w-3.5 text-[#C2410C]" />
                       <span>Last Date to Apply</span>
                     </p>
                     <p className="font-display mt-1.5 text-2xl font-extrabold text-[#0B192C]">
                       {job.last_date ?? "Check PDF"}
                     </p>
                     {job.days_left !== null && job.days_left >= 0 && (
-                      <p className="mt-0.5 text-xs font-bold text-[#F97316]">
+                      <p className="mt-0.5 text-xs font-bold text-[#C2410C]">
                         {job.days_left} day(s) remaining
                       </p>
                     )}
@@ -392,7 +340,7 @@ export default function JobDetailView({
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="flex items-center gap-1 text-[11px] font-bold uppercase text-slate-500">
-                      <IndianRupee className="h-3.5 w-3.5 text-[#10B981]" />
+                      <IndianRupee className="h-3.5 w-3.5 text-[#047857]" />
                       <span>Pay Scale / Level</span>
                     </p>
                     <p className="font-display mt-1.5 text-base font-extrabold text-[#0B192C]">
@@ -400,6 +348,11 @@ export default function JobDetailView({
                     </p>
                   </div>
                 </section>
+
+                {/* Ad slot after summary (reserved height) */}
+                <div className="min-h-[90px] w-full">
+                  <AdSlot placement="detail" className="!my-1 !px-0" />
+                </div>
 
                 {/* Dates & Age Table */}
                 <section className="rounded-[24px] border border-slate-200 bg-white p-6">
@@ -533,7 +486,7 @@ export default function JobDetailView({
                             className="flex items-start gap-2.5 rounded-xl bg-[#F8FAFC] p-3 text-xs"
                           >
                             {chk.passed ? (
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" />
                             ) : (
                               <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
                             )}

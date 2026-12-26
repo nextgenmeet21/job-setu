@@ -21,7 +21,7 @@ export default function FeaturesPage() {
       <Navbar />
 
       <main id="main-content" className="flex-1 flex flex-col">
-        <div className="mx-auto w-full max-w-[1640px] px-4 pt-6 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-8 lg:px-12">
           <Breadcrumbs
             items={[{ label: "Home", href: "/" }, { label: "Features" }]}
           />

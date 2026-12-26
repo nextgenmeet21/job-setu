@@ -135,7 +135,7 @@ export function Footer() {
             <p
               role={feedback.type === "err" ? "alert" : "status"}
               className={`mt-3 flex items-center gap-1.5 text-xs font-semibold ${
-                feedback.type === "ok" ? "text-[#10B981]" : "text-rose-600"
+                feedback.type === "ok" ? "text-[#047857]" : "text-rose-600"
               }`}
             >
               {feedback.type === "ok" && (

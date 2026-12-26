@@ -103,7 +103,7 @@ export function FormAlert({
       role="status"
       className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-emerald-800 sm:text-sm"
     >
-      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />
       <span>{success}</span>
     </div>
   );
@@ -1113,7 +1113,7 @@ export function SkillsStepForm({
                   onClick={() => toggleId(cert.id, certIds, setCertIds)}
                   className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition ${
                     selected
-                      ? "border-[#10B981] bg-[#10B981] text-white"
+                      ? "border-[#047857] bg-[#047857] text-white"
                       : "border-slate-200 bg-white text-[#0B192C] hover:border-[#10B981]/50"
                   }`}
                 >
@@ -1572,7 +1572,7 @@ export function PreferencesStepForm({
             onClick={() => setOpenToAllIndia((prev) => !prev)}
             className={`inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 text-xs font-bold transition ${
               openToAllIndia
-                ? "bg-[#10B981] text-white"
+                ? "bg-[#047857] text-white"
                 : "border border-slate-200 bg-white text-slate-600"
             }`}
           >
@@ -1750,7 +1750,7 @@ export function ResumeStepForm({
       {profile.resume && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[#10B981] shadow-xs">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[#047857] shadow-xs">
               <FileText className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -1786,7 +1786,7 @@ export function ResumeStepForm({
           {isUploading ? (
             <Loader2 className="h-6 w-6 animate-spin" />
           ) : (
-            <UploadCloud className="h-6 w-6 text-[#F97316]" />
+            <UploadCloud className="h-6 w-6 text-[#C2410C]" />
           )}
         </div>
         <p className="mt-4 text-sm font-bold text-[#0B192C] sm:text-base">
@@ -1813,7 +1813,7 @@ export function ResumeStepForm({
         <div className="mt-6 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="flex items-center gap-2 text-sm font-bold text-[#0B192C]">
-              <Sparkles className="h-4 w-4 text-[#F97316]" />
+              <Sparkles className="h-4 w-4 text-[#C2410C]" />
               <span>Onboarding Readiness Check</span>
             </p>
             <span className="text-xs font-extrabold text-[#2563EB]">
@@ -1841,9 +1841,9 @@ export function ResumeStepForm({
                   }`}
                 >
                   {done ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#047857]" />
                   ) : (
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#F97316]" />
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#C2410C]" />
                   )}
                   <span className="truncate">{label}</span>
                 </div>

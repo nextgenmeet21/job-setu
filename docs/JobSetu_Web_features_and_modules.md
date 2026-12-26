@@ -383,7 +383,9 @@ Only `apps/api` talks to the database. A job is entered once in the Admin Consol
 Verify each step:
 
 ```bash
-pnpm --filter @post-sync/<app> build
+pnpm --filter web build
+pnpm --filter admin build
+pnpm --filter @job-setu/api build:ci
 ```
 
 ## Development rules

@@ -98,7 +98,7 @@ export function HeroSection() {
             Discover{" "}
             <span
               key={ROTATING_TRACKS[wordIndex]}
-              className="inline-block bg-gradient-to-r from-[#2563EB] via-[#2563EB] to-[#2563EB] bg-clip-text text-transparent animate-fade-in"
+              className="inline-block text-[#2563EB] animate-fade-in"
             >
               {ROTATING_TRACKS[wordIndex]}
             </span>
@@ -127,7 +127,7 @@ export function HeroSection() {
             className="group/btn inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#0B192C] pr-1.5 pl-6 text-sm font-bold whitespace-nowrap text-white transition-colors duration-300 hover:bg-[#2563EB] sm:text-base"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>{homeCopy.hero_primary_cta}</span>
+            <span>Find my jobs</span>
             <span
               aria-hidden="true"
               className="grid h-9 w-9 place-items-center rounded-full bg-[#2563EB] text-white transition-all duration-500 group-hover/btn:rotate-45 group-hover/btn:bg-white group-hover/btn:text-[#2563EB]"
@@ -148,10 +148,18 @@ export function HeroSection() {
           </Link>
         </div>
 
-        {/* 3-Item Trust Strip */}
+        {/* 3-Item Trust Strip (PRD section 13) */}
         <div className="animate-rise animation-delay-300 mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-bold text-[#0B192C] sm:text-sm">
           <span className="inline-flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
+            <IndianRupee className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+            {t("hero.free")}
+          </span>
+          <span
+            className="hidden h-3.5 w-px bg-slate-300 sm:inline-block"
+            aria-hidden="true"
+          />
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[#047857]" aria-hidden="true" />
             {t("hero.verified")}
           </span>
           <span
@@ -159,16 +167,8 @@ export function HeroSection() {
             aria-hidden="true"
           />
           <span className="inline-flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
+            <CalendarDays className="h-4 w-4 text-[#C2410C]" aria-hidden="true" />
             {t("hero.daily")}
-          </span>
-          <span
-            className="hidden h-3.5 w-px bg-slate-300 sm:inline-block"
-            aria-hidden="true"
-          />
-          <span className="inline-flex items-center gap-2">
-            <IndianRupee className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
-            {t("hero.free")}
           </span>
         </div>
 
@@ -188,7 +188,7 @@ export function HeroSection() {
                 <span>portal.jobsetu.in/discover</span>
               </div>
 
-              <span className="hidden items-center gap-1.5 rounded-full bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#10B981] sm:inline-flex">
+              <span className="hidden items-center gap-1.5 rounded-full bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#047857] sm:inline-flex">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                 Official .gov.in Links
               </span>
@@ -231,7 +231,7 @@ export function HeroSection() {
                   <p className="mt-0.5 font-display text-xs font-extrabold text-[#0B192C]">
                     DPDP Act Compliant
                   </p>
-                  <p className="text-[11px] font-semibold text-[#10B981]">
+                  <p className="text-[11px] font-semibold text-[#047857]">
                     Zero middlemen
                   </p>
                 </div>
@@ -365,7 +365,7 @@ export function HeroSection() {
               <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold text-[#2563EB]">
                 ELIGIBILITY ENGINE
               </span>
-              <SlidersHorizontal className="h-4 w-4 text-[#10B981]" />
+              <SlidersHorizontal className="h-4 w-4 text-[#047857]" />
             </div>
             <p className="mt-2 font-display text-sm font-extrabold text-[#0B192C]">
               Degree &amp; Age Matched
@@ -385,7 +385,7 @@ export function HeroSection() {
               <span className="rounded-full bg-[#2563EB]/25 px-2.5 py-0.5 text-[10px] font-bold text-blue-200">
                 OFFICIAL SOURCES
               </span>
-              <Building2 className="h-4 w-4 text-[#F97316]" />
+              <Building2 className="h-4 w-4 text-[#FB923C]" />
             </div>
             <p className="mt-2 font-display text-sm font-extrabold text-white">
               Direct .gov.in Links

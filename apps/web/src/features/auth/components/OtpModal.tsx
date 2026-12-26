@@ -396,7 +396,7 @@ export function OtpModal({
                 className="mt-4 flex items-start gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/85 px-3.5 py-2.5 text-xs font-semibold text-emerald-800"
               >
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]"
                   aria-hidden="true"
                 />
                 <span>{statusMessage}</span>
@@ -436,7 +436,7 @@ export function OtpModal({
               <span>Didn&apos;t receive the code?</span>
               {cooldown > 0 ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0B192C]">
-                  <Clock className="h-3 w-3 text-[#F97316]" aria-hidden="true" />
+                  <Clock className="h-3 w-3 text-[#C2410C]" aria-hidden="true" />
                   Resend in {formatCountdown(cooldown)}
                 </span>
               ) : (
@@ -458,7 +458,7 @@ export function OtpModal({
 
             <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
               <ShieldCheck
-                className="h-3.5 w-3.5 shrink-0 text-[#10B981]"
+                className="h-3.5 w-3.5 shrink-0 text-[#047857]"
                 aria-hidden="true"
               />
               <span>Code expires in 10 minutes • Maximum 5 attempts</span>

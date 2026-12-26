@@ -657,7 +657,7 @@ export function AdminDashboardOverview({
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <BookmarkCheck
-                  className="h-4 w-4 text-[#10B981]"
+                  className="h-4 w-4 text-[#047857]"
                   aria-hidden="true"
                 />
                 <h2

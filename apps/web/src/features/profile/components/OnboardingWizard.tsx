@@ -271,7 +271,7 @@ export default function OnboardingWizard({
                           isCurrent
                             ? "bg-[#2563EB] text-white"
                             : done
-                              ? "bg-[#10B981] text-white"
+                              ? "bg-[#047857] text-white"
                               : "bg-slate-100 text-[#0B192C]"
                         }`}
                       >

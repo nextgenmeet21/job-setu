@@ -163,6 +163,8 @@ export default function LoginPage() {
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [otpTargetEmail, setOtpTargetEmail] = useState("");
   const [otpCooldown, setOtpCooldown] = useState(60);
+  const [acceptedConsent, setAcceptedConsent] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
   const [otpNotice, setOtpNotice] = useState<string | null>(null);
   const [otpModalNonce, setOtpModalNonce] = useState(0);
 
@@ -201,6 +203,14 @@ export default function LoginPage() {
   const handleRequestOtp = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSocialNotice(null);
+
+    if (!acceptedConsent) {
+      setConsentError(
+        "Please accept the Terms of Service and Privacy Policy to continue.",
+      );
+      return;
+    }
+    setConsentError(null);
 
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !EMAIL_PATTERN.test(normalizedEmail)) {
@@ -339,7 +349,7 @@ export default function LoginPage() {
             </div>
           ) : authenticatedUser ? (
             <div className="mt-6 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#10B981]">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#047857]">
                 <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
               </div>
 
@@ -428,6 +438,13 @@ export default function LoginPage() {
                 type="button"
                 disabled={isSocialLoading !== null}
                 onClick={() => {
+                  if (!acceptedConsent) {
+                    setConsentError(
+                      "Please accept the Terms of Service and Privacy Policy to continue.",
+                    );
+                    return;
+                  }
+                  setConsentError(null);
                   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
                   if (!clientId) {
                     setSocialNotice(
@@ -674,25 +691,50 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Legal Links */}
-              <p className="mt-5 text-center text-xs leading-5 text-slate-600 sm:text-sm">
-                By continuing, you agree to {siteConfig.site_name}&apos;s
-                <br />
-                <Link
-                  href="/terms"
-                  className="font-semibold text-blue-600 hover:underline"
-                >
-                  Terms of Service
-                </Link>{" "}
-                and{" "}
-                <Link
-                  href="/privacy"
-                  className="font-semibold text-blue-600 hover:underline"
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </p>
+              {/* Required Consent Checkbox (applies to both Google & Email OTP) */}
+              <div className="mt-5 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-3">
+                <label className="flex min-h-[44px] cursor-pointer items-start gap-3 text-xs leading-5 text-slate-700 sm:text-sm">
+                  <input
+                    id="login-consent-checkbox"
+                    type="checkbox"
+                    checked={acceptedConsent}
+                    aria-invalid={Boolean(consentError)}
+                    aria-describedby={consentError ? "login-consent-error" : undefined}
+                    onChange={(e) => {
+                      setAcceptedConsent(e.target.checked);
+                      if (e.target.checked && consentError) setConsentError(null);
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#2563EB]"
+                  />
+                  <span>
+                    I agree to {siteConfig.site_name}&apos;s{" "}
+                    <Link
+                      href="/terms"
+                      className="font-semibold text-[#2563EB] underline-offset-2 hover:underline"
+                    >
+                      Terms of Service
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      href="/privacy"
+                      className="font-semibold text-[#2563EB] underline-offset-2 hover:underline"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+                {consentError && (
+                  <p
+                    id="login-consent-error"
+                    role="alert"
+                    className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-red-700"
+                  >
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{consentError}</span>
+                  </p>
+                )}
+              </div>
             </>
           )}
         </div>

@@ -207,7 +207,7 @@ export default function NotificationSettingsView() {
             }`}
           >
             {statusMsg.type === "ok" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#047857]" />
             ) : (
               <AlertCircle className="h-4 w-4 shrink-0" />
             )}
@@ -226,7 +226,9 @@ export default function NotificationSettingsView() {
                 Automatic Push Quiet Hours ({quietHours})
               </p>
               <p className="text-xs text-slate-600">
-                Push notifications are paused overnight so you are not disturbed.
+                Push notifications apply to the Job Setu mobile app (not web
+                push) and are paused overnight so you are not disturbed. Email
+                alerts apply on both web and mobile.
               </p>
             </div>
           </div>

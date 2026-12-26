@@ -12,7 +12,7 @@ export default function GlobalError({
   return (
     <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
       <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-[#F97316]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-[#C2410C]">
           <AlertCircle className="h-6 w-6" aria-hidden="true" />
         </div>
         <h1 className="font-display mt-4 text-xl font-extrabold text-[#0B192C]">

@@ -166,7 +166,7 @@ export function AdminNotificationsManager({
         <div className="surface p-4">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-600">
             <span>Push Sent Today</span>
-            <Bell className="h-4 w-4 text-[#10B981]" />
+            <Bell className="h-4 w-4 text-[#047857]" />
           </div>
           <p className="mt-2 text-2xl font-bold text-[#0B192C] tabular-nums">
             {summary.push_sent.toLocaleString("en-IN")}

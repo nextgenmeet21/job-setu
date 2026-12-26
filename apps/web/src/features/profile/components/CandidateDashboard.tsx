@@ -663,7 +663,7 @@ export default function CandidateDashboard() {
               >
                 <span className="flex min-w-0 items-center gap-2.5 font-medium text-[#0B192C]">
                   {item.done ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#047857]" />
                   ) : (
                     <Circle className="h-4 w-4 shrink-0 text-slate-300" />
                   )}
@@ -855,7 +855,7 @@ export default function CandidateDashboard() {
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
+              <Bell className="h-4 w-4 text-[#C2410C]" aria-hidden="true" />
               <h2
                 id="closing-alerts-heading"
                 className="text-sm font-bold text-[#0B192C]"

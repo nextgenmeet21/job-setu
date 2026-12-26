@@ -388,6 +388,28 @@ export async function getAuthenticatedCandidate(): Promise<MeResult | null> {
   return inFlightMePromise;
 }
 
+export async function logoutAllCandidates(): Promise<{ revoked_count?: number }> {
+  invalidateAuthSessionCache();
+  clearCandidatePortalActive();
+  const baseUrl = requireApiBaseUrl();
+
+  const res = await fetch(`${baseUrl}/api/v1/auth/logout-all`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+    },
+  });
+
+  if (!res.ok) {
+    throw await parseAuthErrorResponse(res);
+  }
+  const body = (await res.json().catch(() => ({}))) as {
+    data?: { revoked_count?: number };
+  };
+  return body.data ?? {};
+}
+
 export async function logoutCandidate(): Promise<void> {
   invalidateAuthSessionCache();
   clearCandidatePortalActive();

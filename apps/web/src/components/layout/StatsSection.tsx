@@ -50,7 +50,7 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
       description: "IT aspirants using Job Setu for eligibility matching.",
       icon: Users,
       value: stats.activeUsers,
-      iconWrap: "bg-amber-50 text-[#F97316]",
+      iconWrap: "bg-amber-50 text-[#C2410C]",
       borderAccent: "border-t-[#F97316]",
     },
     {
@@ -59,7 +59,7 @@ export async function StatsSection({ initialStats }: StatsSectionProps = {}) {
       description: "Registered government departments, PSUs & banks.",
       icon: Building2,
       value: stats.organizations,
-      iconWrap: "bg-emerald-50 text-[#10B981]",
+      iconWrap: "bg-emerald-50 text-[#047857]",
       borderAccent: "border-t-[#10B981]",
     },
     {

@@ -1,15 +1,34 @@
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 
 import { Navbar } from "@/components/common/Navbar";
 import { HeroSection } from "@/components/home/HeroSection";
-import { OrgMarqueeSection } from "@/components/home/OrgMarqueeSection";
 import { HomeHighlightsServer } from "@/components/home/HomeHighlightsServer";
-import { HomeFeaturesSection } from "@/components/home/HomeFeaturesSection";
-import { HomeHowItWorksSection } from "@/components/home/HomeHowItWorksSection";
 import { HomeHubBrowseServer } from "@/components/home/HomeHubBrowseServer";
-import { FaqSection } from "@/components/home/FaqSection";
-import { AdSlot } from "@/components/common/AdSlot";
-import { Footer } from "@/components/common/Footer";
+
+const HomeFeaturesSection = dynamic(() =>
+  import("@/components/home/HomeFeaturesSection").then(
+    (m) => m.HomeFeaturesSection,
+  ),
+);
+
+const HomeHowItWorksSection = dynamic(() =>
+  import("@/components/home/HomeHowItWorksSection").then(
+    (m) => m.HomeHowItWorksSection,
+  ),
+);
+
+const FaqSection = dynamic(() =>
+  import("@/components/home/FaqSection").then((m) => m.FaqSection),
+);
+
+const AdSlot = dynamic(() =>
+  import("@/components/common/AdSlot").then((m) => m.AdSlot),
+);
+
+const Footer = dynamic(() =>
+  import("@/components/common/Footer").then((m) => m.Footer),
+);
 
 export default function Home() {
   return (
@@ -18,7 +37,9 @@ export default function Home() {
 
       <main id="main-content" className="flex-1 flex flex-col">
         <HeroSection />
-        <OrgMarqueeSection />
+        <div className="min-h-[90px] w-full">
+          <AdSlot placement="home" />
+        </div>
 
         <Suspense
           fallback={
@@ -44,7 +65,6 @@ export default function Home() {
         </Suspense>
 
         <FaqSection maxItems={5} />
-        <AdSlot placement="home" />
       </main>
 
       <Footer />
