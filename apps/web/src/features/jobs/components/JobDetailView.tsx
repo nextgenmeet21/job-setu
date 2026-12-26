@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/common/Navbar";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
+import { SmartBackButton } from "@/components/common/SmartBackButton";
 import { Footer } from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/AdSlot";
 import { JobCard } from "@/components/ui/JobCard";
@@ -167,12 +168,11 @@ export default function JobDetailView({
           <p className="mt-2 text-sm text-slate-600">
             This recruitment drive may have been removed or unpublished.
           </p>
-          <Link
-            href={backHref}
-            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white"
-          >
-            {portalUser ? "Back to Dashboard" : "Browse Latest Government IT Jobs"}
-          </Link>
+          <SmartBackButton
+            fallbackHref={backHref}
+            label="Back"
+            className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#0866F5] px-6 text-sm font-bold text-white transition hover:bg-[#0654cc]"
+          />
         </div>
       ) : (
         <div className="space-y-6">
@@ -205,23 +205,26 @@ export default function JobDetailView({
             }}
           />
 
-          <Breadcrumbs
-            includeJsonLd={false}
-            items={
-              portalUser
-                ? [
-                    { label: "Home", href: "/" },
-                    { label: "Dashboard", href: "/dashboard" },
-                    { label: "Jobs", href: "/dashboard/jobs" },
-                    { label: job.title },
-                  ]
-                : [
-                    { label: "Home", href: "/" },
-                    { label: "Jobs", href: "/jobs" },
-                    { label: job.title },
-                  ]
-            }
-          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Breadcrumbs
+              includeJsonLd={false}
+              items={
+                portalUser
+                  ? [
+                      { label: "Home", href: "/" },
+                      { label: "Dashboard", href: "/dashboard" },
+                      { label: "Jobs", href: "/dashboard/jobs" },
+                      { label: job.title },
+                    ]
+                  : [
+                      { label: "Home", href: "/" },
+                      { label: "Jobs", href: "/jobs" },
+                      { label: job.title },
+                    ]
+              }
+            />
+            <SmartBackButton fallbackHref={backHref} label="Back" />
+          </div>
 
             {/* Hero Notification Card */}
             <script

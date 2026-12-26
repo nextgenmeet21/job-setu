@@ -92,7 +92,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
   };
 
   return (
-    <article className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 transition-colors duration-200 hover:border-[#0866F5]/60">
+    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 transition-colors duration-200 hover:border-[#0866F5]/60">
       <div>
         {/* Top Row: Org Logo + Org Name + Save Button */}
         <div className="flex items-start justify-between gap-3">
@@ -126,7 +126,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
             onClick={() => void handleToggleSave()}
             disabled={saving}
             aria-label={isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
-            className={`grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border transition ${
+            className={`relative z-10 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border transition ${
               isSaved
                 ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5]"
                 : "border-slate-200/80 bg-white text-slate-400 hover:border-[#0866F5]/40 hover:text-[#0866F5]"
@@ -138,7 +138,12 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
 
         {/* Job Title */}
         <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#0B192C] transition-colors group-hover:text-[#0866F5]">
-          <Link href={job.detailUrl}>{job.title}</Link>
+          <Link
+            href={job.detailUrl}
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+          >
+            {job.title}
+          </Link>
         </h3>
 
         {/* Metadata Pills: Location & Deadline Countdown */}
@@ -174,7 +179,7 @@ function ShowcaseJobCard({ job }: { job: JobListing }) {
 
         <Link
           href={job.detailUrl}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#0866F5] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0B192C]"
+          className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[#0866F5] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0B192C]"
         >
           <span>View Details</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

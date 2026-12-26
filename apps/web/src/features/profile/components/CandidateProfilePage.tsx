@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  ArrowLeft,
   Award,
   BriefcaseBusiness,
   FileText,
@@ -16,6 +15,7 @@ import {
   User,
 } from "lucide-react";
 import { AmbientBackground } from "@/components/common/AmbientBackground";
+import { SmartBackButton } from "@/components/common/SmartBackButton";
 import {
   AuthApiError,
   markCandidatePortalActive,
@@ -175,13 +175,11 @@ export default function CandidateProfilePage() {
               </p>
             </div>
 
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Dashboard</span>
-            </Link>
+            <SmartBackButton
+              fallbackHref="/dashboard"
+              label="Back"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white"
+            />
           </div>
         </section>
 

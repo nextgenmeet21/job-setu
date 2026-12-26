@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bookmark, Loader2 } from "lucide-react";
+import { Bookmark, Loader2 } from "lucide-react";
+import { SmartBackButton } from "@/components/common/SmartBackButton";
 import { AdSlot } from "@/components/common/AdSlot";
 import { AmbientBackground } from "@/components/common/AmbientBackground";
 import { JobCard } from "@/components/ui/JobCard";
@@ -93,13 +94,11 @@ export default function SavedJobsView() {
               </p>
             </div>
 
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Dashboard</span>
-            </Link>
+            <SmartBackButton
+              fallbackHref="/dashboard"
+              label="Back"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0866F5] bg-white/60 px-4 py-2 text-xs font-bold text-[#0866F5] backdrop-blur transition hover:bg-[#0866F5] hover:text-white"
+            />
           </div>
         </section>
 

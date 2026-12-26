@@ -80,7 +80,7 @@ export function Navbar() {
       />
 
       <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-12">
-        <div className="flex h-[82px] items-center justify-between gap-4 lg:h-[92px]">
+        <div className="flex h-[86px] items-center justify-between gap-4 lg:h-[98px]">
           {/* Job Setu Logo */}
           <Link
             href="/"
@@ -89,10 +89,10 @@ export function Navbar() {
           >
             <BrandLogo
               altSuffix="Government IT Jobs Platform"
-              width={216}
-              height={72}
+              width={260}
+              height={88}
               priority
-              className="h-[52px] w-auto max-w-full object-contain object-left sm:h-[60px] lg:h-[68px]"
+              className="h-[62px] w-auto max-w-full object-contain object-left sm:h-[72px] lg:h-[82px]"
             />
           </Link>
 

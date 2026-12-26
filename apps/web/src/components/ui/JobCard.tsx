@@ -71,7 +71,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
   };
 
   return (
-    <article className="group flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0866F5]/60 hover:shadow-[0_20px_42px_-24px_rgba(8,102,245,0.28)] sm:p-6">
+    <article className="group relative flex h-full cursor-pointer flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_-18px_rgba(16,43,85,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0866F5]/60 hover:shadow-[0_20px_42px_-24px_rgba(8,102,245,0.28)] sm:p-6">
       <div>
         {/* Top Organization & Verification Row */}
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -112,7 +112,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
               onClick={() => void handleToggleSave()}
               disabled={isSaving}
               aria-label={isSaved ? "Remove saved job" : "Save job"}
-              className={`grid h-8 w-8 place-items-center rounded-full border transition ${
+              className={`relative z-10 grid h-8 w-8 place-items-center rounded-full border transition ${
                 isSaved
                   ? "border-[#0866F5] bg-[#EFF7FF] text-[#0866F5]"
                   : "border-slate-200 bg-white text-slate-400 hover:border-[#0866F5]/40 hover:text-[#0866F5]"
@@ -125,7 +125,12 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
 
         {/* Highlighted Job Title */}
         <h3 className="mt-4 line-clamp-2 font-display text-lg font-extrabold leading-snug text-[#102B55] transition-colors group-hover:text-[#0866F5] sm:text-xl">
-          {job.title}
+          <Link
+            href={job.detailUrl}
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+          >
+            {job.title}
+          </Link>
         </h3>
 
         {/* Highlighted Location & Deadline Strip */}
@@ -198,7 +203,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
               ? "noopener noreferrer"
               : undefined
           }
-          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
+          className="relative z-10 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#102B55] transition-colors hover:border-[#0866F5] hover:bg-[#EFF7FF] hover:text-[#0866F5]"
         >
           <span>Official Notification</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -206,7 +211,7 @@ export function JobCard({ job, onSavedChange }: JobCardProps) {
 
         <Link
           href={job.detailUrl}
-          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0866F5] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
+          className="relative z-10 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0866F5] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0654cc]"
         >
           <span>View Details</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
