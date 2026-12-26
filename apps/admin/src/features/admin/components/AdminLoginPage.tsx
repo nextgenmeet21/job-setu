@@ -15,7 +15,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AmbientBackground } from "@/features/admin/components/shell/AmbientBackground";
-import { AdminTopBar } from "@/features/admin/components/shell/AdminTopBar";
 import { RotatingWord } from "@/features/admin/components/shell/RotatingWord";
 import { AuthApiError } from "@/lib/api-client";
 import {
@@ -134,18 +133,17 @@ export default function AdminLoginPage() {
   return (
     <>
     <AmbientBackground />
-    <AdminTopBar />
-    <main className="relative flex min-h-dvh flex-col overflow-x-hidden px-4 py-6 sm:px-6 lg:min-h-[calc(100dvh-3.75rem)]">
+    <main className="relative flex min-h-dvh flex-col overflow-x-hidden px-4 py-6 sm:px-6">
 
       <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
         <Link href="/" className="inline-flex items-center">
           <Image
             src="/job-setu-logo.png"
             alt="Job Setu"
-            width={180}
-            height={46}
+            width={260}
+            height={88}
             style={{ width: "auto" }}
-            className="h-9 object-contain sm:h-10"
+            className="h-[62px] object-contain object-left sm:h-[72px] lg:h-[82px]"
             priority
           />
         </Link>
